@@ -364,6 +364,16 @@
       display: inline-block;
     }
 
+    .reply-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      background: rgba(59, 130, 246, 0.14);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
     .result-card { display: none; text-align: center; padding: 22px 18px; }
     .result-card.show { display: block; }
     .result-card.yes { background: var(--success-bg); border-color: var(--success); }
@@ -715,7 +725,7 @@
 
       <div class="card hint-box">
         <strong>小提醒：</strong><br />
-        • 點上方「👤 登入同步」輸入暱稱即可跨裝置收藏常用目的地，不需註冊帳號。<br />
+        • 點上方「👤 登入同步」輸入暱稱即可跨裝置收藏常用目的地與回報問題。<br />
         • 支援新舊幹線對照查詢（如輸入「236」會自動顯示「羅斯福路幹線（原236）」）。
       </div>
 
@@ -878,7 +888,7 @@
 
       <div id="loginFormArea">
         <p style="font-size: 0.88rem; color: var(--muted); line-height: 1.5; margin-bottom: 10px;">
-          不用註冊帳號！只要輸入你的名字或暱稱，系統會自動從雲端同步你收藏的常用目的地站牌。
+          不用註冊帳號！只要輸入你的名字或暱稱，系統會自動從雲端同步你收藏的常用目的地站牌與回報紀錄。
         </p>
         <div class="field">
           <label for="nicknameInput">名字或暱稱</label>
@@ -943,6 +953,9 @@
         <h2>💬 回報錯誤 / 提供建議</h2>
         <button class="btn-small" type="button" onclick="closeModal('feedbackModal')">關閉</button>
       </div>
+      <div style="font-size: 0.85rem; color: #34d399;">
+        回報者：<strong id="feedbackUserLabel"></strong>
+      </div>
       <div class="field">
         <label for="feedbackText">文字敘述（最多 500 字）</label>
         <textarea id="feedbackText" maxlength="500" placeholder="請描述站牌或路線錯誤、或是你想建議的功能..."></textarea>
@@ -956,6 +969,9 @@
         <img id="feedbackImgPreview" class="preview-img" style="display: none;" alt="圖片預覽" />
       </div>
       <button id="submitFeedbackBtn" class="btn-primary" type="button">送出回報</button>
+      <hr style="border-color: var(--border); margin: 4px 0;" />
+      <strong style="font-size: 0.95rem;">我的回報紀錄與管理員回覆</strong>
+      <div id="userFeedbackHistoryList" style="display: flex; flex-direction: column; gap: 8px;"></div>
     </div>
   </div>
 
@@ -1157,7 +1173,6 @@
       });
     }
 
-    // 4 行以上（含）才自動收合並顯示「展開全文」按鈕
     function buildExpandableNoticeHtml(text, idKey) {
       const raw = String(text || "");
       const safe = escapeHtml(raw).replace(/\n/g, "<br>");
@@ -1479,7 +1494,7 @@
         }
       });
 
-      loginStatusBtn.addEventListener("click", () => {
+      function openLoginModal() {
         if (currentUserNickname) {
           document.getElementById("loginFormArea").style.display = "none";
           document.getElementById("loggedInArea").style.display = "flex";
@@ -1491,7 +1506,9 @@
           document.getElementById("nicknameInput").value = "";
         }
         openModal("loginModal");
-      });
+      }
+
+      loginStatusBtn.addEventListener("click", openLoginModal);
 
       document.getElementById("confirmLoginBtn").addEventListener("click", async () => {
         const nick = document.getElementById("nicknameInput").value.trim();
@@ -1856,21 +1873,70 @@
         }
       });
 
+      // 回報功能：強制先登入 + 顯示我的回報與管理員回覆
       const feedbackText = document.getElementById("feedbackText");
       const feedbackCount = document.getElementById("feedbackCount");
       const feedbackImgInput = document.getElementById("feedbackImgInput");
       const feedbackImgPreview = document.getElementById("feedbackImgPreview");
+      const userFeedbackHistoryList = document.getElementById("userFeedbackHistoryList");
+
+      async function loadUserFeedbackHistory() {
+        if (!currentUserNickname) return;
+        userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted); font-size:0.86rem;">載入中...</div>`;
+        try {
+          const data = await fbGet("feedbacks");
+          if (!data) {
+            userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted); font-size:0.86rem;">目前尚無回報紀錄</div>`;
+            return;
+          }
+          const myItems = Object.entries(data)
+            .map(([id, v]) => ({ id, ...v }))
+            .filter((item) => item.user === currentUserNickname)
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+          if (!myItems.length) {
+            userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted); font-size:0.86rem;">目前尚無回報紀錄</div>`;
+            return;
+          }
+
+          userFeedbackHistoryList.innerHTML = myItems.map((f) => `
+            <div class="list-item">
+              <div class="list-item-main">
+                <div><strong>${escapeHtml(f.route || "-")}</strong> → ${escapeHtml(f.dest || "-")}</div>
+                <div style="margin-top:3px;">${escapeHtml(f.text || "（附圖回報）").replace(/\n/g, "<br>")}</div>
+                <div class="list-meta">${escapeHtml(f.timeText || "")}</div>
+                ${f.reply ? `
+                  <div class="reply-box">
+                    <strong style="color:#60a5fa;">管理員回覆：</strong><br>
+                    ${escapeHtml(f.reply).replace(/\n/g, "<br>")}
+                    <div class="list-meta">${escapeHtml(f.replyTime || "")}</div>
+                  </div>
+                ` : `<div class="list-meta" style="color:#fbbf24;">尚未回覆</div>`}
+              </div>
+            </div>
+          `).join("");
+        } catch (err) {
+          userFeedbackHistoryList.innerHTML = `<div style="color:#f87171; font-size:0.86rem;">讀取回報紀錄失敗</div>`;
+        }
+      }
 
       function openFeedbackModalForSource(sourceLabel) {
+        if (!currentUserNickname) {
+          alert("請先輸入暱稱登入後再進行回報！");
+          openLoginModal();
+          return;
+        }
         if (sourceLabel !== "模式一查詢結果") {
           lastQueryInfo = { dest: sourceLabel, route: "一般回報" };
         }
+        document.getElementById("feedbackUserLabel").textContent = currentUserNickname;
         feedbackText.value = "";
         feedbackCount.textContent = "0";
         feedbackImgInput.value = "";
         feedbackImgBase64 = "";
         feedbackImgPreview.style.display = "none";
         openModal("feedbackModal");
+        loadUserFeedbackHistory();
       }
 
       document.querySelectorAll("[data-open-feedback]").forEach((btn) => {
@@ -1902,6 +1968,12 @@
         reader.readAsDataURL(file);
       });
       document.getElementById("submitFeedbackBtn").addEventListener("click", async () => {
+        if (!currentUserNickname) {
+          alert("請先登入後再送出回報！");
+          closeModal("feedbackModal");
+          openLoginModal();
+          return;
+        }
         const text = feedbackText.value.trim();
         if (!text && !feedbackImgBase64) { alert("請至少輸入文字敘述或上傳一張圖片"); return; }
         const btn = document.getElementById("submitFeedbackBtn");
@@ -1909,6 +1981,7 @@
         btn.textContent = "送出中...";
         try {
           await fbPost("feedbacks", {
+            user: currentUserNickname,
             dest: lastQueryInfo.dest,
             route: lastQueryInfo.route,
             text: text.slice(0, 500),
@@ -1916,8 +1989,13 @@
             createdAt: Date.now(),
             timeText: formatDisplayDateTime(getCurrentDateTimeLocalValue())
           });
+          feedbackText.value = "";
+          feedbackCount.textContent = "0";
+          feedbackImgInput.value = "";
+          feedbackImgBase64 = "";
+          feedbackImgPreview.style.display = "none";
           alert("感謝你的回報，我們已收到！");
-          closeModal("feedbackModal");
+          loadUserFeedbackHistory();
         } catch (err) {
           alert("送出失敗，請確認網路連線。");
         } finally {
@@ -2172,14 +2250,15 @@
       function doLogin() {
         if (pwdInput.value === "0126") {
           sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+          localStorage.setItem(ADMIN_SESSION_KEY, "1");
           showDashboard();
         } else {
           alert("密碼錯誤！");
         }
       }
 
-      // 若本次分頁已登入過後台（例如從預覽頁面返回），自動免密碼進入
-      if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+      // 預覽返回後台免重新輸入密碼（同時檢查 sessionStorage 與 localStorage）
+      if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1" || localStorage.getItem(ADMIN_SESSION_KEY) === "1") {
         showDashboard();
       }
 
@@ -2195,6 +2274,7 @@
         });
       });
 
+      // 回報列表 + 回覆功能（可新增、修改、刪除回覆）
       async function loadAdminFeedbacks() {
         const el = document.getElementById("adminFeedbackList");
         el.innerHTML = `<div style="color:var(--muted);">載入中...</div>`;
@@ -2205,10 +2285,27 @@
           el.innerHTML = items.map((f) => `
             <div class="list-item">
               <div class="list-item-main">
+                <div><strong>回報者：</strong>${escapeHtml(f.user || "匿名")}</div>
                 <div><strong>查詢：</strong>${escapeHtml(f.route || "-")} → ${escapeHtml(f.dest || "-")}</div>
                 <div style="margin-top:4px;">${escapeHtml(f.text || "（無文字敘述）").replace(/\n/g, "<br>")}</div>
                 ${f.image ? `<img src="${f.image}" class="preview-img" alt="回報圖片" />` : ""}
                 <div class="list-meta">${escapeHtml(f.timeText || "")}</div>
+
+                ${f.reply ? `
+                  <div class="reply-box">
+                    <strong style="color:#60a5fa;">管理員回覆：</strong><br>
+                    ${escapeHtml(f.reply).replace(/\n/g, "<br>")}
+                    <div class="list-meta">${escapeHtml(f.replyTime || "")}</div>
+                  </div>
+                ` : ""}
+
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                  <textarea id="reply-input-${f.id}" placeholder="輸入回覆內容..." style="min-height:68px; font-size:0.9rem;">${escapeHtml(f.reply || "")}</textarea>
+                  <div style="display:flex; gap:6px;">
+                    <button class="btn-small" data-save-reply="${f.id}" type="button">${f.reply ? "修改回覆" : "送出回覆"}</button>
+                    ${f.reply ? `<button class="btn-danger-outline" data-del-reply="${f.id}" type="button">刪除回覆</button>` : ""}
+                  </div>
+                </div>
               </div>
               <button class="btn-danger-outline" data-del-fb="${f.id}" type="button">刪除</button>
             </div>
@@ -2219,6 +2316,27 @@
       }
       document.getElementById("reloadFeedbacksBtn").addEventListener("click", loadAdminFeedbacks);
       document.getElementById("adminFeedbackList").addEventListener("click", async (e) => {
+        const saveReplyId = e.target.dataset.saveReply;
+        if (saveReplyId) {
+          const input = document.getElementById(`reply-input-${saveReplyId}`);
+          const replyText = input.value.trim();
+          if (!replyText) { alert("請輸入回覆內容"); return; }
+          await fbPatch(`feedbacks/${saveReplyId}`, {
+            reply: replyText,
+            replyTime: formatDisplayDateTime(getCurrentDateTimeLocalValue())
+          });
+          loadAdminFeedbacks();
+          return;
+        }
+        const delReplyId = e.target.dataset.delReply;
+        if (delReplyId && confirm("確定要刪除此則回覆？")) {
+          await fbPatch(`feedbacks/${delReplyId}`, {
+            reply: null,
+            replyTime: null
+          });
+          loadAdminFeedbacks();
+          return;
+        }
         const id = e.target.dataset.delFb;
         if (!id || !confirm("確定刪除此筆回報？")) return;
         await fbDelete(`feedbacks/${id}`);
