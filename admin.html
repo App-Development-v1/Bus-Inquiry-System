@@ -67,13 +67,12 @@
   <div class="card">
     <h1>🔧 他哈等公車 — 管理後台</h1>
     <p id="statusText">
-      請先點擊右上角「分享 → 加入主畫面」建立後台捷徑，或直接點下方按鈕進入後台。
+      請先點擊瀏覽器選單「加入主畫面」建立後台捷徑，或直接點下方按鈕進入後台。
     </p>
     <a class="btn" href="./index.html?mode=admin">進入管理後台</a>
   </div>
 
   <script>
-    // 只有從「主畫面捷徑（獨立 App 模式）」開啟時，才自動轉跳到後台
     const isStandalone =
       window.navigator.standalone === true ||
       window.matchMedia("(display-mode: standalone)").matches;
