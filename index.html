@@ -5,16 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="他哈等公車" />
+  <meta id="metaAppleTitle" name="apple-mobile-web-app-title" content="他哈等公車" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="application-name" content="他哈等公車" />
+  <meta id="metaAppName" name="application-name" content="他哈等公車" />
   <meta name="theme-color" content="#0f172a" />
   <title>他哈等公車</title>
 
-  <link rel="apple-touch-icon" href="icon_bus.png" />
-  <link rel="shortcut icon" type="image/png" href="icon_bus.png" />
-  <link rel="manifest" href="manifest.json" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="icon_bus.png" />
+  <link id="shortcutIcon" rel="shortcut icon" type="image/png" href="icon_bus.png" />
+  <link id="manifestLink" rel="manifest" href="manifest.json" />
   <link id="favicon" rel="icon" type="image/png" href="icon_bus.png" />
+
+  <script>
+    // 預先判斷是否為管理後台，在瀏覽器解析階段就切換標題、名稱、icon 與 manifest（支援 iOS / Android）
+    if (new URLSearchParams(location.search).get("mode") === "admin") {
+      document.title = "他哈等公車 — 管理後台";
+      document.getElementById("metaAppleTitle").setAttribute("content", "他哈等公車 — 管理後台");
+      document.getElementById("metaAppName").setAttribute("content", "他哈等公車 — 管理後台");
+      document.getElementById("appleTouchIcon").setAttribute("href", "icon_bus_admin.png");
+      document.getElementById("shortcutIcon").setAttribute("href", "icon_bus_admin.png");
+      document.getElementById("favicon").setAttribute("href", "icon_bus_admin.png");
+      document.getElementById("manifestLink").setAttribute("href", "manifest_admin.json");
+    }
+  </script>
 
   <style>
     :root {
@@ -467,14 +480,24 @@
     }
 
     .maintenance-box {
-      max-width: 460px;
+      width: 100%;
+      max-width: 480px;
       background: var(--card);
       border: 1px solid var(--warning);
       border-radius: 18px;
-      padding: 28px 22px;
+      padding: 28px 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .maintenance-time-box {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      background: #0f172a;
+      padding: 12px 14px;
+      border-radius: 10px;
+      line-height: 1.7;
     }
 
     /* 管理員後台區塊 */
@@ -599,7 +622,7 @@
       <p style="font-size: 1.05rem; line-height: 1.6;">
         系統更新維護中，暫時無法使用，造成不便敬請見諒
       </p>
-      <div id="maintenanceTimeText" style="font-size: 0.92rem; color: #cbd5e1; background: #0f172a; padding: 10px 12px; border-radius: 10px;"></div>
+      <div id="maintenanceTimeText" class="maintenance-time-box"></div>
     </div>
   </div>
 
@@ -692,8 +715,8 @@
       <div id="panel-notices" class="card admin-panel">
         <strong id="noticeFormTitle">新增通知</strong>
         <div class="field">
-          <label for="noticeTimeInput">顯示時間（可留空使用當下時間）</label>
-          <input id="noticeTimeInput" type="text" placeholder="例如：2026/12/21 16:30" />
+          <label for="noticeTimeInput">顯示時間（可留空，預設使用當下時間到分鐘）</label>
+          <input id="noticeTimeInput" type="datetime-local" />
         </div>
         <div class="field">
           <label for="noticeContentInput">通知內容</label>
@@ -837,8 +860,9 @@
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const HISTORY_KEY = "tahaBusHistoryV1";
     const isAdminMode = new URLSearchParams(location.search).get("mode") === "admin";
+    const ICON_FILE = isAdminMode ? "icon_bus_admin.png" : "icon_bus.png";
 
-    // 1. 動態產生圓形網頁圖標
+    // 1. 動態產生圓形網頁圖標（前台用 icon_bus.png，後台用 icon_bus_admin.png）
     (function setCircleFavicon() {
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -856,7 +880,7 @@
         const favicon = document.getElementById("favicon");
         if (favicon) favicon.href = canvas.toDataURL("image/png");
       };
-      img.src = "icon_bus.png";
+      img.src = ICON_FILE;
     })();
 
     // 2. 防止雙指縮放與雙擊放大
@@ -871,7 +895,6 @@
       });
     }
 
-    // 簡易 Firebase REST Helper
     async function fbGet(path) {
       const res = await fetch(`${FIREBASE_BASE}/${path}.json`);
       if (!res.ok) throw new Error(`Firebase GET error ${res.status}`);
@@ -912,6 +935,12 @@
       return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
+    function getCurrentDateTimeLocalValue() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -920,7 +949,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // 4. 新舊幹線對照表
     const TRUNK_ALIASES = [
       { current: "羅斯福路幹線", old: "236" },
       { current: "敦化幹線", old: "285" },
@@ -1019,9 +1047,6 @@
       return JSON.parse(text);
     }
 
-    // =====================================
-    // 模式切換：管理員後台 vs 一般使用者
-    // =====================================
     if (isAdminMode) {
       document.getElementById("userApp").style.display = "none";
       document.getElementById("adminApp").classList.add("show");
@@ -1057,7 +1082,6 @@
       const busKeyboard = document.getElementById("busKeyboard");
       const kbCloseBtn = document.getElementById("kbCloseBtn");
 
-      // 檢查維護模式與通知小紅點
       checkMaintenanceAndNotices();
 
       async function checkMaintenanceAndNotices() {
@@ -1068,7 +1092,11 @@
             const timeEl = document.getElementById("maintenanceTimeText");
             const sText = formatDisplayDateTime(maint.start);
             const eText = formatDisplayDateTime(maint.end);
-            timeEl.textContent = (sText || eText) ? `維護時間：${sText || "即日起"} ～ ${eText || "另行公告"}` : "維護時間：請稍後再試";
+            if (sText || eText) {
+              timeEl.innerHTML = `維護時間：<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}`;
+            } else {
+              timeEl.innerHTML = `維護時間：<br>請稍後再試`;
+            }
             overlay.classList.add("show");
             return;
           }
@@ -1193,18 +1221,14 @@
             }
           }
 
-          // 優先嘗試 Firebase 雲端中繼
           setStatus("loading", "正在從雲端中繼下載資料...");
           let bundle = null;
           let sourceLabel = "雲端中繼";
           try {
             const relay = await fbGet("busDataCache");
-            if (relay && relay.tpeRoute && relay.tpeStop) {
-              bundle = relay;
-            }
+            if (relay && relay.tpeRoute && relay.tpeStop) bundle = relay;
           } catch (e) {}
 
-          // 若 Firebase 沒有中繼資料，改抓取雙北原始 .gz
           if (!bundle) {
             sourceLabel = "雙北官方";
             setStatus("loading", "正在下載雙北公車路線與站牌...");
@@ -1229,7 +1253,6 @@
         }
       }
 
-      // 下拉選單與上下鍵
       let destActiveIndex = -1;
       function updateDestSuggestions() {
         const q = normalizeText(destInput.value);
@@ -1321,7 +1344,6 @@
         }
       });
 
-      // 歷史紀錄（本機 localStorage）
       function getHistory() {
         try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; }
       }
@@ -1392,7 +1414,6 @@
         }
       });
 
-      // 通知頁面
       document.getElementById("openNoticeBtn").addEventListener("click", async () => {
         document.getElementById("noticeDot").classList.remove("show");
         openModal("noticeModal");
@@ -1409,7 +1430,7 @@
             <div class="list-item">
               <div class="list-item-main">
                 <div>${escapeHtml(n.content).replace(/\n/g, "<br>")}</div>
-                <div class="list-meta">${escapeHtml(n.time || "")}</div>
+                <div class="list-meta">${escapeHtml(formatDisplayDateTime(n.timeRaw || n.time) || n.time || "")}</div>
               </div>
             </div>
           `).join("");
@@ -1418,7 +1439,6 @@
         }
       });
 
-      // 回報功能
       const feedbackText = document.getElementById("feedbackText");
       const feedbackCount = document.getElementById("feedbackCount");
       const feedbackImgInput = document.getElementById("feedbackImgInput");
@@ -1472,7 +1492,7 @@
             text: text.slice(0, 500),
             image: feedbackImgBase64 || "",
             createdAt: Date.now(),
-            timeText: new Date().toLocaleString("zh-TW")
+            timeText: formatDisplayDateTime(getCurrentDateTimeLocalValue())
           });
           alert("感謝你的回報，我們已收到！");
           closeModal("feedbackModal");
@@ -1500,12 +1520,15 @@
         const displayLabel = getDisplayRouteName(routes && routes.length > 0 ? routes[0].name : rawRoute);
 
         lastQueryInfo = { dest: rawDest, route: displayLabel };
-        addHistory(rawDest, displayLabel);
 
+        // 找不到此路線時不寫入歷史紀錄
         if (!routes || routes.length === 0) {
           showResult(false, "找不到此路線", `雙北資料中沒有「${rawRoute}」這條公車路線`, "請確認號碼是否有打錯（例如：棕11、紅15、307），或先按上方「更新資料」。");
           return;
         }
+
+        // 有找到路線（查詢成功）才記錄
+        addHistory(rawDest, displayLabel);
 
         const matchedDetails = [];
         for (const r of routes) {
@@ -1565,7 +1588,6 @@
       document.getElementById("adminLoginBtn").addEventListener("click", doLogin);
       pwdInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
 
-      // 分頁切換
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -1606,7 +1628,7 @@
         loadAdminFeedbacks();
       });
 
-      // 2. 通知管理
+      // 2. 通知管理（統一使用 datetime-local 格式，留空時只記錄到分鐘）
       const noticeTimeInput = document.getElementById("noticeTimeInput");
       const noticeContentInput = document.getElementById("noticeContentInput");
       const saveNoticeBtn = document.getElementById("saveNoticeBtn");
@@ -1623,10 +1645,10 @@
             <div class="list-item">
               <div class="list-item-main">
                 <div>${escapeHtml(n.content).replace(/\n/g, "<br>")}</div>
-                <div class="list-meta">${escapeHtml(n.time || "")}</div>
+                <div class="list-meta">${escapeHtml(formatDisplayDateTime(n.timeRaw || n.time) || n.time || "")}</div>
               </div>
               <div style="display:flex; flex-direction:column; gap:6px;">
-                <button class="btn-small" data-edit-notice="${n.id}" data-edit-time="${escapeHtml(n.time || "")}" data-edit-content="${escapeHtml(n.content || "")}" type="button">修改</button>
+                <button class="btn-small" data-edit-notice="${n.id}" data-edit-time="${escapeHtml(n.timeRaw || "")}" data-edit-content="${escapeHtml(n.content || "")}" type="button">修改</button>
                 <button class="btn-danger-outline" data-del-notice="${n.id}" type="button">刪除</button>
               </div>
             </div>
@@ -1638,9 +1660,10 @@
 
       saveNoticeBtn.addEventListener("click", async () => {
         const content = noticeContentInput.value.trim();
-        const time = noticeTimeInput.value.trim() || new Date().toLocaleString("zh-TW");
         if (!content) { alert("請輸入通知內容"); return; }
-        const payload = { content, time, createdAt: Date.now() };
+        const timeRaw = noticeTimeInput.value || getCurrentDateTimeLocalValue();
+        const timeDisplay = formatDisplayDateTime(timeRaw);
+        const payload = { content, timeRaw, time: timeDisplay, createdAt: Date.now() };
         if (editingNoticeId) {
           await fbPut(`notices/${editingNoticeId}`, payload);
           editingNoticeId = null;
@@ -1667,8 +1690,8 @@
       document.getElementById("adminNoticeList").addEventListener("click", async (e) => {
         if (e.target.dataset.editNotice) {
           editingNoticeId = e.target.dataset.editNotice;
-          noticeTimeInput.value = e.target.dataset.editTime;
-          noticeContentInput.value = e.target.dataset.editContent;
+          noticeTimeInput.value = e.target.dataset.editTime || "";
+          noticeContentInput.value = e.target.dataset.editContent || "";
           noticeFormTitle.textContent = "修改通知";
           saveNoticeBtn.textContent = "儲存修改";
           cancelEditBtn.style.display = "block";
@@ -1683,38 +1706,79 @@
 
       // 3. 維護模式 & 雲端中繼
       let currentMaintEnabled = false;
+      let savedMaintStart = "";
+      let savedMaintEnd = "";
       const maintStartInput = document.getElementById("maintStartInput");
       const maintEndInput = document.getElementById("maintEndInput");
       const maintStatusText = document.getElementById("maintStatusText");
       const toggleMaintBtn = document.getElementById("toggleMaintBtn");
 
-      async function loadAdminMaintenance() {
-        const maint = await fbGet("maintenance");
-        currentMaintEnabled = !!(maint && maint.enabled);
-        if (maint) {
-          maintStartInput.value = maint.start || "";
-          maintEndInput.value = maint.end || "";
-        }
-        if (currentMaintEnabled) {
-          maintStatusText.innerHTML = `<span style="color:#f87171; font-weight:700;">目前狀態：網站已暫時關閉（維護中）</span>`;
-          toggleMaintBtn.textContent = "解除維護，恢復網站使用";
-          toggleMaintBtn.style.background = "#16a34a";
-        } else {
+      function updateMaintButtonUI() {
+        if (!currentMaintEnabled) {
           maintStatusText.innerHTML = `<span style="color:#34d399; font-weight:700;">目前狀態：網站正常運作中</span>`;
           toggleMaintBtn.textContent = "暫時關閉網站";
           toggleMaintBtn.style.background = "#dc2626";
+          toggleMaintBtn.dataset.mode = "enable";
+          return;
+        }
+
+        const timeChanged =
+          maintStartInput.value !== savedMaintStart ||
+          maintEndInput.value !== savedMaintEnd;
+
+        maintStatusText.innerHTML = `<span style="color:#f87171; font-weight:700;">目前狀態：網站已暫時關閉（維護中）</span>`;
+
+        if (timeChanged) {
+          toggleMaintBtn.textContent = "更新維護時間";
+          toggleMaintBtn.style.background = "#d97706";
+          toggleMaintBtn.dataset.mode = "updateTime";
+        } else {
+          toggleMaintBtn.textContent = "解除維護，恢復網頁使用";
+          toggleMaintBtn.style.background = "#16a34a";
+          toggleMaintBtn.dataset.mode = "disable";
         }
       }
 
+      async function loadAdminMaintenance() {
+        const maint = await fbGet("maintenance");
+        currentMaintEnabled = !!(maint && maint.enabled);
+        savedMaintStart = (maint && maint.start) || "";
+        savedMaintEnd = (maint && maint.end) || "";
+        maintStartInput.value = savedMaintStart;
+        maintEndInput.value = savedMaintEnd;
+        updateMaintButtonUI();
+      }
+
+      maintStartInput.addEventListener("input", updateMaintButtonUI);
+      maintStartInput.addEventListener("change", updateMaintButtonUI);
+      maintEndInput.addEventListener("input", updateMaintButtonUI);
+      maintEndInput.addEventListener("change", updateMaintButtonUI);
+
       toggleMaintBtn.addEventListener("click", async () => {
-        const nextState = !currentMaintEnabled;
+        const mode = toggleMaintBtn.dataset.mode;
+
+        if (mode === "updateTime") {
+          await fbPut("maintenance", {
+            enabled: true,
+            start: maintStartInput.value,
+            end: maintEndInput.value,
+            updatedAt: Date.now()
+          });
+          savedMaintStart = maintStartInput.value;
+          savedMaintEnd = maintEndInput.value;
+          updateMaintButtonUI();
+          alert("已同步更新使用者端的維護時間！");
+          return;
+        }
+
+        const nextState = mode === "enable";
         await fbPut("maintenance", {
           enabled: nextState,
           start: maintStartInput.value,
           end: maintEndInput.value,
           updatedAt: Date.now()
         });
-        loadAdminMaintenance();
+        await loadAdminMaintenance();
         alert(nextState ? "已開啟維護模式，使用者端目前無法使用。" : "已解除維護模式，網站已恢復正常！");
       });
 
@@ -1732,7 +1796,7 @@
           await fbPut("busDataCache", {
             tpeRoute, tpeStop, ntpRoute, ntpStop, updatedAt: Date.now()
           });
-          relayStatus.textContent = `同步完成！（${new Date().toLocaleString("zh-TW")}）`;
+          relayStatus.textContent = `同步完成！（${formatDisplayDateTime(getCurrentDateTimeLocalValue())}）`;
         } catch (err) {
           relayStatus.textContent = `同步失敗：${err.message}`;
         }
