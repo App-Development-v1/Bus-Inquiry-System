@@ -78,7 +78,6 @@
     .status-dot.ready { background: var(--success); }
     .status-dot.error { background: var(--danger); }
 
-    /* 滑桿開關樣式 */
     .switch-row {
       display: flex; align-items: center; justify-content: space-between;
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
@@ -351,7 +350,6 @@
     </div>
   </div>
 
-  <!-- 最新通知 Modal：含開啟通知滑桿與傳送測試訊息按鈕 -->
   <div id="noticeModal" class="modal-backdrop">
     <div class="modal-panel">
       <div class="modal-header">
@@ -465,18 +463,22 @@
       if (localStorage.getItem(PUSH_ENABLED_KEY) !== "1") return;
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       try {
-        const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification(title, { body, icon: "./icon_bus.png", badge: "./icon_bus.png" });
-      } catch {
+        const reg = await navigator.serviceWorker.getRegistration("./sw.js") || await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, { body, icon: "./icon_bus.png", badge: "./icon_bus.png" });
+          return;
+        }
+      } catch {}
+      try {
         new Notification(title, { body, icon: "./icon_bus.png" });
-      }
+      } catch {}
     }
 
     async function registerFcmToken() {
       try {
         if (!fbApp || !(await isSupported())) return;
         const messaging = getMessaging(fbApp);
-        const reg = await navigator.serviceWorker.ready;
+        const reg = await navigator.serviceWorker.getRegistration("./sw.js") || await navigator.serviceWorker.ready;
         const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
         if (token) {
           const userKey = encodeURIComponent(localStorage.getItem("tahaBusNicknameV1") || deviceId);
@@ -489,7 +491,6 @@
       } catch (e) {}
     }
 
-    // 供全域腳本呼叫的通知輔助物件
     window.tahaNotify = {
       send: showLocalNotification,
       registerToken: registerFcmToken
@@ -713,7 +714,6 @@
     document.getElementById("goMode1Btn").addEventListener("click", () => switchView("mode1"));
     document.getElementById("goMode2Btn").addEventListener("click", () => switchView("mode2"));
 
-    // 即時監聽：維護模式延長 / 後台發布通知 / 管理員回覆回報
     let lastMaintUpdatedAt = null;
     function applyMaintenanceState(maint) {
       if (isPreviewMode) return;
@@ -763,18 +763,40 @@
       }
     });
 
-    let knownReplies = null;
+    let knownReplies = new Map();
+    let feedbackListenerReady = false;
+
     fbGet("feedbacks").then((data) => {
-      knownReplies = new Map();
-      if (data) for (const [id, v] of Object.entries(data)) if (v.reply) knownReplies.set(id, v.reply);
-    }).catch(() => {});
-    fbListen("feedbacks", (data) => {
-      if (!data || !currentUserNickname || !knownReplies) return;
-      for (const [id, v] of Object.entries(data)) {
-        if (v.user === currentUserNickname && v.reply && knownReplies.get(id) !== v.reply) {
-          window.tahaNotify?.send("管理員回覆了你的回報", v.reply);
+      if (data) {
+        for (const [id, v] of Object.entries(data)) {
+          if (v && v.reply) knownReplies.set(id, v.reply);
         }
-        if (v.reply) knownReplies.set(id, v.reply);
+      }
+      feedbackListenerReady = true;
+    }).catch(() => {
+      feedbackListenerReady = true;
+    });
+
+    fbListen("feedbacks", (data) => {
+      if (!data) return;
+      for (const [id, v] of Object.entries(data)) {
+        if (!v) continue;
+        const prevReply = knownReplies.get(id) || "";
+        const newReply = v.reply || "";
+        if (
+          feedbackListenerReady &&
+          currentUserNickname &&
+          v.user === currentUserNickname &&
+          newReply &&
+          newReply !== prevReply
+        ) {
+          window.tahaNotify?.send("管理員回覆了你的回報", newReply);
+          if (document.getElementById("feedbackModal").classList.contains("show")) {
+            loadUserFeedbackHistory();
+          }
+        }
+        if (newReply) knownReplies.set(id, newReply);
+        else knownReplies.delete(id);
       }
     });
 
