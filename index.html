@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>公車來了沒？快速查目的地</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--warning);
+    }
+
+    .status-dot.ready {
+      background: var(--success);
+    }
+
+    .status-dot.error {
+      background: var(--danger);
+    }
+
+    .btn-small {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-small:active {
+      transform: scale(0.96);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.15rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .suggestion-item {
+      padding: 12px 16px;
+      font-size: 1rem;
+      border-bottom: 1px solid #1e293b;
+      cursor: pointer;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover,
+    .suggestion-item:active {
+      background: #1e293b;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      background: #475569;
+      cursor: not-allowed;
+    }
+
+    .result-card {
+      display: none;
+      text-align: center;
+      padding: 24px 18px;
+    }
+
+    .result-card.show {
+      display: block;
+    }
+
+    .result-card.yes {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+
+    .result-card.no {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .result-icon {
+      font-size: 3rem;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .result-card.yes .result-title {
+      color: #34d399;
+    }
+
+    .result-card.no .result-title {
+      color: #f87171;
+    }
+
+    .result-detail {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      line-height: 1.6;
+      text-align: left;
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+
+    .route-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      margin-right: 6px;
+    }
+
+    .hint-box {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🚌 公車有到這站嗎？</h1>
+      <p>先輸入目的地，公車來時輸入號碼立刻查</p>
+    </header>
+
+    <div class="card status-bar">
+      <div>
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">正在檢查本機離線資料庫...</span>
+      </div>
+      <button id="refreshBtn" class="btn-small" type="button">更新資料</button>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label for="destInput">1. 目的地站牌</label>
+        <input id="destInput" type="text" placeholder="例如：台北車站、市政府、景美" autocomplete="off" />
+        <div id="destSuggestions" class="suggestions"></div>
+      </div>
+
+      <div class="field">
+        <label for="routeInput">2. 進站公車號碼</label>
+        <input id="routeInput" type="text" placeholder="例如：307、棕11、紅15、藍1" autocomplete="off" />
+      </div>
+
+      <button id="checkBtn" class="btn-primary" type="button" disabled>查詢能不能搭</button>
+    </div>
+
+    <div id="resultCard" class="card result-card">
+      <div id="resultIcon" class="result-icon"></div>
+      <div id="resultTitle" class="result-title"></div>
+      <div id="resultSubtitle"></div>
+      <div id="resultDetail" class="result-detail"></div>
+    </div>
+
+    <div class="card hint-box">
+      <strong>使用小提醒：</strong><br />
+      • 首次開啟會自動下載並解壓縮雙北公車路線與站牌資料，存放在瀏覽器的 IndexedDB 中，之後開啟幾乎秒開。<br />
+      • 若瀏覽器直接連線雙北伺服器被阻擋（CORS），請確認網路環境或稍後按「更新資料」重試。
+    </div>
+  </div>
+
+  <script>
+    const DATA_URLS = {
+      tpeRoute: "https://tcgbusfs.blob.core.windows.net/blobbus/GetRoute.gz",
+      tpeStop: "https://tcgbusfs.blob.core.windows.net/blobbus/GetStop.gz",
+      ntpRoute: "https://tcgbusfs.blob.core.windows.net/ntpcbus/GetRoute.gz",
+      ntpStop: "https://tcgbusfs.blob.core.windows.net/ntpcbus/GetStop.gz"
+    };
+
+    const DB_NAME = "TaipeiBusQuickCheckDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "busData";
+
+    let routeMap = new Map();
+    let stopNameSet = new Set();
+    let stopNameList = [];
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const destInput = document.getElementById("destInput");
+    const destSuggestions = document.getElementById("destSuggestions");
+    const routeInput = document.getElementById("routeInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const resultCard = document.getElementById("resultCard");
+    const resultIcon = document.getElementById("resultIcon");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultSubtitle = document.getElementById("resultSubtitle");
+    const resultDetail = document.getElementById("resultDetail");
+
+    function setStatus(type, message) {
+      statusDot.className = "status-dot";
+      if (type === "ready") statusDot.classList.add("ready");
+      if (type === "error") statusDot.classList.add("error");
+      statusText.textContent = message;
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToDB(key, value) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function readFromDB(key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function fetchAndDecompressGz(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} - ${url}`);
+      const ds = new DecompressionStream("gzip");
+      const decompressedStream = res.body.pipeThrough(ds);
+      const text = await new Response(decompressedStream).text();
+      return JSON.parse(text);
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .trim()
+        .replace(/臺/g, "台")
+        .replace(/\s+/g, "")
+        .toUpperCase();
+    }
+
+    function buildIndex(rawBundle) {
+      routeMap = new Map();
+      stopNameSet = new Set();
+
+      const processCity = (cityLabel, routeJson, stopJson) => {
+        const routes = routeJson?.BusInfo || routeJson?.busInfo || [];
+        const stops = stopJson?.BusInfo || stopJson?.busInfo || [];
+
+        const routeInfoById = new Map();
+        for (const r of routes) {
+          const rid = String(r.Id ?? r.routeId ?? r.id ?? "");
+          const rName = r.nameZh || r.routeName || r.name || "";
+          if (!rid || !rName) continue;
+          routeInfoById.set(rid, {
+            city: cityLabel,
+            id: rid,
+            name: rName,
+            normName: normalizeText(rName),
+            departure: r.departureZh || "",
+            destination: r.destinationZh || "",
+            stopsGo: [],
+            stopsBack: []
+          });
+        }
+
+        for (const s of stops) {
+          const rid = String(s.routeId ?? s.RouteID ?? "");
+          const routeObj = routeInfoById.get(rid);
+          if (!routeObj) continue;
+
+          const sName = (s.nameZh || s.StopName || "").trim();
+          if (!sName) continue;
+
+          stopNameSet.add(sName);
+          const dir = String(s.goBack ?? s.Direction ?? "0");
+          const seq = Number(s.seqNo ?? s.StopSequence ?? 0);
+          const stopEntry = {
+            name: sName,
+            normName: normalizeText(sName),
+            seq
+          };
+
+          if (dir === "1") {
+            routeObj.stopsBack.push(stopEntry);
+          } else {
+            routeObj.stopsGo.push(stopEntry);
+          }
+        }
+
+        for (const rObj of routeInfoById.values()) {
+          rObj.stopsGo.sort((a, b) => a.seq - b.seq);
+          rObj.stopsBack.sort((a, b) => a.seq - b.seq);
+
+          if (!routeMap.has(rObj.normName)) {
+            routeMap.set(rObj.normName, []);
+          }
+          routeMap.get(rObj.normName).push(rObj);
+        }
+      };
+
+      processCity("台北市", rawBundle.tpeRoute, rawBundle.tpeStop);
+      processCity("新北市", rawBundle.ntpRoute, rawBundle.ntpStop);
+
+      stopNameList = Array.from(stopNameSet).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+    }
+
+    async function loadData(forceRefresh = false) {
+      checkBtn.disabled = true;
+      refreshBtn.disabled = true;
+
+      try {
+        if (!forceRefresh) {
+          const cached = await readFromDB("busBundle");
+          if (cached && cached.data && cached.updatedAt) {
+            setStatus("loading", "正在載入本機快取資料...");
+            buildIndex(cached.data);
+            const dateStr = new Date(cached.updatedAt).toLocaleDateString("zh-TW");
+            setStatus("ready", `資料就緒（快取日期：${dateStr}）`);
+            checkBtn.disabled = false;
+            refreshBtn.disabled = false;
+            return;
+          }
+        }
+
+        setStatus("loading", "正在下載雙北公車路線與站牌（約數秒）...");
+        const [tpeRoute, tpeStop, ntpRoute, ntpStop] = await Promise.all([
+          fetchAndDecompressGz(DATA_URLS.tpeRoute),
+          fetchAndDecompressGz(DATA_URLS.tpeStop),
+          fetchAndDecompressGz(DATA_URLS.ntpRoute),
+          fetchAndDecompressGz(DATA_URLS.ntpStop)
+        ]);
+
+        const bundle = { tpeRoute, tpeStop, ntpRoute, ntpStop };
+        await saveToDB("busBundle", { data: bundle, updatedAt: Date.now() });
+        buildIndex(bundle);
+
+        const todayStr = new Date().toLocaleDateString("zh-TW");
+        setStatus("ready", `資料更新完成（${todayStr}）`);
+        checkBtn.disabled = false;
+      } catch (err) {
+        console.error(err);
+        setStatus("error", "資料下載失敗，可能是網路或 CORS 限制");
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    destInput.addEventListener("input", () => {
+      const q = normalizeText(destInput.value);
+      if (!q || stopNameList.length === 0) {
+        destSuggestions.style.display = "none";
+        return;
+      }
+
+      const matches = [];
+      for (const name of stopNameList) {
+        if (normalizeText(name).includes(q)) {
+          matches.push(name);
+          if (matches.length >= 20) break;
+        }
+      }
+
+      if (matches.length === 0) {
+        destSuggestions.style.display = "none";
+        return;
+      }
+
+      destSuggestions.innerHTML = matches
+        .map((m) => `<div class="suggestion-item">${m}</div>`)
+        .join("");
+      destSuggestions.style.display = "block";
+    });
+
+    destSuggestions.addEventListener("click", (e) => {
+      if (e.target.classList.contains("suggestion-item")) {
+        destInput.value = e.target.textContent;
+        destSuggestions.style.display = "none";
+        routeInput.focus();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".field")) {
+        destSuggestions.style.display = "none";
+      }
+    });
+
+    function runCheck() {
+      const rawDest = destInput.value.trim();
+      const rawRoute = routeInput.value.trim();
+
+      if (!rawDest || !rawRoute) {
+        alert("請先輸入「目的地站牌」和「公車號碼」");
+        return;
+      }
+
+      const normDest = normalizeText(rawDest);
+      const normRoute = normalizeText(rawRoute);
+
+      const routes = routeMap.get(normRoute);
+      if (!routes || routes.length === 0) {
+        showResult(
+          false,
+          "找不到此路線",
+          `雙北資料中沒有「${rawRoute}」這條公車路線`,
+          "請確認號碼是否有打錯（例如：棕11、紅15、307），或先按上方「更新資料」。"
+        );
+        return;
+      }
+
+      const matchedDetails = [];
+      for (const r of routes) {
+        const goMatches = r.stopsGo.filter((s) => s.normName.includes(normDest));
+        const backMatches = r.stopsBack.filter((s) => s.normName.includes(normDest));
+
+        if (goMatches.length > 0) {
+          const stopNames = [...new Set(goMatches.map((s) => s.name))].join("、");
+          matchedDetails.push(
+            `<div><span class="route-badge">${r.city} ${r.name}</span> 去程（往 ${r.destination || "終點"}）會停靠：<strong>${stopNames}</strong></div>`
+          );
+        }
+        if (backMatches.length > 0) {
+          const stopNames = [...new Set(backMatches.map((s) => s.name))].join("、");
+          matchedDetails.push(
+            `<div><span class="route-badge">${r.city} ${r.name}</span> 返程（往 ${r.departure || "起點"}）會停靠：<strong>${stopNames}</strong></div>`
+          );
+        }
+      }
+
+      if (matchedDetails.length > 0) {
+        showResult(
+          true,
+          "有到！可以搭",
+          `「${rawRoute}」有經過「${rawDest}」`,
+          matchedDetails.join("")
+        );
+      } else {
+        const routeSummary = routes
+          .map((r) => `<div><span class="route-badge">${r.city} ${r.name}</span> ${r.departure} ⇄ ${r.destination}</div>`)
+          .join("");
+        showResult(
+          false,
+          "沒到這站！",
+          `「${rawRoute}」沒有停靠「${rawDest}」`,
+          `已查詢的路線：<br>${routeSummary}`
+        );
+      }
+    }
+
+    function showResult(isYes, title, subtitle, detailHtml) {
+      resultCard.className = `card result-card show ${isYes ? "yes" : "no"}`;
+      resultIcon.textContent = isYes ? "✅" : "❌";
+      resultTitle.textContent = title;
+      resultSubtitle.textContent = subtitle;
+      resultDetail.innerHTML = detailHtml;
+    }
+
+    checkBtn.addEventListener("click", runCheck);
+    routeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runCheck();
+    });
+    destInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") routeInput.focus();
+    });
+    refreshBtn.addEventListener("click", () => loadData(true));
+
+    loadData(false);
+  </script>
+</body>
+</html>
