@@ -806,9 +806,12 @@
       <p>管理使用者回報、系統通知、維護模式與雲端中繼</p>
     </header>
 
-    <div id="adminLoginCard" class="card" style="text-align: center;">
-      <p style="font-size: 0.92rem; color: var(--muted); margin-bottom: 14px;">尚未通過管理員密碼驗證</p>
-      <button id="adminLoginBtn" class="btn-primary" type="button">重新輸入密碼登入</button>
+    <div id="adminLoginCard" class="card">
+      <div class="field">
+        <label for="adminPwdInput">請輸入管理員密碼</label>
+        <input id="adminPwdInput" type="password" placeholder="請輸入密碼" autocomplete="off" />
+      </div>
+      <button id="adminLoginBtn" class="btn-primary" type="button">登入後台</button>
       <button class="btn-secondary" type="button" onclick="location.href='./index.html'">返回前台</button>
     </div>
 
@@ -2231,6 +2234,7 @@
     function initAdmin() {
       const loginCard = document.getElementById("adminLoginCard");
       const dashboard = document.getElementById("adminDashboard");
+      const pwdInput = document.getElementById("adminPwdInput");
       let editingNoticeId = null;
       let adminNoticeItems = [];
 
@@ -2242,31 +2246,22 @@
         loadAdminMaintenance();
       }
 
-      function promptAdminLogin() {
-        const input = window.prompt("請輸入管理員密碼：");
-        if (input === null) {
-          loginCard.style.display = "block";
-          dashboard.style.display = "none";
-          return;
-        }
-        if (input === "0126") {
+      function doLogin() {
+        if (pwdInput.value === "0126") {
           sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
           localStorage.setItem(ADMIN_SESSION_KEY, "1");
           showDashboard();
         } else {
           alert("密碼錯誤！");
-          loginCard.style.display = "block";
-          dashboard.style.display = "none";
         }
       }
 
       if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1" || localStorage.getItem(ADMIN_SESSION_KEY) === "1") {
         showDashboard();
-      } else {
-        setTimeout(promptAdminLogin, 50);
       }
 
-      document.getElementById("adminLoginBtn").addEventListener("click", promptAdminLogin);
+      document.getElementById("adminLoginBtn").addEventListener("click", doLogin);
+      pwdInput.addEventListener("keydown", (e) => { if (!isImeComposing(e) && e.key === "Enter") doLogin(); });
 
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
