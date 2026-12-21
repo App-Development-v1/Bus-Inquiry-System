@@ -1,4 +1,4 @@
-const CACHE_NAME = "bus-frontend-v3";
+const CACHE_NAME = "bus-frontend-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -44,7 +44,6 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// 接收 Web Push / FCM 背景推播
 self.addEventListener("push", (event) => {
   let title = "他哈等公車";
   let body = "你有一則新通知";
