@@ -1,7 +1,8 @@
-const CACHE_NAME = "bus-quick-check-v10";
+const CACHE_NAME = "bus-quick-check-v11";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
+  "./admin.html",
   "./manifest.json",
   "./manifest_admin.json",
   "./icon_bus.png",
