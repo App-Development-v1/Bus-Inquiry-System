@@ -357,6 +357,16 @@
       gap: 8px;
     }
 
+    .eta-text {
+      font-size: 0.84rem;
+      color: #38bdf8;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .eta-text.arriving {
+      color: #34d399;
+    }
+
     .gps-tip {
       background: var(--warning-bg);
       border: 1px solid rgba(245, 158, 11, 0.45);
@@ -868,6 +878,12 @@
     const isPreviewMode = urlParams.get("mode") === "preview";
     const returnAdminUrl = urlParams.get("return") || "./admin.html";
 
+    // 預估到站時間 API
+    const ETA_URLS = {
+      tpe: "https://tcgbusfs.blob.core.windows.net/blobbus/GetEstimateTime.gz",
+      ntp: "https://data.ntpc.gov.tw/api/datasets/07f7ccb3-ed00-43c4-966d-08e9dab24e95/json?page=0&size=2000"
+    };
+
     if (isPreviewMode) {
       document.getElementById("previewBanner").classList.add("show");
       document.getElementById("backToAdminBtn").addEventListener("click", () => {
@@ -1088,6 +1104,82 @@
       return JSON.parse(await new Response(res.body.pipeThrough(ds)).text());
     }
 
+    // 預估到站時間快取（避免每次點展開重複大量下載，快取 25 秒）
+    let etaCache = { tpe: null, ntp: null, updatedAt: 0 };
+
+    async function fetchEtaMap(city) {
+      const now = Date.now();
+      if (etaCache.updatedAt && (now - etaCache.updatedAt) < 25000) {
+        if (city === "台北市" && etaCache.tpe) return etaCache.tpe;
+        if (city === "新北市" && etaCache.ntp) return etaCache.ntp;
+      }
+      if (city === "台北市") {
+        try {
+          const json = await fetchAndDecompressGz(ETA_URLS.tpe);
+          const list = json?.BusInfo || json?.busInfo || (Array.isArray(json) ? json : []);
+          const map = new Map();
+          for (const item of list) {
+            const rid = String(item.RouteID ?? item.routeId ?? item.RouteId ?? "");
+            const sid = String(item.StopID ?? item.stopId ?? item.StopId ?? "");
+            const goBack = String(item.GoBack ?? item.goBack ?? item.Direction ?? "0");
+            const est = Number(item.EstimateTime ?? item.estimateTime ?? -1);
+            if (!rid || !sid) continue;
+            map.set(`${rid}_${sid}_${goBack}`, est);
+            if (!map.has(`${rid}_${sid}`)) map.set(`${rid}_${sid}`, est);
+          }
+          etaCache.tpe = map;
+          etaCache.updatedAt = now;
+          return map;
+        } catch (e) { return null; }
+      }
+      if (city === "新北市") {
+        try {
+          const res = await fetch(ETA_URLS.ntp);
+          if (!res.ok) return null;
+          const list = await res.json();
+          const map = new Map();
+          if (Array.isArray(list)) {
+            for (const item of list) {
+              const rid = String(item.RouteID ?? item.routeId ?? item.RouteId ?? "");
+              const sid = String(item.StopID ?? item.stopId ?? item.StopId ?? "");
+              const goBack = String(item.GoBack ?? item.goBack ?? item.Direction ?? "0");
+              const est = Number(item.EstimateTime ?? item.estimateTime ?? -1);
+              if (!rid || !sid) continue;
+              map.set(`${rid}_${sid}_${goBack}`, est);
+              if (!map.has(`${rid}_${sid}`)) map.set(`${rid}_${sid}`, est);
+            }
+          }
+          etaCache.ntp = map;
+          etaCache.updatedAt = now;
+          return map;
+        } catch (e) { return null; }
+      }
+      return null;
+    }
+
+    function formatEtaText(estSeconds) {
+      if (estSeconds === null || estSeconds === undefined || isNaN(estSeconds) || estSeconds < 0) {
+        return { text: "", arriving: false };
+      }
+      if (estSeconds <= 60) {
+        return { text: "最近班次進站中", arriving: true };
+      }
+      const mins = Math.ceil(estSeconds / 60);
+      return { text: `最近班次預估還有 ${mins} 分鐘到站`, arriving: false };
+    }
+
+    async function getEtaHtml(city, routeId, stopId, goBack) {
+      if (!routeId || !stopId) return "";
+      const map = await fetchEtaMap(city);
+      if (!map) return "";
+      const est = map.has(`${routeId}_${stopId}_${goBack}`)
+        ? map.get(`${routeId}_${stopId}_${goBack}`)
+        : map.get(`${routeId}_${stopId}`);
+      const info = formatEtaText(est);
+      if (!info.text) return "";
+      return `<div class="eta-text ${info.arriving ? "arriving" : ""}">🕒 ${info.text}</div>`;
+    }
+
     function switchView(view) {
       document.getElementById("homeView").style.display = view === "home" ? "flex" : "none";
       document.getElementById("mode1View").style.display = view === "mode1" ? "flex" : "none";
@@ -1271,13 +1363,14 @@
           const routeObj = routeInfoById.get(rid);
           if (!routeObj) continue;
           const sName = (s.nameZh || s.StopName || "").trim();
+          const sId = String(s.Id ?? s.stopId ?? s.StopID ?? s.id ?? "");
           if (!sName) continue;
           stopNameSet.add(sName);
           const dir = String(s.goBack ?? s.Direction ?? "0");
           const seq = Number(s.seqNo ?? s.StopSequence ?? 0);
           const lat = parseFloat(s.latitude ?? s.Lat ?? s.lat ?? 0);
           const lng = parseFloat(s.longitude ?? s.Lon ?? s.lng ?? s.lon ?? 0);
-          const entry = { name: sName, normName: normalizeText(sName), seq, lat: isNaN(lat) ? 0 : lat, lng: isNaN(lng) ? 0 : lng };
+          const entry = { id: sId, name: sName, normName: normalizeText(sName), seq, lat: isNaN(lat) ? 0 : lat, lng: isNaN(lng) ? 0 : lng };
           if (dir === "1") routeObj.stopsBack.push(entry); else routeObj.stopsGo.push(entry);
         }
         for (const rObj of routeInfoById.values()) {
@@ -1521,13 +1614,18 @@
       const matchedDetails = [], gpsTips = [];
       for (const r of routes) {
         const rDisplay = getDisplayRouteName(r.name);
-        const checkDir = (dirLabel, endName, stops) => {
+        const checkDir = async (dirLabel, goBackCode, endName, stops) => {
           const destIdx = stops.findIndex((s) => s.normName.includes(normDest));
           if (destIdx === -1) return;
-          const destStopName = stops[destIdx].name; let extra = "";
+          const destStop = stops[destIdx];
+          const destStopName = destStop.name;
+          let extra = "";
+          let boardStop = destStop;
+
           if (userPos) {
             const nearest = findNearestStopInList(stops, userPos.lat, userPos.lng);
             if (nearest) {
+              boardStop = nearest.stop;
               const stopsLeft = destIdx - nearest.index;
               if (stopsLeft > 0) extra = ` <span class="dir-badge">建議方向</span>（距你最近的「${nearest.stop.name}」約 ${nearest.dist} 公尺，還需坐 <strong>${stopsLeft} 站</strong>）`;
               else if (stopsLeft === 0) extra = `（你目前就在目的地「${destStopName}」附近，約 ${nearest.dist} 公尺）`;
@@ -1535,9 +1633,11 @@
               if (nearest.dist > 600) gpsTips.push(`📍 提醒：「${rDisplay}」${dirLabel}離你最近的上車站（${nearest.stop.name}）約 ${nearest.dist} 公尺，距離較遠。`);
             }
           }
-          matchedDetails.push(`<div><span class="route-badge">${r.city} ${rDisplay}</span> ${dirLabel}（往 ${endName || "終點"}）會停靠：<strong>${destStopName}</strong>${extra}</div>`);
+          const etaHtml = await getEtaHtml(r.city, r.id, boardStop.id, goBackCode);
+          matchedDetails.push(`<div><span class="route-badge">${r.city} ${rDisplay}</span> ${dirLabel}（往 ${endName || "終點"}）會停靠：<strong>${destStopName}</strong>${extra}${etaHtml}</div>`);
         };
-        checkDir("去程", r.destination, r.stopsGo); checkDir("返程", r.departure, r.stopsBack);
+        await checkDir("去程", "0", r.destination, r.stopsGo);
+        await checkDir("返程", "1", r.departure, r.stopsBack);
       }
       const tipHtml = gpsTips.length ? [...new Set(gpsTips)].join("<br>") : "";
       if (matchedDetails.length) showResult(true, "有到！可以搭", `「${displayLabel}」有經過「${rawDest}」`, tipHtml, matchedDetails.join(""));
@@ -1560,7 +1660,7 @@
       const normDest = normalizeText(rawDest), stopMap = new Map();
       for (const r of allRoutesList) {
         const rDisplay = getDisplayRouteName(r.name);
-        const scanDir = (dirLabel, endName, stops) => {
+        const scanDir = (dirLabel, goBackCode, endName, stops) => {
           const destIdx = stops.findIndex((s) => s.normName.includes(normDest)); if (destIdx === -1) return;
           for (let i = 0; i < stops.length; i++) {
             const s = stops[i]; if (!s.lat || !s.lng) continue;
@@ -1569,10 +1669,10 @@
             if (!stopMap.has(s.name)) stopMap.set(s.name, { name: s.name, dist, routes: new Map() });
             const entry = stopMap.get(s.name); if (dist < entry.dist) entry.dist = dist;
             const key = `${r.city}_${rDisplay}_${dirLabel}`;
-            if (!entry.routes.has(key)) entry.routes.set(key, { city: r.city, routeDisplay: rDisplay, dirLabel, endName: endName || "終點", destStopName: stops[destIdx].name, stopsCount });
+            if (!entry.routes.has(key)) entry.routes.set(key, { city: r.city, routeId: r.id, stopId: s.id, goBack: goBackCode, routeDisplay: rDisplay, dirLabel, endName: endName || "終點", destStopName: stops[destIdx].name, stopsCount });
           }
         };
-        scanDir("去程", r.destination, r.stopsGo); scanDir("返程", r.departure, r.stopsBack);
+        scanDir("去程", "0", r.destination, r.stopsGo); scanDir("返程", "1", r.departure, r.stopsBack);
       }
       const top5Stops = Array.from(stopMap.values()).sort((a, b) => a.dist - b.dist).slice(0, 5);
       if (!top5Stops.length) { statusCard.textContent = `附近 2.5 公里內找不到有公車可直達「${rawDest}」的站牌，建議確認站名是否正確。`; return; }
@@ -1580,10 +1680,29 @@
       listEl.innerHTML = top5Stops.map((st, idx) => {
         const routesArr = Array.from(st.routes.values()).sort((a, b) => a.stopsCount - b.stopsCount);
         const farTip = st.dist > 500 ? `<div style="font-size:0.78rem;color:#fde68a;margin-top:4px;">⚠️ 距離較遠（約 ${st.dist} 公尺），請留意上車位置避免搭反。</div>` : "";
-        const routesHtml = routesArr.map((rt) => `<div class="nearby-route-row"><div><span class="route-badge">${rt.city} ${escapeHtml(rt.routeDisplay)}</span> ${rt.dirLabel}（往 ${escapeHtml(rt.endName)}）</div><div style="font-size:0.82rem;color:#cbd5e1;margin-top:3px;">抵達「${escapeHtml(rt.destStopName)}」需坐 <strong style="color:#34d399;">${rt.stopsCount} 站</strong></div></div>`).join("");
+        const routesHtml = routesArr.map((rt, rIdx) => `
+          <div class="nearby-route-row">
+            <div><span class="route-badge">${rt.city} ${escapeHtml(rt.routeDisplay)}</span> ${rt.dirLabel}（往 ${escapeHtml(rt.endName)}）</div>
+            <div style="font-size:0.82rem;color:#cbd5e1;margin-top:3px;">抵達「${escapeHtml(rt.destStopName)}」需坐 <strong style="color:#34d399;">${rt.stopsCount} 站</strong></div>
+            <div class="eta-slot" data-city="${rt.city}" data-rid="${rt.routeId}" data-sid="${rt.stopId}" data-goback="${rt.goBack}" id="eta-${idx}-${rIdx}"></div>
+          </div>
+        `).join("");
         return `<div class="nearby-stop-card"><div class="nearby-stop-header" data-toggle-stop="nearby-routes-${idx}"><div><div style="font-weight:700;font-size:1.02rem;">${idx + 1}. ${escapeHtml(st.name)}</div><div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">距離約 ${st.dist} 公尺</div>${farTip}</div><div style="text-align:right;white-space:nowrap;"><div style="color:#34d399;font-weight:800;font-size:1rem;">${routesArr.length} 台公車</div><div style="font-size:0.75rem;color:var(--muted);">點擊展開 ▾</div></div></div><div id="nearby-routes-${idx}" class="nearby-stop-routes">${routesHtml}</div></div>`;
       }).join("");
-      listEl.querySelectorAll("[data-toggle-stop]").forEach((hdr) => hdr.addEventListener("click", () => document.getElementById(hdr.dataset.toggleStop).classList.toggle("open")));
+
+      listEl.querySelectorAll("[data-toggle-stop]").forEach((hdr) => {
+        hdr.addEventListener("click", async () => {
+          const panel = document.getElementById(hdr.dataset.toggleStop);
+          const isOpen = panel.classList.toggle("open");
+          if (isOpen) {
+            const slots = panel.querySelectorAll(".eta-slot");
+            for (const slot of slots) {
+              const html = await getEtaHtml(slot.dataset.city, slot.dataset.rid, slot.dataset.sid, slot.dataset.goback);
+              slot.innerHTML = html;
+            }
+          }
+        });
+      });
     });
 
     checkBtn.addEventListener("click", runCheck);
