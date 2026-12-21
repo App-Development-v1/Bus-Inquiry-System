@@ -3,7 +3,7 @@
   "name": "他哈等公車 — 管理後台",
   "short_name": "他哈等公車 — 管理後台",
   "start_url": "./admin.html",
-  "scope": "./",
+  "scope": "./admin.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
