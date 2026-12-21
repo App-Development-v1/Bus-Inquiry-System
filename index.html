@@ -78,6 +78,22 @@
     header h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: 1px; }
     header p { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
 
+    .preview-banner {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-banner.show { display: flex; }
+
     .top-actions {
       display: flex;
       justify-content: center;
@@ -598,6 +614,11 @@
   </div>
 
   <div class="container">
+    <div id="previewBanner" class="preview-banner">
+      <div>👁️ 目前為管理員「預覽網頁」模式（維護期間不會被鎖定）</div>
+      <button id="backToAdminBtn" class="btn-small" type="button" style="border-color:#fbbf24; color:#fde68a;">← 返回管理後台</button>
+    </div>
+
     <header>
       <h1>🚌 他哈等公車</h1>
       <p>快速查公車、找最近站牌，避免搭反方向</p>
@@ -843,6 +864,16 @@
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const HISTORY_KEY = "tahaBusHistoryV1";
     const USER_NICKNAME_KEY = "tahaBusNicknameV1";
+    const urlParams = new URLSearchParams(location.search);
+    const isPreviewMode = urlParams.get("mode") === "preview";
+    const returnAdminUrl = urlParams.get("return") || "./admin.html";
+
+    if (isPreviewMode) {
+      document.getElementById("previewBanner").classList.add("show");
+      document.getElementById("backToAdminBtn").addEventListener("click", () => {
+        location.href = returnAdminUrl;
+      });
+    }
 
     (function setCircleFavicon() {
       const img = new Image();
@@ -1092,6 +1123,7 @@
     document.getElementById("goMode2Btn").addEventListener("click", () => switchView("mode2"));
 
     function applyMaintenanceState(maint) {
+      if (isPreviewMode) return;
       const overlay = document.getElementById("maintenanceOverlay");
       const timeEl = document.getElementById("maintenanceTimeText");
       if (maint && maint.enabled) {
@@ -1122,8 +1154,10 @@
       `).join("");
     }
 
-    fbGet("maintenance").then(applyMaintenanceState).catch(() => {});
-    fbListen("maintenance", applyMaintenanceState);
+    if (!isPreviewMode) {
+      fbGet("maintenance").then(applyMaintenanceState).catch(() => {});
+      fbListen("maintenance", applyMaintenanceState);
+    }
 
     fbGet("notices").then((data) => {
       if (data && Object.keys(data).length > 0) document.getElementById("noticeDot").classList.add("show");
