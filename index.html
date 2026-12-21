@@ -53,7 +53,9 @@
       touch-action: manipulation;
     }
 
-    html, body { height: 100%; }
+    html {
+      min-height: 100%;
+    }
 
     body {
       background-color: var(--bg);
@@ -62,15 +64,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       padding: 16px;
       padding-top: max(16px, env(safe-area-inset-top));
-      padding-bottom: max(16px, env(safe-area-inset-bottom));
-      overscroll-behavior-y: none;
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      overscroll-behavior-y: auto;
+      overflow-y: auto;
     }
 
     body.kb-open {
-      justify-content: flex-start;
       padding-bottom: 330px;
     }
 
@@ -80,7 +82,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      margin: auto;
+      margin: auto 0;
     }
 
     @media (min-width: 768px) {
@@ -91,6 +93,19 @@
     header { text-align: center; padding: 6px 0 2px; }
     header h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: 1px; }
     header p { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+
+    .preview-banner {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+    .preview-banner.show { display: block; }
 
     .top-actions {
       display: flex;
@@ -311,6 +326,39 @@
       border: none;
       border-radius: 10px;
       cursor: pointer;
+    }
+
+    .collapse-toggle-btn {
+      width: 100%;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .notice-body.collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .notice-expand-btn {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0 0;
+      display: inline-block;
     }
 
     .result-card { display: none; text-align: center; padding: 22px 18px; }
@@ -616,8 +664,12 @@
     </div>
   </div>
 
-  <!-- 一般使用者主程式 -->
+  <!-- 一般使用者主程式（preview 模式也共用同一套介面） -->
   <div id="userApp" class="container">
+    <div id="previewBanner" class="preview-banner">
+      👁️ 目前為管理員「預覽網頁」模式（維護期間不會被鎖定）
+    </div>
+
     <header>
       <h1>🚌 他哈等公車</h1>
       <p>快速查公車、找最近站牌，避免搭反方向</p>
@@ -702,7 +754,7 @@
         <button id="openFeedbackBtn" class="btn-secondary" data-open-feedback="模式一查詢結果" type="button">💬 回報錯誤 / 提供建議</button>
       </div>
 
-      <button class="btn-secondary" data-open-feedback="模式一：目的地站牌查詢" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
+      <button id="mode1FooterFeedbackBtn" class="btn-secondary" data-open-feedback="模式一：目的地站牌查詢" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
     </div>
 
     <!-- 模式二：鄰近站點查詢 -->
@@ -750,6 +802,8 @@
     </div>
 
     <div id="adminDashboard" style="display: none; flex-direction: column; gap: 14px;">
+      <button class="btn-primary" type="button" onclick="location.href='./index.html?mode=preview'" style="background:#0d9488;">👁️ 預覽網頁</button>
+
       <div class="admin-tabs">
         <button class="tab-btn active" data-tab="feedbacks" type="button">回報列表</button>
         <button class="tab-btn" data-tab="notices" type="button">通知管理</button>
@@ -777,8 +831,11 @@
         <button id="saveNoticeBtn" class="btn-primary" type="button">送出通知</button>
         <button id="cancelEditNoticeBtn" class="btn-secondary" type="button" style="display:none;">取消編輯</button>
         <hr style="border-color: var(--border); margin: 4px 0;" />
-        <strong>已發布的通知（可上下調整順序）</strong>
-        <div id="adminNoticeList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        <button id="toggleAdminNoticeListBtn" class="collapse-toggle-btn" type="button">
+          <span>已發布的通知（可上下調整順序）</span>
+          <span id="toggleAdminNoticeArrow">▾</span>
+        </button>
+        <div id="adminNoticeList" style="display: none; flex-direction: column; gap: 10px;"></div>
       </div>
 
       <div id="panel-system" class="card admin-panel">
@@ -941,7 +998,9 @@
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const HISTORY_KEY = "tahaBusHistoryV1";
     const USER_NICKNAME_KEY = "tahaBusNicknameV1";
-    const isAdminMode = new URLSearchParams(location.search).get("mode") === "admin";
+    const modeParam = new URLSearchParams(location.search).get("mode");
+    const isAdminMode = modeParam === "admin";
+    const isPreviewMode = modeParam === "preview";
     const ICON_FILE = isAdminMode ? "icon_bus_admin.png" : "icon_bus.png";
 
     (function setCircleFavicon() {
@@ -1012,10 +1071,21 @@
       return true;
     }
 
+    // Firebase 即時監聽（SSE 長連線，讓後台更新立即同步到使用者端）
+    function fbListen(path, onUpdate) {
+      if (!window.EventSource) return null;
+      const es = new EventSource(`${FIREBASE_BASE}/${path}.json`);
+      const handleEvent = () => {
+        fbGet(path).then((data) => onUpdate(data)).catch(() => {});
+      };
+      es.addEventListener("put", handleEvent);
+      es.addEventListener("patch", handleEvent);
+      return es;
+    }
+
     function openModal(id) { document.getElementById(id).classList.add("show"); }
     function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 
-    // 時間格式：冒號使用全形「：」，記錄到分鐘
     function formatDisplayDateTime(str) {
       if (!str) return "";
       const d = new Date(str);
@@ -1036,6 +1106,11 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    // 判斷是否仍在中文輸入法選字狀態（消除底線確認中）
+    function isImeComposing(e) {
+      return e.isComposing || e.keyCode === 229;
     }
 
     function calcDistanceMeters(lat1, lng1, lat2, lng2) {
@@ -1078,6 +1153,30 @@
         return tB - tA;
       });
     }
+
+    // 渲染可自動收縮／展開的通知內容
+    function buildExpandableNoticeHtml(text, idKey) {
+      const safe = escapeHtml(text || "").replace(/\n/g, "<br>");
+      const isLong = String(text || "").length > 45 || String(text || "").split("\n").length > 2;
+      if (!isLong) {
+        return `<div>${safe}</div>`;
+      }
+      return `
+        <div>
+          <div id="notice-text-${idKey}" class="notice-body collapsed">${safe}</div>
+          <button type="button" class="notice-expand-btn" data-expand-target="notice-text-${idKey}">展開全文 ▾</button>
+        </div>
+      `;
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-expand-target]");
+      if (!btn) return;
+      const target = document.getElementById(btn.dataset.expandTarget);
+      if (!target) return;
+      const collapsed = target.classList.toggle("collapsed");
+      btn.textContent = collapsed ? "展開全文 ▾" : "收合 ▴";
+    });
 
     const TRUNK_ALIASES = [
       { current: "羅斯福路幹線", old: "236" },
@@ -1188,11 +1287,14 @@
       document.getElementById("adminApp").classList.add("show");
       initAdmin();
     } else {
+      if (isPreviewMode) {
+        document.getElementById("previewBanner").classList.add("show");
+      }
       initUserApp();
     }
 
     // =====================================
-    // 一般使用者端邏輯
+    // 一般使用者端邏輯（含 ?mode=preview）
     // =====================================
     let routeMap = new Map();
     let allRoutesList = [];
@@ -1222,11 +1324,68 @@
       const resultSubtitle = document.getElementById("resultSubtitle");
       const resultGpsTip = document.getElementById("resultGpsTip");
       const resultDetail = document.getElementById("resultDetail");
+      const mode1FooterFeedbackBtn = document.getElementById("mode1FooterFeedbackBtn");
       const busKeyboard = document.getElementById("busKeyboard");
       const kbCloseBtn = document.getElementById("kbCloseBtn");
 
       document.getElementById("goMode1Btn").addEventListener("click", () => switchView("mode1"));
       document.getElementById("goMode2Btn").addEventListener("click", () => switchView("mode2"));
+
+      // 即時套用維護模式（preview 模式不鎖定）
+      function applyMaintenanceState(maint) {
+        if (isPreviewMode) return;
+        const overlay = document.getElementById("maintenanceOverlay");
+        const timeEl = document.getElementById("maintenanceTimeText");
+        if (maint && maint.enabled) {
+          const sText = formatDisplayDateTime(maint.start);
+          const eText = formatDisplayDateTime(maint.end);
+          const titleLabel = maint.extended ? "維護時間：（已延長)" : "維護時間：";
+          timeEl.innerHTML = (sText || eText)
+            ? `${titleLabel}<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}`
+            : `${titleLabel}<br>請稍後再試`;
+          overlay.classList.add("show");
+        } else {
+          overlay.classList.remove("show");
+        }
+      }
+
+      // 即時渲染前台通知清單
+      function renderUserNotices(data) {
+        const listEl = document.getElementById("userNoticeList");
+        const items = sortNoticesList(data);
+        if (!items.length) {
+          listEl.innerHTML = `<div style="color: var(--muted); font-size: 0.9rem; text-align:center; padding: 14px;">目前沒有最新通知</div>`;
+          return;
+        }
+        listEl.innerHTML = items.map((n, idx) => `
+          <div class="list-item">
+            <div class="list-item-main">
+              ${buildExpandableNoticeHtml(n.content, `user-${idx}`)}
+              <div class="list-meta">${escapeHtml(formatDisplayDateTime(n.timeRaw || n.time) || n.time || "")}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // 啟動即時監聽：後台任何更新立即生效
+      if (!isPreviewMode) {
+        fbGet("maintenance").then(applyMaintenanceState).catch(() => {});
+        fbListen("maintenance", applyMaintenanceState);
+      }
+
+      fbGet("notices").then((data) => {
+        if (data && Object.keys(data).length > 0) {
+          document.getElementById("noticeDot").classList.add("show");
+        }
+      }).catch(() => {});
+
+      fbListen("notices", (data) => {
+        if (document.getElementById("noticeModal").classList.contains("show")) {
+          renderUserNotices(data);
+        } else if (data && Object.keys(data).length > 0) {
+          document.getElementById("noticeDot").classList.add("show");
+        }
+      });
 
       // 暱稱登入與常用目的地雲端同步
       const loginStatusBtn = document.getElementById("loginStatusBtn");
@@ -1350,32 +1509,6 @@
       });
 
       syncUserFavorites();
-      checkMaintenanceAndNotices();
-
-      async function checkMaintenanceAndNotices() {
-        try {
-          const maint = await fbGet("maintenance");
-          if (maint && maint.enabled) {
-            const overlay = document.getElementById("maintenanceOverlay");
-            const timeEl = document.getElementById("maintenanceTimeText");
-            const sText = formatDisplayDateTime(maint.start);
-            const eText = formatDisplayDateTime(maint.end);
-            const titleLabel = maint.extended ? "維護時間：（已延長)" : "維護時間：";
-            timeEl.innerHTML = (sText || eText)
-              ? `${titleLabel}<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}`
-              : `${titleLabel}<br>請稍後再試`;
-            overlay.classList.add("show");
-            return;
-          }
-        } catch (e) {}
-
-        try {
-          const notices = await fbGet("notices");
-          if (notices && Object.keys(notices).length > 0) {
-            document.getElementById("noticeDot").classList.add("show");
-          }
-        } catch (e) {}
-      }
 
       const isMobileOrTablet = () =>
         /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
@@ -1533,9 +1666,27 @@
         }
       }
 
-      function bindStopAutocomplete(inputEl, sugEl) {
+      // 清除模式一結果並恢復頁面底部回報按鈕
+      function clearMode1Result() {
+        resultCard.className = "card result-card";
+        resultIcon.textContent = "";
+        resultTitle.textContent = "";
+        resultSubtitle.textContent = "";
+        resultGpsTip.style.display = "none";
+        resultGpsTip.innerHTML = "";
+        resultDetail.innerHTML = "";
+        mode1FooterFeedbackBtn.style.display = "block";
+      }
+
+      function clearMode2Result() {
+        document.getElementById("nearbyStatusCard").style.display = "none";
+        document.getElementById("nearbyResultList").innerHTML = "";
+      }
+
+      function bindStopAutocomplete(inputEl, sugEl, onClear) {
         let activeIdx = -1;
         function update() {
+          if (!inputEl.value.trim() && onClear) onClear();
           const q = normalizeText(inputEl.value);
           activeIdx = -1;
           if (!q || stopNameList.length === 0) { sugEl.style.display = "none"; return; }
@@ -1553,6 +1704,7 @@
         inputEl.addEventListener("input", update);
         inputEl.addEventListener("focus", () => { hideKeyboard(); if (inputEl.value.trim()) update(); });
         inputEl.addEventListener("keydown", (e) => {
+          if (isImeComposing(e)) return;
           const items = sugEl.querySelectorAll(".suggestion-item");
           const visible = sugEl.style.display === "block" && items.length > 0;
           if (e.key === "ArrowDown" && visible) { e.preventDefault(); activeIdx = (activeIdx + 1) % items.length; setActiveItem(sugEl, activeIdx); }
@@ -1564,11 +1716,12 @@
         });
       }
 
-      bindStopAutocomplete(destInput, destSuggestions);
-      bindStopAutocomplete(nearbyDestInput, nearbyDestSuggestions);
+      bindStopAutocomplete(destInput, destSuggestions, clearMode1Result);
+      bindStopAutocomplete(nearbyDestInput, nearbyDestSuggestions, clearMode2Result);
 
       let routeActiveIndex = -1;
       function updateRouteSuggestions() {
+        if (!routeInput.value.trim()) clearMode1Result();
         const q = normalizeText(routeInput.value);
         routeActiveIndex = -1;
         if (!q || routeDisplayList.length === 0) { routeSuggestions.style.display = "none"; return; }
@@ -1595,6 +1748,7 @@
       routeInput.addEventListener("focus", () => { if (isMobileOrTablet()) showKeyboard(); else if (routeInput.value.trim()) updateRouteSuggestions(); });
       routeInput.addEventListener("click", () => { if (isMobileOrTablet()) showKeyboard(); });
       routeInput.addEventListener("keydown", (e) => {
+        if (isImeComposing(e)) return;
         const items = routeSuggestions.querySelectorAll(".suggestion-item");
         const visible = routeSuggestions.style.display === "block" && items.length > 0;
         if (e.key === "ArrowDown" && visible) { e.preventDefault(); routeActiveIndex = (routeActiveIndex + 1) % items.length; setActiveItem(routeSuggestions, routeActiveIndex); }
@@ -1629,6 +1783,7 @@
         }
       });
 
+      // 本地紀錄：去重且不記錄時間
       function getHistory() {
         try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; }
       }
@@ -1637,7 +1792,9 @@
       }
       function addHistory(dest, routeDisplay) {
         const list = getHistory();
-        list.unshift({ id: Date.now().toString(), dest, route: routeDisplay, time: formatDisplayDateTime(getCurrentDateTimeLocalValue()) });
+        const exists = list.some((item) => item.dest === dest && item.route === routeDisplay);
+        if (exists) return;
+        list.unshift({ id: Date.now().toString(), dest, route: routeDisplay });
         saveHistory(list.slice(0, 100));
       }
       function renderHistoryModal() {
@@ -1661,10 +1818,9 @@
           return;
         }
         container.innerHTML = list.map((item) => `
-          <div class="list-item">
+          <div class="list-item" style="align-items:center;">
             <div class="list-item-main" style="cursor:pointer;" data-recheck-dest="${escapeHtml(item.dest)}" data-recheck-route="${escapeHtml(item.route)}">
               <div><strong>${escapeHtml(item.route)}</strong> → ${escapeHtml(item.dest)}</div>
-              <div class="list-meta">${escapeHtml(item.time)}</div>
             </div>
             <button class="btn-danger-outline" data-del-history="${item.id}" type="button">刪除</button>
           </div>
@@ -1695,25 +1851,13 @@
         listEl.innerHTML = `<div style="color: var(--muted); font-size: 0.9rem;">載入中...</div>`;
         try {
           const data = await fbGet("notices");
-          const items = sortNoticesList(data);
-          if (!items.length) {
-            listEl.innerHTML = `<div style="color: var(--muted); font-size: 0.9rem; text-align:center; padding: 14px;">目前沒有最新通知</div>`;
-            return;
-          }
-          listEl.innerHTML = items.map((n) => `
-            <div class="list-item">
-              <div class="list-item-main">
-                <div>${escapeHtml(n.content).replace(/\n/g, "<br>")}</div>
-                <div class="list-meta">${escapeHtml(formatDisplayDateTime(n.timeRaw || n.time) || n.time || "")}</div>
-              </div>
-            </div>
-          `).join("");
+          renderUserNotices(data);
         } catch (err) {
           listEl.innerHTML = `<div style="color: #f87171; font-size: 0.9rem;">讀取通知失敗，請確認網路連線。</div>`;
         }
       });
 
-      // 回報功能（首頁與各模式皆可開啟）
+      // 回報功能
       const feedbackText = document.getElementById("feedbackText");
       const feedbackCount = document.getElementById("feedbackCount");
       const feedbackImgInput = document.getElementById("feedbackImgInput");
@@ -1887,6 +2031,8 @@
           resultGpsTip.innerHTML = "";
         }
         resultDetail.innerHTML = detailHtml;
+        // 搜尋結果顯示時，暫時隱藏頁面底部回報按鈕
+        mode1FooterFeedbackBtn.style.display = "none";
       }
 
       findNearbyBtn.addEventListener("click", async () => {
@@ -2031,7 +2177,7 @@
       }
 
       document.getElementById("adminLoginBtn").addEventListener("click", doLogin);
-      pwdInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+      pwdInput.addEventListener("keydown", (e) => { if (!isImeComposing(e) && e.key === "Enter") doLogin(); });
 
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2077,20 +2223,28 @@
       const saveNoticeBtn = document.getElementById("saveNoticeBtn");
       const cancelEditBtn = document.getElementById("cancelEditNoticeBtn");
       const noticeFormTitle = document.getElementById("noticeFormTitle");
+      const toggleAdminNoticeListBtn = document.getElementById("toggleAdminNoticeListBtn");
+      const toggleAdminNoticeArrow = document.getElementById("toggleAdminNoticeArrow");
+      const adminNoticeList = document.getElementById("adminNoticeList");
+
+      toggleAdminNoticeListBtn.addEventListener("click", () => {
+        const isOpen = adminNoticeList.style.display === "flex";
+        adminNoticeList.style.display = isOpen ? "none" : "flex";
+        toggleAdminNoticeArrow.textContent = isOpen ? "▾" : "▴";
+      });
 
       async function loadAdminNotices() {
-        const el = document.getElementById("adminNoticeList");
         try {
           const data = await fbGet("notices");
           adminNoticeItems = sortNoticesList(data);
           if (!adminNoticeItems.length) {
-            el.innerHTML = `<div style="color:var(--muted);">尚無已發布通知</div>`;
+            adminNoticeList.innerHTML = `<div style="color:var(--muted);">尚無已發布通知</div>`;
             return;
           }
-          el.innerHTML = adminNoticeItems.map((n, idx) => `
+          adminNoticeList.innerHTML = adminNoticeItems.map((n, idx) => `
             <div class="list-item">
               <div class="list-item-main">
-                <div>${escapeHtml(n.content).replace(/\n/g, "<br>")}</div>
+                ${buildExpandableNoticeHtml(n.content, `admin-${idx}`)}
                 <div class="list-meta">${escapeHtml(formatDisplayDateTime(n.timeRaw || n.time) || n.time || "")}</div>
               </div>
               <div style="display:flex; flex-direction:column; gap:6px;">
@@ -2104,7 +2258,7 @@
             </div>
           `).join("");
         } catch (err) {
-          el.innerHTML = `<div style="color:#f87171;">載入失敗</div>`;
+          adminNoticeList.innerHTML = `<div style="color:#f87171;">載入失敗</div>`;
         }
       }
 
@@ -2145,7 +2299,7 @@
         cancelEditBtn.style.display = "none";
       });
 
-      document.getElementById("adminNoticeList").addEventListener("click", async (e) => {
+      adminNoticeList.addEventListener("click", async (e) => {
         if (e.target.dataset.moveUp !== undefined) {
           const idx = Number(e.target.dataset.moveUp);
           if (idx > 0) {
