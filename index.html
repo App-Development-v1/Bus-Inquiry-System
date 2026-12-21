@@ -99,13 +99,16 @@
       border: 1px solid rgba(245, 158, 11, 0.5);
       color: #fde68a;
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 10px 12px;
       font-size: 0.85rem;
       font-weight: 700;
       text-align: center;
       display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
-    .preview-banner.show { display: block; }
+    .preview-banner.show { display: flex; }
 
     .top-actions {
       display: flex;
@@ -345,7 +348,7 @@
 
     .notice-body.collapsed {
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -667,7 +670,8 @@
   <!-- 一般使用者主程式（preview 模式也共用同一套介面） -->
   <div id="userApp" class="container">
     <div id="previewBanner" class="preview-banner">
-      👁️ 目前為管理員「預覽網頁」模式（維護期間不會被鎖定）
+      <div>👁️ 目前為管理員「預覽網頁」模式（維護期間不會被鎖定）</div>
+      <button class="btn-small" type="button" onclick="location.href='./index.html?mode=admin'" style="border-color:#fbbf24; color:#fde68a;">← 返回管理後台</button>
     </div>
 
     <header>
@@ -998,6 +1002,7 @@
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const HISTORY_KEY = "tahaBusHistoryV1";
     const USER_NICKNAME_KEY = "tahaBusNicknameV1";
+    const ADMIN_SESSION_KEY = "tahaAdminLoggedIn";
     const modeParam = new URLSearchParams(location.search).get("mode");
     const isAdminMode = modeParam === "admin";
     const isPreviewMode = modeParam === "preview";
@@ -1071,7 +1076,6 @@
       return true;
     }
 
-    // Firebase 即時監聽（SSE 長連線，讓後台更新立即同步到使用者端）
     function fbListen(path, onUpdate) {
       if (!window.EventSource) return null;
       const es = new EventSource(`${FIREBASE_BASE}/${path}.json`);
@@ -1108,7 +1112,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // 判斷是否仍在中文輸入法選字狀態（消除底線確認中）
     function isImeComposing(e) {
       return e.isComposing || e.keyCode === 229;
     }
@@ -1154,11 +1157,13 @@
       });
     }
 
-    // 渲染可自動收縮／展開的通知內容
+    // 4 行以上（含）才自動收合並顯示「展開全文」按鈕
     function buildExpandableNoticeHtml(text, idKey) {
-      const safe = escapeHtml(text || "").replace(/\n/g, "<br>");
-      const isLong = String(text || "").length > 45 || String(text || "").split("\n").length > 2;
-      if (!isLong) {
+      const raw = String(text || "");
+      const safe = escapeHtml(raw).replace(/\n/g, "<br>");
+      const lines = raw.split("\n").length;
+      const shouldCollapse = lines >= 4 || raw.length > 85;
+      if (!shouldCollapse) {
         return `<div>${safe}</div>`;
       }
       return `
@@ -1331,7 +1336,6 @@
       document.getElementById("goMode1Btn").addEventListener("click", () => switchView("mode1"));
       document.getElementById("goMode2Btn").addEventListener("click", () => switchView("mode2"));
 
-      // 即時套用維護模式（preview 模式不鎖定）
       function applyMaintenanceState(maint) {
         if (isPreviewMode) return;
         const overlay = document.getElementById("maintenanceOverlay");
@@ -1349,7 +1353,6 @@
         }
       }
 
-      // 即時渲染前台通知清單
       function renderUserNotices(data) {
         const listEl = document.getElementById("userNoticeList");
         const items = sortNoticesList(data);
@@ -1367,7 +1370,6 @@
         `).join("");
       }
 
-      // 啟動即時監聽：後台任何更新立即生效
       if (!isPreviewMode) {
         fbGet("maintenance").then(applyMaintenanceState).catch(() => {});
         fbListen("maintenance", applyMaintenanceState);
@@ -1387,7 +1389,6 @@
         }
       });
 
-      // 暱稱登入與常用目的地雲端同步
       const loginStatusBtn = document.getElementById("loginStatusBtn");
       async function syncUserFavorites() {
         if (!currentUserNickname) {
@@ -1666,7 +1667,6 @@
         }
       }
 
-      // 清除模式一結果並恢復頁面底部回報按鈕
       function clearMode1Result() {
         resultCard.className = "card result-card";
         resultIcon.textContent = "";
@@ -1783,7 +1783,6 @@
         }
       });
 
-      // 本地紀錄：去重且不記錄時間
       function getHistory() {
         try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; }
       }
@@ -1857,7 +1856,6 @@
         }
       });
 
-      // 回報功能
       const feedbackText = document.getElementById("feedbackText");
       const feedbackCount = document.getElementById("feedbackCount");
       const feedbackImgInput = document.getElementById("feedbackImgInput");
@@ -2031,7 +2029,6 @@
           resultGpsTip.innerHTML = "";
         }
         resultDetail.innerHTML = detailHtml;
-        // 搜尋結果顯示時，暫時隱藏頁面底部回報按鈕
         mode1FooterFeedbackBtn.style.display = "none";
       }
 
@@ -2164,16 +2161,26 @@
       let editingNoticeId = null;
       let adminNoticeItems = [];
 
+      function showDashboard() {
+        loginCard.style.display = "none";
+        dashboard.style.display = "flex";
+        loadAdminFeedbacks();
+        loadAdminNotices();
+        loadAdminMaintenance();
+      }
+
       function doLogin() {
         if (pwdInput.value === "0126") {
-          loginCard.style.display = "none";
-          dashboard.style.display = "flex";
-          loadAdminFeedbacks();
-          loadAdminNotices();
-          loadAdminMaintenance();
+          sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+          showDashboard();
         } else {
           alert("密碼錯誤！");
         }
+      }
+
+      // 若本次分頁已登入過後台（例如從預覽頁面返回），自動免密碼進入
+      if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+        showDashboard();
       }
 
       document.getElementById("adminLoginBtn").addEventListener("click", doLogin);
