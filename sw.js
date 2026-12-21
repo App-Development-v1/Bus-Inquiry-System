@@ -1,4 +1,4 @@
-const CACHE_NAME = "bus-quick-check-v2";
+const CACHE_NAME = "bus-quick-check-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -28,6 +28,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (event.request.url.includes("firebasedatabase.app")) return;
 
   event.respondWith(
     fetch(event.request)
