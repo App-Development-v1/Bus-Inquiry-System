@@ -33,582 +33,151 @@
       --border: #334155;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-      touch-action: manipulation;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; touch-action: manipulation; }
     html { min-height: 100%; }
-
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 16px;
-      padding-top: max(16px, env(safe-area-inset-top));
-      padding-bottom: max(24px, env(safe-area-inset-bottom));
-      overscroll-behavior-y: auto;
-      overflow-y: auto;
+      background-color: var(--bg); color: var(--text); min-height: 100dvh;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom));
+      overscroll-behavior-y: auto; overflow-y: auto;
     }
-
     body.kb-open { padding-bottom: 330px; }
-
-    .container {
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin: auto 0;
-    }
-
-    @media (min-width: 768px) {
-      .container { max-width: 560px; }
-      header h1 { font-size: 1.8rem; }
-    }
-
+    .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; margin: auto 0; }
+    @media (min-width: 768px) { .container { max-width: 560px; } header h1 { font-size: 1.8rem; } }
     header { text-align: center; padding: 6px 0 2px; }
     header h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: 1px; }
     header p { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
 
     .preview-banner {
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-align: center;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
+      background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde68a;
+      border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-weight: 700; text-align: center;
+      display: none; flex-direction: column; align-items: center; gap: 8px;
     }
     .preview-banner.show { display: flex; }
 
-    .top-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
+    .top-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .chip-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+      padding: 7px 13px; font-size: 0.84rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-
     .chip-btn:active { transform: scale(0.96); }
     .chip-btn.logged-in { border-color: var(--success); color: #34d399; }
-
-    .badge-dot {
-      width: 8px;
-      height: 8px;
-      background: var(--danger);
-      border-radius: 50%;
-      display: none;
-    }
+    .badge-dot { width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: none; }
     .badge-dot.show { display: inline-block; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-    }
-
-    .mode-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      transition: border-color 0.2s, transform 0.1s;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); }
+    .mode-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer; display: flex; align-items: center; gap: 14px; transition: border-color 0.2s, transform 0.1s; }
     .mode-card:hover { border-color: var(--primary); }
     .mode-card:active { transform: scale(0.98); }
     .mode-icon { font-size: 2.2rem; }
     .mode-info h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
     .mode-info p { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
 
-    .status-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: var(--muted);
-      gap: 8px;
-    }
-
-    .status-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 6px;
-      background: var(--warning);
-    }
+    .status-bar { display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; color: var(--muted); gap: 8px; }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--warning); }
     .status-dot.ready { background: var(--success); }
     .status-dot.error { background: var(--danger); }
 
-    .btn-small {
-      background: transparent;
-      color: var(--primary);
-      border: 1px solid var(--primary);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      white-space: nowrap;
+    /* 滑桿開關樣式 */
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
     }
-
-    .btn-danger-outline {
-      background: transparent;
-      color: #f87171;
-      border: 1px solid #ef4444;
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      white-space: nowrap;
+    .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background-color: #475569;
+      transition: 0.25s; border-radius: 999px;
     }
+    .slider:before {
+      position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+      background-color: white; transition: 0.25s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--success); }
+    input:checked + .slider:before { transform: translateX(22px); }
 
+    .btn-small { background: transparent; color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .btn-danger-outline { background: transparent; color: #f87171; border: 1px solid #ef4444; border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
     .btn-small:active, .btn-danger-outline:active { transform: scale(0.96); }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-      position: relative;
-    }
+    .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; position: relative; }
     .field:last-child { margin-bottom: 0; }
-
     label { font-size: 0.92rem; font-weight: 600; color: #cbd5e1; }
-
-    input[type="text"],
-    textarea {
-      width: 100%;
-      padding: 12px 14px;
-      font-size: 1rem;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
+    input[type="text"], textarea { width: 100%; padding: 12px 14px; font-size: 1rem; border-radius: 12px; border: 1px solid var(--border); background: #0f172a; color: var(--text); outline: none; transition: border-color 0.2s; }
     textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
     input:focus, textarea:focus { border-color: var(--primary); }
 
     .fav-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .fav-chip { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; border-radius: 999px; padding: 4px 10px; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 
-    .fav-chip {
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .suggestions {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-top: 4px;
-      max-height: 220px;
-      overflow-y: auto;
-      z-index: 60;
-      display: none;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-    }
-
-    .suggestion-item {
-      padding: 12px 16px;
-      font-size: 1rem;
-      border-bottom: 1px solid #1e293b;
-      cursor: pointer;
-    }
+    .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #0f172a; border: 1px solid var(--border); border-radius: 12px; margin-top: 4px; max-height: 220px; overflow-y: auto; z-index: 60; display: none; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); }
+    .suggestion-item { padding: 12px 16px; font-size: 1rem; border-bottom: 1px solid #1e293b; cursor: pointer; }
     .suggestion-item:last-child { border-bottom: none; }
     .suggestion-item:hover, .suggestion-item.active { background: #2563eb; color: #ffffff; }
 
-    .btn-primary {
-      width: 100%;
-      padding: 14px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #fff;
-      background: var(--primary);
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
+    .btn-primary { width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 700; color: #fff; background: var(--primary); border: none; border-radius: 12px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-primary:active { transform: scale(0.98); }
     .btn-primary:disabled { background: #475569; cursor: not-allowed; }
+    .btn-secondary { width: 100%; padding: 11px; font-size: 0.95rem; font-weight: 600; color: #e2e8f0; background: #334155; border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+    .btn-danger { width: 100%; padding: 12px; font-size: 0.95rem; font-weight: 700; color: #fff; background: #dc2626; border: none; border-radius: 10px; cursor: pointer; }
 
-    .btn-secondary {
-      width: 100%;
-      padding: 11px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      background: #334155;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .btn-danger {
-      width: 100%;
-      padding: 12px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #fff;
-      background: #dc2626;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    .notice-body.collapsed {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .notice-expand-btn {
-      background: none;
-      border: none;
-      color: #60a5fa;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 0 0;
-      display: inline-block;
-    }
-
-    .reply-box {
-      margin-top: 8px;
-      padding: 9px 11px;
-      background: rgba(59, 130, 246, 0.14);
-      border-left: 3px solid var(--primary);
-      border-radius: 8px;
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
+    .notice-body.collapsed { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .notice-expand-btn { background: none; border: none; color: #60a5fa; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 4px 0 0; display: inline-block; }
+    .reply-box { margin-top: 8px; padding: 9px 11px; background: rgba(59, 130, 246, 0.14); border-left: 3px solid var(--primary); border-radius: 8px; font-size: 0.88rem; line-height: 1.5; }
 
     .result-card { display: none; text-align: center; padding: 22px 18px; }
     .result-card.show { display: block; }
     .result-card.yes { background: var(--success-bg); border-color: var(--success); }
     .result-card.no { background: var(--danger-bg); border-color: var(--danger); }
-
     .result-icon { font-size: 2.8rem; line-height: 1; margin-bottom: 8px; }
     .result-title { font-size: 1.55rem; font-weight: 800; margin-bottom: 6px; }
     .result-card.yes .result-title { color: #34d399; }
     .result-card.no .result-title { color: #f87171; }
+    .result-detail { font-size: 0.93rem; color: #e2e8f0; line-height: 1.6; text-align: left; margin-top: 12px; background: rgba(15, 23, 42, 0.55); padding: 12px 14px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .eta-text { font-size: 0.84rem; color: #38bdf8; margin-top: 3px; font-weight: 600; }
+    .eta-text.arriving { color: #34d399; }
+    .gps-tip { background: var(--warning-bg); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.5; text-align: left; margin-top: 10px; }
 
-    .result-detail {
-      font-size: 0.93rem;
-      color: #e2e8f0;
-      line-height: 1.6;
-      text-align: left;
-      margin-top: 12px;
-      background: rgba(15, 23, 42, 0.55);
-      padding: 12px 14px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .eta-text {
-      font-size: 0.84rem;
-      color: #38bdf8;
-      margin-top: 3px;
-      font-weight: 600;
-    }
-    .eta-text.arriving {
-      color: #34d399;
-    }
-
-    .gps-tip {
-      background: var(--warning-bg);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.86rem;
-      line-height: 1.5;
-      text-align: left;
-      margin-top: 10px;
-    }
-
-    .route-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: rgba(59, 130, 246, 0.25);
-      color: #93c5fd;
-      margin-right: 6px;
-    }
-
-    .dir-badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.25);
-      color: #6ee7b7;
-      margin-right: 4px;
-    }
-
-    .nearby-stop-card {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .nearby-stop-header {
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      gap: 10px;
-    }
+    .route-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; background: rgba(59, 130, 246, 0.25); color: #93c5fd; margin-right: 6px; }
+    .dir-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; background: rgba(16, 185, 129, 0.25); color: #6ee7b7; margin-right: 4px; }
+    .nearby-stop-card { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .nearby-stop-header { padding: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 10px; }
     .nearby-stop-header:hover { background: rgba(59, 130, 246, 0.08); }
-
-    .nearby-stop-routes {
-      display: none;
-      padding: 0 14px 12px;
-      border-top: 1px solid #1e293b;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .nearby-stop-routes { display: none; padding: 0 14px 12px; border-top: 1px solid #1e293b; flex-direction: column; gap: 8px; }
     .nearby-stop-routes.open { display: flex; padding-top: 10px; }
-
-    .nearby-route-row {
-      background: #1e293b;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-
+    .nearby-route-row { background: #1e293b; border-radius: 8px; padding: 9px 12px; font-size: 0.88rem; line-height: 1.5; }
     .hint-box { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 200;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
     .modal-backdrop.show { display: flex; }
-
-    .modal-panel {
-      width: 100%;
-      max-width: 500px;
-      max-height: 85vh;
-      overflow-y: auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
+    .modal-panel { width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; gap: 12px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .modal-header h2 { font-size: 1.15rem; font-weight: 700; }
 
-    .list-item {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .list-item-main {
-      flex: 1;
-      min-width: 0;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      word-break: break-word;
-    }
-
+    .list-item { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .list-item-main { flex: 1; min-width: 0; font-size: 0.92rem; line-height: 1.5; word-break: break-word; }
     .list-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat-box {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 0.85rem;
-    }
+    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.85rem; }
     .stat-box strong { display: block; color: #93c5fd; margin-bottom: 6px; }
+    .preview-img { max-width: 100%; max-height: 200px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); }
 
-    .preview-img {
-      max-width: 100%;
-      max-height: 200px;
-      border-radius: 10px;
-      margin-top: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .maintenance-overlay {
-      position: fixed;
-      inset: 0;
-      background: #0f172a;
-      z-index: 999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
+    .maintenance-overlay { position: fixed; inset: 0; background: #0f172a; z-index: 999; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     .maintenance-overlay.show { display: flex; }
+    .maintenance-box { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--warning); border-radius: 18px; padding: 28px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .maintenance-time-box { font-size: 0.9rem; color: #cbd5e1; background: #0f172a; padding: 12px 14px; border-radius: 10px; line-height: 1.7; }
 
-    .maintenance-box {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border: 1px solid var(--warning);
-      border-radius: 18px;
-      padding: 28px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .maintenance-time-box {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      background: #0f172a;
-      padding: 12px 14px;
-      border-radius: 10px;
-      line-height: 1.7;
-    }
-
-    .bus-keyboard {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: #1e293b;
-      border-top: 1px solid var(--border);
-      padding: 8px 6px max(10px, env(safe-area-inset-bottom));
-      z-index: 100;
-      display: none;
-      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
-    }
+    .bus-keyboard { position: fixed; left: 0; right: 0; bottom: 0; background: #1e293b; border-top: 1px solid var(--border); padding: 8px 6px max(10px, env(safe-area-inset-bottom)); z-index: 100; display: none; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45); }
     .bus-keyboard.show { display: block; }
-
-    .kb-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 4px 6px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .kb-close {
-      background: #334155;
-      color: #f8fafc;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .kb-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      max-width: 540px;
-      margin: 0 auto;
-    }
-
-    .kb-btn {
-      background: #334155;
-      color: #f8fafc;
-      border: none;
-      border-radius: 8px;
-      padding: 11px 2px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+    .kb-topbar { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 6px; font-size: 0.82rem; color: var(--muted); }
+    .kb-close { background: #334155; color: #f8fafc; border: none; border-radius: 6px; padding: 4px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .kb-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 540px; margin: 0 auto; }
+    .kb-btn { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 11px 2px; font-size: 1rem; font-weight: 700; cursor: pointer; user-select: none; -webkit-user-select: none; }
     .kb-btn:active { transform: scale(0.95); filter: brightness(1.15); }
-    .kb-btn.red { background: #dc2626; }
-    .kb-btn.blue { background: #2563eb; }
-    .kb-btn.green { background: #16a34a; }
-    .kb-btn.brown { background: #92400e; }
-    .kb-btn.orange { background: #ea580c; }
-    .kb-btn.action { background: #475569; font-size: 0.9rem; }
-    .kb-btn.submit { background: #0284c7; font-size: 0.9rem; }
-    .kb-btn.text-sm { font-size: 0.82rem; }
+    .kb-btn.red { background: #dc2626; } .kb-btn.blue { background: #2563eb; } .kb-btn.green { background: #16a34a; }
+    .kb-btn.brown { background: #92400e; } .kb-btn.orange { background: #ea580c; } .kb-btn.action { background: #475569; font-size: 0.9rem; }
+    .kb-btn.submit { background: #0284c7; font-size: 0.9rem; } .kb-btn.text-sm { font-size: 0.82rem; }
   </style>
 </head>
 <body>
@@ -616,9 +185,7 @@
     <div class="maintenance-box">
       <div style="font-size: 3rem;">🛠️</div>
       <h2 style="font-size: 1.4rem; color: #fbbf24;">系統更新維護中</h2>
-      <p style="font-size: 1.05rem; line-height: 1.6;">
-        系統更新維護中，暫時無法使用，造成不便敬請見諒
-      </p>
+      <p style="font-size: 1.05rem; line-height: 1.6;">系統更新維護中，暫時無法使用，造成不便敬請見諒</p>
       <div id="maintenanceTimeText" class="maintenance-time-box"></div>
     </div>
   </div>
@@ -758,9 +325,7 @@
         <button id="confirmLoginBtn" class="btn-primary" type="button">登入並同步</button>
       </div>
       <div id="loggedInArea" style="display: none; flex-direction: column; gap: 10px;">
-        <div style="font-size: 0.95rem;">
-          目前已登入：<strong id="currentUserNameLabel" style="color: #34d399;"></strong>
-        </div>
+        <div style="font-size: 0.95rem;">目前已登入：<strong id="currentUserNameLabel" style="color: #34d399;"></strong></div>
         <div style="font-size: 0.85rem; color: var(--muted);">已收藏的常用目的地：</div>
         <div id="modalFavList" style="display: flex; flex-direction: column; gap: 8px;"></div>
         <button id="logoutBtn" class="btn-danger" type="button">登出</button>
@@ -775,14 +340,8 @@
         <button class="btn-small" type="button" onclick="closeModal('historyModal')">關閉</button>
       </div>
       <div class="stats-grid">
-        <div class="stat-box">
-          <strong>最常查目的地</strong>
-          <div id="topDestStats">尚無資料</div>
-        </div>
-        <div class="stat-box">
-          <strong>最常查公車路線</strong>
-          <div id="topRouteStats">尚無資料</div>
-        </div>
+        <div class="stat-box"><strong>最常查目的地</strong><div id="topDestStats">尚無資料</div></div>
+        <div class="stat-box"><strong>最常查公車路線</strong><div id="topRouteStats">尚無資料</div></div>
       </div>
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <span style="font-size: 0.88rem; color: var(--muted);">點擊紀錄可直接重新查詢</span>
@@ -792,12 +351,26 @@
     </div>
   </div>
 
+  <!-- 最新通知 Modal：含開啟通知滑桿與傳送測試訊息按鈕 -->
   <div id="noticeModal" class="modal-backdrop">
     <div class="modal-panel">
       <div class="modal-header">
         <h2>🔔 最新通知</h2>
         <button class="btn-small" type="button" onclick="closeModal('noticeModal')">關閉</button>
       </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700; font-size:0.95rem;">開啟通知</div>
+          <div style="font-size:0.78rem; color:var(--muted);">接收最新公告、回報回覆與維護延長提醒</div>
+        </div>
+        <label class="switch">
+          <input id="pushToggle" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <button id="testPushBtn" class="btn-primary" type="button" style="display:none; background:#0d9488; padding:10px; font-size:0.95rem;">傳送測試訊息</button>
+
       <div id="userNoticeList" style="display: flex; flex-direction: column; gap: 10px;">
         <div style="color: var(--muted); font-size: 0.9rem;">載入中...</div>
       </div>
@@ -810,15 +383,11 @@
         <h2>💬 回報錯誤 / 提供建議</h2>
         <button class="btn-small" type="button" onclick="closeModal('feedbackModal')">關閉</button>
       </div>
-      <div style="font-size: 0.85rem; color: #34d399;">
-        回報者：<strong id="feedbackUserLabel"></strong>
-      </div>
+      <div style="font-size: 0.85rem; color: #34d399;">回報者：<strong id="feedbackUserLabel"></strong></div>
       <div class="field">
         <label for="feedbackText">文字敘述（最多 500 字）</label>
         <textarea id="feedbackText" maxlength="500" placeholder="請描述站牌或路線錯誤、或是你想建議的功能..."></textarea>
-        <div style="text-align: right; font-size: 0.8rem; color: var(--muted);">
-          <span id="feedbackCount">0</span> / 500
-        </div>
+        <div style="text-align: right; font-size: 0.8rem; color: var(--muted);"><span id="feedbackCount">0</span> / 500</div>
       </div>
       <div class="field">
         <label for="feedbackImgInput">上傳圖片（選填）</label>
@@ -833,35 +402,28 @@
   </div>
 
   <div id="busKeyboard" class="bus-keyboard">
-    <div class="kb-topbar">
-      <span>快速輸入公車路線</span>
-      <button id="kbCloseBtn" class="kb-close" type="button">完成</button>
-    </div>
+    <div class="kb-topbar"><span>快速輸入公車路線</span><button id="kbCloseBtn" class="kb-close" type="button">完成</button></div>
     <div class="kb-grid">
       <button class="kb-btn red" data-val="紅" type="button">紅</button>
       <button class="kb-btn blue" data-val="藍" type="button">藍</button>
       <button class="kb-btn" data-val="1" type="button">1</button>
       <button class="kb-btn" data-val="2" type="button">2</button>
       <button class="kb-btn" data-val="3" type="button">3</button>
-
       <button class="kb-btn green" data-val="綠" type="button">綠</button>
       <button class="kb-btn brown" data-val="棕" type="button">棕</button>
       <button class="kb-btn" data-val="4" type="button">4</button>
       <button class="kb-btn" data-val="5" type="button">5</button>
       <button class="kb-btn" data-val="6" type="button">6</button>
-
       <button class="kb-btn orange" data-val="橘" type="button">橘</button>
       <button class="kb-btn text-sm" data-val="小" type="button">小</button>
       <button class="kb-btn" data-val="7" type="button">7</button>
       <button class="kb-btn" data-val="8" type="button">8</button>
       <button class="kb-btn" data-val="9" type="button">9</button>
-
       <button class="kb-btn text-sm" data-val="幹線" type="button">幹線</button>
       <button class="kb-btn text-sm" data-val="F" type="button">F</button>
       <button class="kb-btn action" data-action="clear" type="button">清除</button>
       <button class="kb-btn" data-val="0" type="button">0</button>
       <button class="kb-btn action" data-action="back" type="button">⌫</button>
-
       <button class="kb-btn text-sm" data-val="內科" type="button">內科</button>
       <button class="kb-btn text-sm" data-val="南軟" type="button">南軟</button>
       <button class="kb-btn text-sm" data-val="先導" type="button">先導</button>
@@ -869,6 +431,106 @@
       <button class="kb-btn submit" data-action="search" type="button">查詢</button>
     </div>
   </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getMessaging, getToken, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-messaging.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD9T-KjeLn92A1zy9mzq5f-W_CmLTWKkq0",
+      authDomain: "bus-stop-search.firebaseapp.com",
+      databaseURL: "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bus-stop-search",
+      storageBucket: "bus-stop-search.firebasestorage.app",
+      messagingSenderId: "1004913211581",
+      appId: "1:1004913211581:web:5609cfb6ef9cc512701fd4",
+      measurementId: "G-W1PG9B14ZZ"
+    };
+    const VAPID_KEY = "BAX9A8leOq4UElGajDhedvCNmsxmJA1IPhyU9G1xWFK9PxnOjxDd0G2Jdk6inChPRUmTW8JRNYKULZ9rdOw9Mrw";
+
+    const FIREBASE_BASE = firebaseConfig.databaseURL;
+    const PUSH_ENABLED_KEY = "tahaUserPushEnabled";
+    const PUSH_ASKED_KEY = "tahaUserPushAsked";
+    const DEVICE_ID_KEY = "tahaDeviceId";
+    let deviceId = localStorage.getItem(DEVICE_ID_KEY);
+    if (!deviceId) {
+      deviceId = (crypto.randomUUID ? crypto.randomUUID() : `dev_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+      localStorage.setItem(DEVICE_ID_KEY, deviceId);
+    }
+
+    let fbApp = null;
+    try { fbApp = initializeApp(firebaseConfig); } catch {}
+
+    async function showLocalNotification(title, body) {
+      if (localStorage.getItem(PUSH_ENABLED_KEY) !== "1") return;
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification(title, { body, icon: "./icon_bus.png", badge: "./icon_bus.png" });
+      } catch {
+        new Notification(title, { body, icon: "./icon_bus.png" });
+      }
+    }
+
+    async function registerFcmToken() {
+      try {
+        if (!fbApp || !(await isSupported())) return;
+        const messaging = getMessaging(fbApp);
+        const reg = await navigator.serviceWorker.ready;
+        const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+        if (token) {
+          const userKey = encodeURIComponent(localStorage.getItem("tahaBusNicknameV1") || deviceId);
+          await fetch(`${FIREBASE_BASE}/pushTokens/users/${userKey}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token, updatedAt: Date.now() })
+          });
+        }
+      } catch (e) {}
+    }
+
+    // 供全域腳本呼叫的通知輔助物件
+    window.tahaNotify = {
+      send: showLocalNotification,
+      registerToken: registerFcmToken
+    };
+
+    const pushToggle = document.getElementById("pushToggle");
+    const testPushBtn = document.getElementById("testPushBtn");
+
+    function syncPushUI() {
+      const enabled = localStorage.getItem(PUSH_ENABLED_KEY) === "1";
+      pushToggle.checked = enabled;
+      testPushBtn.style.display = enabled ? "block" : "none";
+    }
+    syncPushUI();
+
+    pushToggle.addEventListener("change", async () => {
+      if (pushToggle.checked) {
+        const alreadyAsked = localStorage.getItem(PUSH_ASKED_KEY) === "1";
+        if (!alreadyAsked && "Notification" in window && Notification.permission === "default") {
+          localStorage.setItem(PUSH_ASKED_KEY, "1");
+          const perm = await Notification.requestPermission();
+          if (perm !== "granted") {
+            pushToggle.checked = false;
+            localStorage.setItem(PUSH_ENABLED_KEY, "0");
+            syncPushUI();
+            return;
+          }
+        }
+        localStorage.setItem(PUSH_ENABLED_KEY, "1");
+        syncPushUI();
+        registerFcmToken();
+      } else {
+        localStorage.setItem(PUSH_ENABLED_KEY, "0");
+        syncPushUI();
+      }
+    });
+
+    testPushBtn.addEventListener("click", () => {
+      showLocalNotification("他哈等公車", "通知推播測試成功！");
+    });
+  </script>
 
   <script>
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -878,7 +540,6 @@
     const isPreviewMode = urlParams.get("mode") === "preview";
     const returnAdminUrl = urlParams.get("return") || "./admin.html";
 
-    // 預估到站時間 API
     const ETA_URLS = {
       tpe: "https://tcgbusfs.blob.core.windows.net/blobbus/GetEstimateTime.gz",
       ntp: "https://data.ntpc.gov.tw/api/datasets/07f7ccb3-ed00-43c4-966d-08e9dab24e95/json?page=0&size=2000"
@@ -886,27 +547,15 @@
 
     if (isPreviewMode) {
       document.getElementById("previewBanner").classList.add("show");
-      document.getElementById("backToAdminBtn").addEventListener("click", () => {
-        location.href = returnAdminUrl;
-      });
+      document.getElementById("backToAdminBtn").addEventListener("click", () => { location.href = returnAdminUrl; });
     }
 
     (function setCircleFavicon() {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
+      const img = new Image(); img.crossOrigin = "anonymous";
       img.onload = () => {
-        const size = 64;
-        const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        ctx.beginPath();
-        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(img, 0, 0, size, size);
-        const favicon = document.getElementById("favicon");
-        if (favicon) favicon.href = canvas.toDataURL("image/png");
+        const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+        const ctx = c.getContext("2d"); ctx.beginPath(); ctx.arc(32, 32, 32, 0, Math.PI * 2); ctx.closePath(); ctx.clip(); ctx.drawImage(img, 0, 0, 64, 64);
+        const f = document.getElementById("favicon"); if (f) f.href = c.toDataURL("image/png");
       };
       img.src = "icon_bus.png";
     })();
@@ -916,151 +565,79 @@
     document.addEventListener("gestureend", (e) => e.preventDefault());
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
     }
 
-    async function fbGet(path) {
-      const res = await fetch(`${FIREBASE_BASE}/${path}.json`);
-      if (!res.ok) throw new Error(`Firebase GET error ${res.status}`);
-      return res.json();
-    }
-    async function fbPost(path, data) {
-      const res = await fetch(`${FIREBASE_BASE}/${path}.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error(`Firebase POST error ${res.status}`);
-      return res.json();
-    }
-    async function fbPut(path, data) {
-      const res = await fetch(`${FIREBASE_BASE}/${path}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error(`Firebase PUT error ${res.status}`);
-      return res.json();
-    }
+    async function fbGet(path) { const r = await fetch(`${FIREBASE_BASE}/${path}.json`); if (!r.ok) throw new Error(`GET ${r.status}`); return r.json(); }
+    async function fbPost(path, data) { const r = await fetch(`${FIREBASE_BASE}/${path}.json`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) throw new Error(`POST ${r.status}`); return r.json(); }
+    async function fbPut(path, data) { const r = await fetch(`${FIREBASE_BASE}/${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) throw new Error(`PUT ${r.status}`); return r.json(); }
     function fbListen(path, onUpdate) {
       if (!window.EventSource) return null;
       const es = new EventSource(`${FIREBASE_BASE}/${path}.json`);
-      const handleEvent = () => {
-        fbGet(path).then((data) => onUpdate(data)).catch(() => {});
-      };
-      es.addEventListener("put", handleEvent);
-      es.addEventListener("patch", handleEvent);
+      const h = () => { fbGet(path).then((d) => onUpdate(d)).catch(() => {}); };
+      es.addEventListener("put", h); es.addEventListener("patch", h);
       return es;
     }
 
     function openModal(id) { document.getElementById(id).classList.add("show"); }
     function closeModal(id) { document.getElementById(id).classList.remove("show"); }
-
     function formatDisplayDateTime(str) {
-      if (!str) return "";
-      const d = new Date(str);
-      if (isNaN(d.getTime())) return String(str).replace(/:/g, "：");
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}：${pad(d.getMinutes())}`;
+      if (!str) return ""; const d = new Date(str); if (isNaN(d.getTime())) return String(str).replace(/:/g, "：");
+      const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}：${p(d.getMinutes())}`;
     }
-
     function getCurrentDateTimeLocalValue() {
-      const d = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const d = new Date(), p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
+    function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     function isImeComposing(e) { return e.isComposing || e.keyCode === 229; }
-
     function calcDistanceMeters(lat1, lng1, lat2, lng2) {
-      const R = 6371000;
-      const toRad = (deg) => (deg * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLng = toRad(lng2 - lng1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      const R = 6371000, r = (x) => (x * Math.PI) / 180;
+      const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lng2 - lng1) / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
-
     function getCurrentPositionAsync() {
-      return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) { reject(new Error("不支援定位")); return; }
-        navigator.geolocation.getCurrentPosition(
-          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-          (err) => reject(err),
-          { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
-        );
+      return new Promise((res, rej) => {
+        if (!navigator.geolocation) { rej(new Error("不支援定位")); return; }
+        navigator.geolocation.getCurrentPosition((p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }), rej, { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 });
       });
     }
-
-    function sortNoticesList(dataObj) {
-      if (!dataObj) return [];
-      return Object.entries(dataObj)
-        .map(([id, v]) => ({ id, ...v }))
-        .sort((a, b) => {
-          const hasOrderA = typeof a.sortOrder === "number";
-          const hasOrderB = typeof b.sortOrder === "number";
-          if (hasOrderA && hasOrderB && a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-          return new Date(b.timeRaw || b.createdAt || 0).getTime() - new Date(a.timeRaw || a.createdAt || 0).getTime();
-        });
+    function sortNoticesList(obj) {
+      if (!obj) return [];
+      return Object.entries(obj).map(([id, v]) => ({ id, ...v })).sort((a, b) => {
+        const ha = typeof a.sortOrder === "number", hb = typeof b.sortOrder === "number";
+        if (ha && hb && a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+        return new Date(b.timeRaw || b.createdAt || 0).getTime() - new Date(a.timeRaw || a.createdAt || 0).getTime();
+      });
     }
-
     function buildExpandableNoticeHtml(text, idKey) {
-      const raw = String(text || "");
-      const safe = escapeHtml(raw).replace(/\n/g, "<br>");
+      const raw = String(text || ""), safe = escapeHtml(raw).replace(/\n/g, "<br>");
       if (raw.split("\n").length < 4 && raw.length <= 85) return `<div>${safe}</div>`;
       return `<div><div id="notice-text-${idKey}" class="notice-body collapsed">${safe}</div><button type="button" class="notice-expand-btn" data-expand-target="notice-text-${idKey}">展開全文 ▾</button></div>`;
     }
-
     document.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-expand-target]");
-      if (!btn) return;
-      const target = document.getElementById(btn.dataset.expandTarget);
-      if (!target) return;
-      const collapsed = target.classList.toggle("collapsed");
-      btn.textContent = collapsed ? "展開全文 ▾" : "收合 ▴";
+      const btn = e.target.closest("[data-expand-target]"); if (!btn) return;
+      const t = document.getElementById(btn.dataset.expandTarget); if (!t) return;
+      btn.textContent = t.classList.toggle("collapsed") ? "展開全文 ▾" : "收合 ▴";
     });
 
     const TRUNK_ALIASES = [
-      { current: "羅斯福路幹線", old: "236" }, { current: "敦化幹線", old: "285" },
-      { current: "復興幹線", old: "74" }, { current: "承德幹線", old: "266" },
-      { current: "中山幹線", old: "220" }, { current: "重慶幹線", old: "601" },
-      { current: "松江新生幹線", old: "642" }, { current: "內湖幹線", old: "287" },
-      { current: "基隆路幹線", old: "650" }, { current: "仁愛幹線", old: "263" },
-      { current: "民生幹線", old: "518" }, { current: "和平幹線", old: "15" },
-      { current: "忠孝幹線", old: "232 副" }, { current: "信義幹線", old: "588" },
-      { current: "南京幹線", old: "棕 9" }, { current: "民權幹線", old: "紅 32" },
-      { current: "北環幹線", old: "620" }, { current: "南環幹線", old: "綠 1" },
+      { current: "羅斯福路幹線", old: "236" }, { current: "敦化幹線", old: "285" }, { current: "復興幹線", old: "74" },
+      { current: "承德幹線", old: "266" }, { current: "中山幹線", old: "220" }, { current: "重慶幹線", old: "601" },
+      { current: "松江新生幹線", old: "642" }, { current: "內湖幹線", old: "287" }, { current: "基隆路幹線", old: "650" },
+      { current: "仁愛幹線", old: "263" }, { current: "民生幹線", old: "518" }, { current: "和平幹線", old: "15" },
+      { current: "忠孝幹線", old: "232 副" }, { current: "信義幹線", old: "588" }, { current: "南京幹線", old: "棕 9" },
+      { current: "民權幹線", old: "紅 32" }, { current: "北環幹線", old: "620" }, { current: "南環幹線", old: "綠 1" },
       { current: "東環幹線", old: "綠 16" }
     ];
-
-    function normalizeText(str) { return String(str || "").trim().replace(/臺/g, "台").replace(/\s+/g, "").toUpperCase(); }
-    const aliasByCurrent = new Map();
-    const aliasByOld = new Map();
-    for (const item of TRUNK_ALIASES) {
-      const cNorm = normalizeText(item.current);
-      const oNorm = normalizeText(item.old);
-      const display = `${item.current}（原${item.old}）`;
-      aliasByCurrent.set(cNorm, { ...item, display, oNorm, cNorm });
-      aliasByOld.set(oNorm, { ...item, display, oNorm, cNorm });
+    function normalizeText(s) { return String(s || "").trim().replace(/臺/g, "台").replace(/\s+/g, "").toUpperCase(); }
+    const aliasByCurrent = new Map(), aliasByOld = new Map();
+    for (const i of TRUNK_ALIASES) {
+      const cn = normalizeText(i.current), on = normalizeText(i.old), d = `${i.current}（原${i.old}）`;
+      aliasByCurrent.set(cn, { ...i, display: d, oNorm: on, cNorm: cn }); aliasByOld.set(on, { ...i, display: d, oNorm: on, cNorm: cn });
     }
-    function getDisplayRouteName(routeName) {
-      const norm = normalizeText(routeName);
-      return aliasByCurrent.has(norm) ? aliasByCurrent.get(norm).display : routeName;
-    }
-    function resolveCanonicalRouteNorm(inputNorm) {
-      const stripped = inputNorm.replace(/（原.*）|\(原.*\)/g, "");
-      return aliasByOld.has(stripped) ? aliasByOld.get(stripped).cNorm : stripped;
-    }
+    function getDisplayRouteName(n) { const k = normalizeText(n); return aliasByCurrent.has(k) ? aliasByCurrent.get(k).display : n; }
+    function resolveCanonicalRouteNorm(n) { const s = n.replace(/（原.*）|\(原.*\)/g, ""); return aliasByOld.has(s) ? aliasByOld.get(s).cNorm : s; }
 
     const DATA_URLS = {
       tpeRoute: "https://tcgbusfs.blob.core.windows.net/blobbus/GetRoute.gz",
@@ -1068,45 +645,13 @@
       ntpRoute: "https://tcgbusfs.blob.core.windows.net/ntpcbus/GetRoute.gz",
       ntpStop: "https://tcgbusfs.blob.core.windows.net/ntpcbus/GetStop.gz"
     };
+    const DB_NAME = "TaipeiBusQuickCheckDB", STORE_NAME = "busData";
+    function openDB() { return new Promise((res, rej) => { const r = indexedDB.open(DB_NAME, 1); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE_NAME)) r.result.createObjectStore(STORE_NAME); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+    async function saveToDB(k, v) { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(STORE_NAME, "readwrite"); tx.objectStore(STORE_NAME).put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+    async function readFromDB(k) { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(STORE_NAME, "readonly"); const r = tx.objectStore(STORE_NAME).get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+    async function fetchAndDecompressGz(url) { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text()); }
 
-    const DB_NAME = "TaipeiBusQuickCheckDB";
-    const STORE_NAME = "busData";
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME); };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function saveToDB(key, value) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(value, key);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-    async function readFromDB(key) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const req = tx.objectStore(STORE_NAME).get(key);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function fetchAndDecompressGz(url) {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const ds = new DecompressionStream("gzip");
-      return JSON.parse(await new Response(res.body.pipeThrough(ds)).text());
-    }
-
-    // 預估到站時間快取（避免每次點展開重複大量下載，快取 25 秒）
     let etaCache = { tpe: null, ntp: null, updatedAt: 0 };
-
     async function fetchEtaMap(city) {
       const now = Date.now();
       if (etaCache.updatedAt && (now - etaCache.updatedAt) < 25000) {
@@ -1118,322 +663,234 @@
           const json = await fetchAndDecompressGz(ETA_URLS.tpe);
           const list = json?.BusInfo || json?.busInfo || (Array.isArray(json) ? json : []);
           const map = new Map();
-          for (const item of list) {
-            const rid = String(item.RouteID ?? item.routeId ?? item.RouteId ?? "");
-            const sid = String(item.StopID ?? item.stopId ?? item.StopId ?? "");
-            const goBack = String(item.GoBack ?? item.goBack ?? item.Direction ?? "0");
-            const est = Number(item.EstimateTime ?? item.estimateTime ?? -1);
-            if (!rid || !sid) continue;
-            map.set(`${rid}_${sid}_${goBack}`, est);
-            if (!map.has(`${rid}_${sid}`)) map.set(`${rid}_${sid}`, est);
+          for (const i of list) {
+            const rid = String(i.RouteID ?? i.routeId ?? ""), sid = String(i.StopID ?? i.stopId ?? ""), gb = String(i.GoBack ?? i.goBack ?? i.Direction ?? "0"), est = Number(i.EstimateTime ?? i.estimateTime ?? -1);
+            if (!rid || !sid) continue; map.set(`${rid}_${sid}_${gb}`, est); if (!map.has(`${rid}_${sid}`)) map.set(`${rid}_${sid}`, est);
           }
-          etaCache.tpe = map;
-          etaCache.updatedAt = now;
-          return map;
-        } catch (e) { return null; }
+          etaCache.tpe = map; etaCache.updatedAt = now; return map;
+        } catch { return null; }
       }
       if (city === "新北市") {
         try {
-          const res = await fetch(ETA_URLS.ntp);
-          if (!res.ok) return null;
-          const list = await res.json();
-          const map = new Map();
-          if (Array.isArray(list)) {
-            for (const item of list) {
-              const rid = String(item.RouteID ?? item.routeId ?? item.RouteId ?? "");
-              const sid = String(item.StopID ?? item.stopId ?? item.StopId ?? "");
-              const goBack = String(item.GoBack ?? item.goBack ?? item.Direction ?? "0");
-              const est = Number(item.EstimateTime ?? item.estimateTime ?? -1);
-              if (!rid || !sid) continue;
-              map.set(`${rid}_${sid}_${goBack}`, est);
-              if (!map.has(`${rid}_${sid}`)) map.set(`${rid}_${sid}`, est);
-            }
+          const res = await fetch(ETA_URLS.ntp); if (!res.ok) return null;
+          const list = await res.json(), map = new Map();
+          if (Array.isArray(list)) for (const i of list) {
+            const rid = String(i.RouteID ?? i.routeId ?? ""), sid = String(i.StopID ?? i.stopId ?? ""), gb = String(i.GoBack ?? i.goBack ?? i.Direction ?? "0"), est = Number(i.EstimateTime ?? i.estimateTime ?? -1);
+            if (!rid || !sid) continue; map.set(`${rid}_${sid}_${gb}`, est); if (!map.has(`${rid}_${sid}`)) map.set(`${rid}_${sid}`, est);
           }
-          etaCache.ntp = map;
-          etaCache.updatedAt = now;
-          return map;
-        } catch (e) { return null; }
+          etaCache.ntp = map; etaCache.updatedAt = now; return map;
+        } catch { return null; }
       }
       return null;
     }
-
-    function formatEtaText(estSeconds) {
-      if (estSeconds === null || estSeconds === undefined || isNaN(estSeconds) || estSeconds < 0) {
-        return { text: "", arriving: false };
-      }
-      if (estSeconds <= 60) {
-        return { text: "最近班次進站中", arriving: true };
-      }
-      const mins = Math.ceil(estSeconds / 60);
-      return { text: `最近班次預估還有 ${mins} 分鐘到站`, arriving: false };
+    async function getEtaHtml(city, rid, sid, gb) {
+      if (!rid || !sid) return ""; const map = await fetchEtaMap(city); if (!map) return "";
+      const est = map.has(`${rid}_${sid}_${gb}`) ? map.get(`${rid}_${sid}_${gb}`) : map.get(`${rid}_${sid}`);
+      if (est === null || est === undefined || isNaN(est) || est < 0) return "";
+      return est <= 60 ? `<div class="eta-text arriving">🕒 最近班次進站中</div>` : `<div class="eta-text">🕒 最近班次預估還有 ${Math.ceil(est / 60)} 分鐘到站</div>`;
     }
 
-    async function getEtaHtml(city, routeId, stopId, goBack) {
-      if (!routeId || !stopId) return "";
-      const map = await fetchEtaMap(city);
-      if (!map) return "";
-      const est = map.has(`${routeId}_${stopId}_${goBack}`)
-        ? map.get(`${routeId}_${stopId}_${goBack}`)
-        : map.get(`${routeId}_${stopId}`);
-      const info = formatEtaText(est);
-      if (!info.text) return "";
-      return `<div class="eta-text ${info.arriving ? "arriving" : ""}">🕒 ${info.text}</div>`;
-    }
-
-    function switchView(view) {
-      document.getElementById("homeView").style.display = view === "home" ? "flex" : "none";
-      document.getElementById("mode1View").style.display = view === "mode1" ? "flex" : "none";
-      document.getElementById("mode2View").style.display = view === "mode2" ? "flex" : "none";
+    function switchView(v) {
+      document.getElementById("homeView").style.display = v === "home" ? "flex" : "none";
+      document.getElementById("mode1View").style.display = v === "mode1" ? "flex" : "none";
+      document.getElementById("mode2View").style.display = v === "mode2" ? "flex" : "none";
     }
 
     let routeMap = new Map(), allRoutesList = [], routeDisplayList = [], stopNameSet = new Set(), stopNameList = [];
     let lastQueryInfo = { dest: "", route: "" }, feedbackImgBase64 = "";
     let currentUserNickname = localStorage.getItem(USER_NICKNAME_KEY) || "", userFavorites = [];
 
-    const statusDot = document.getElementById("statusDot");
-    const statusText = document.getElementById("statusText");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const destInput = document.getElementById("destInput");
-    const destSuggestions = document.getElementById("destSuggestions");
-    const routeInput = document.getElementById("routeInput");
-    const routeSuggestions = document.getElementById("routeSuggestions");
-    const checkBtn = document.getElementById("checkBtn");
-    const nearbyDestInput = document.getElementById("nearbyDestInput");
-    const nearbyDestSuggestions = document.getElementById("nearbyDestSuggestions");
-    const findNearbyBtn = document.getElementById("findNearbyBtn");
-    const resultCard = document.getElementById("resultCard");
-    const resultIcon = document.getElementById("resultIcon");
-    const resultTitle = document.getElementById("resultTitle");
-    const resultSubtitle = document.getElementById("resultSubtitle");
-    const resultGpsTip = document.getElementById("resultGpsTip");
-    const resultDetail = document.getElementById("resultDetail");
-    const mode1FooterFeedbackBtn = document.getElementById("mode1FooterFeedbackBtn");
-    const busKeyboard = document.getElementById("busKeyboard");
-    const kbCloseBtn = document.getElementById("kbCloseBtn");
+    const statusDot = document.getElementById("statusDot"), statusText = document.getElementById("statusText"), refreshBtn = document.getElementById("refreshBtn");
+    const destInput = document.getElementById("destInput"), destSuggestions = document.getElementById("destSuggestions");
+    const routeInput = document.getElementById("routeInput"), routeSuggestions = document.getElementById("routeSuggestions");
+    const checkBtn = document.getElementById("checkBtn"), nearbyDestInput = document.getElementById("nearbyDestInput");
+    const nearbyDestSuggestions = document.getElementById("nearbyDestSuggestions"), findNearbyBtn = document.getElementById("findNearbyBtn");
+    const resultCard = document.getElementById("resultCard"), resultIcon = document.getElementById("resultIcon");
+    const resultTitle = document.getElementById("resultTitle"), resultSubtitle = document.getElementById("resultSubtitle");
+    const resultGpsTip = document.getElementById("resultGpsTip"), resultDetail = document.getElementById("resultDetail");
+    const mode1FooterFeedbackBtn = document.getElementById("mode1FooterFeedbackBtn"), busKeyboard = document.getElementById("busKeyboard"), kbCloseBtn = document.getElementById("kbCloseBtn");
 
     document.getElementById("goMode1Btn").addEventListener("click", () => switchView("mode1"));
     document.getElementById("goMode2Btn").addEventListener("click", () => switchView("mode2"));
 
+    // 即時監聽：維護模式延長 / 後台發布通知 / 管理員回覆回報
+    let lastMaintUpdatedAt = null;
     function applyMaintenanceState(maint) {
       if (isPreviewMode) return;
-      const overlay = document.getElementById("maintenanceOverlay");
-      const timeEl = document.getElementById("maintenanceTimeText");
+      const overlay = document.getElementById("maintenanceOverlay"), timeEl = document.getElementById("maintenanceTimeText");
       if (maint && maint.enabled) {
-        const sText = formatDisplayDateTime(maint.start);
-        const eText = formatDisplayDateTime(maint.end);
+        if (maint.extended && lastMaintUpdatedAt !== null && maint.updatedAt !== lastMaintUpdatedAt) {
+          window.tahaNotify?.send("系統維護延長通知", "親愛的用戶您好，由於維護作業尚進行中，將延後系統恢復使用的時間，造成不便敬請見諒！");
+        }
+        lastMaintUpdatedAt = maint.updatedAt || null;
+        const sText = formatDisplayDateTime(maint.start), eText = formatDisplayDateTime(maint.end);
         const titleLabel = maint.extended ? "維護時間：（已延長)" : "維護時間：";
-        timeEl.innerHTML = (sText || eText)
-          ? `${titleLabel}<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}`
-          : `${titleLabel}<br>請稍後再試`;
+        timeEl.innerHTML = (sText || eText) ? `${titleLabel}<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}` : `${titleLabel}<br>請稍後再試`;
         overlay.classList.add("show");
       } else {
+        lastMaintUpdatedAt = maint?.updatedAt || null;
         overlay.classList.remove("show");
       }
     }
 
     function renderUserNotices(data) {
-      const listEl = document.getElementById("userNoticeList");
-      const items = sortNoticesList(data);
-      if (!items.length) {
-        listEl.innerHTML = `<div style="color: var(--muted); font-size: 0.9rem; text-align:center; padding: 14px;">目前沒有最新通知</div>`;
-        return;
-      }
-      listEl.innerHTML = items.map((n, idx) => `
-        <div class="list-item"><div class="list-item-main">
-          ${buildExpandableNoticeHtml(n.content, `user-${idx}`)}
-          <div class="list-meta">${escapeHtml(formatDisplayDateTime(n.timeRaw || n.time) || n.time || "")}</div>
-        </div></div>
-      `).join("");
+      const listEl = document.getElementById("userNoticeList"), items = sortNoticesList(data);
+      if (!items.length) { listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;text-align:center;padding:14px;">目前沒有最新通知</div>`; return; }
+      listEl.innerHTML = items.map((n, idx) => `<div class="list-item"><div class="list-item-main">${buildExpandableNoticeHtml(n.content, `user-${idx}`)}<div class="list-meta">${escapeHtml(formatDisplayDateTime(n.timeRaw || n.time) || n.time || "")}</div></div></div>`).join("");
     }
 
-    if (!isPreviewMode) {
-      fbGet("maintenance").then(applyMaintenanceState).catch(() => {});
-      fbListen("maintenance", applyMaintenanceState);
-    }
+    if (!isPreviewMode) { fbGet("maintenance").then(applyMaintenanceState).catch(() => {}); fbListen("maintenance", applyMaintenanceState); }
 
+    let knownNoticeIds = null;
     fbGet("notices").then((data) => {
-      if (data && Object.keys(data).length > 0) document.getElementById("noticeDot").classList.add("show");
+      knownNoticeIds = new Set(data ? Object.keys(data) : []);
+      if (knownNoticeIds.size > 0) document.getElementById("noticeDot").classList.add("show");
     }).catch(() => {});
     fbListen("notices", (data) => {
       if (document.getElementById("noticeModal").classList.contains("show")) renderUserNotices(data);
-      else if (data && Object.keys(data).length > 0) document.getElementById("noticeDot").classList.add("show");
+      if (data) {
+        const ids = Object.keys(data);
+        if (knownNoticeIds) {
+          for (const id of ids) {
+            if (!knownNoticeIds.has(id)) {
+              document.getElementById("noticeDot").classList.add("show");
+              window.tahaNotify?.send("他哈等公車 — 新公告", data[id]?.content || "後台發布了一則新通知");
+              break;
+            }
+          }
+        }
+        knownNoticeIds = new Set(ids);
+      }
+    });
+
+    let knownReplies = null;
+    fbGet("feedbacks").then((data) => {
+      knownReplies = new Map();
+      if (data) for (const [id, v] of Object.entries(data)) if (v.reply) knownReplies.set(id, v.reply);
+    }).catch(() => {});
+    fbListen("feedbacks", (data) => {
+      if (!data || !currentUserNickname || !knownReplies) return;
+      for (const [id, v] of Object.entries(data)) {
+        if (v.user === currentUserNickname && v.reply && knownReplies.get(id) !== v.reply) {
+          window.tahaNotify?.send("管理員回覆了你的回報", v.reply);
+        }
+        if (v.reply) knownReplies.set(id, v.reply);
+      }
     });
 
     const loginStatusBtn = document.getElementById("loginStatusBtn");
     async function syncUserFavorites() {
       if (!currentUserNickname) {
-        userFavorites = [];
-        loginStatusBtn.textContent = "👤 登入同步";
-        loginStatusBtn.classList.remove("logged-in");
-        document.getElementById("favAddMode1Btn").style.display = "none";
-        document.getElementById("favAddMode2Btn").style.display = "none";
-        renderFavoriteBars();
-        return;
+        userFavorites = []; loginStatusBtn.textContent = "👤 登入同步"; loginStatusBtn.classList.remove("logged-in");
+        document.getElementById("favAddMode1Btn").style.display = "none"; document.getElementById("favAddMode2Btn").style.display = "none";
+        renderFavoriteBars(); return;
       }
-      loginStatusBtn.textContent = `👤 ${currentUserNickname}`;
-      loginStatusBtn.classList.add("logged-in");
-      document.getElementById("favAddMode1Btn").style.display = "inline-block";
-      document.getElementById("favAddMode2Btn").style.display = "inline-block";
-      try {
-        const data = await fbGet(`users/${encodeURIComponent(currentUserNickname)}/favorites`);
-        userFavorites = Array.isArray(data) ? data : (data ? Object.values(data) : []);
-      } catch (e) { userFavorites = []; }
-      renderFavoriteBars();
-      renderModalFavList();
+      loginStatusBtn.textContent = `👤 ${currentUserNickname}`; loginStatusBtn.classList.add("logged-in");
+      document.getElementById("favAddMode1Btn").style.display = "inline-block"; document.getElementById("favAddMode2Btn").style.display = "inline-block";
+      try { const d = await fbGet(`users/${encodeURIComponent(currentUserNickname)}/favorites`); userFavorites = Array.isArray(d) ? d : (d ? Object.values(d) : []); } catch { userFavorites = []; }
+      renderFavoriteBars(); renderModalFavList();
     }
-
-    async function saveUserFavoritesToCloud() {
-      if (!currentUserNickname) return;
-      await fbPut(`users/${encodeURIComponent(currentUserNickname)}/favorites`, userFavorites);
-      renderFavoriteBars();
-      renderModalFavList();
-    }
-
-    function renderFavoriteBars() {
-      const html = userFavorites.map((f) => `<button class="fav-chip" data-fav-select="${escapeHtml(f)}" type="button">★ ${escapeHtml(f)}</button>`).join("");
-      document.getElementById("favBarMode1").innerHTML = html;
-      document.getElementById("favBarMode2").innerHTML = html;
-    }
-
+    async function saveUserFavoritesToCloud() { if (!currentUserNickname) return; await fbPut(`users/${encodeURIComponent(currentUserNickname)}/favorites`, userFavorites); renderFavoriteBars(); renderModalFavList(); }
+    function renderFavoriteBars() { const h = userFavorites.map((f) => `<button class="fav-chip" data-fav-select="${escapeHtml(f)}" type="button">★ ${escapeHtml(f)}</button>`).join(""); document.getElementById("favBarMode1").innerHTML = h; document.getElementById("favBarMode2").innerHTML = h; }
     function renderModalFavList() {
       const el = document.getElementById("modalFavList");
-      if (!userFavorites.length) { el.innerHTML = `<div style="color:var(--muted); font-size:0.86rem;">尚未收藏任何常用目的地。進入查詢模式後按「★ 收藏此站」即可新增。</div>`; return; }
+      if (!userFavorites.length) { el.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">尚未收藏任何常用目的地。進入查詢模式後按「★ 收藏此站」即可新增。</div>`; return; }
       el.innerHTML = userFavorites.map((f) => `<div class="list-item" style="align-items:center;"><div class="list-item-main">★ ${escapeHtml(f)}</div><button class="btn-danger-outline" data-fav-del="${escapeHtml(f)}" type="button">移除</button></div>`).join("");
     }
-
     document.getElementById("favBarMode1").addEventListener("click", (e) => { const c = e.target.closest("[data-fav-select]"); if (c) destInput.value = c.dataset.favSelect; });
     document.getElementById("favBarMode2").addEventListener("click", (e) => { const c = e.target.closest("[data-fav-select]"); if (c) nearbyDestInput.value = c.dataset.favSelect; });
-    document.getElementById("modalFavList").addEventListener("click", async (e) => { const del = e.target.dataset.favDel; if (!del) return; userFavorites = userFavorites.filter((x) => x !== del); await saveUserFavoritesToCloud(); });
+    document.getElementById("modalFavList").addEventListener("click", async (e) => { const d = e.target.dataset.favDel; if (!d) return; userFavorites = userFavorites.filter((x) => x !== d); await saveUserFavoritesToCloud(); });
     document.getElementById("favAddMode1Btn").addEventListener("click", async () => { const v = destInput.value.trim(); if (!v) { alert("請先輸入目的地"); return; } if (!userFavorites.includes(v)) { userFavorites.push(v); await saveUserFavoritesToCloud(); alert(`已收藏「${v}」`); } });
     document.getElementById("favAddMode2Btn").addEventListener("click", async () => { const v = nearbyDestInput.value.trim(); if (!v) { alert("請先輸入目的地"); return; } if (!userFavorites.includes(v)) { userFavorites.push(v); await saveUserFavoritesToCloud(); alert(`已收藏「${v}」`); } });
 
     function openLoginModal() {
       if (currentUserNickname) {
-        document.getElementById("loginFormArea").style.display = "none";
-        document.getElementById("loggedInArea").style.display = "flex";
-        document.getElementById("currentUserNameLabel").textContent = currentUserNickname;
-        renderModalFavList();
+        document.getElementById("loginFormArea").style.display = "none"; document.getElementById("loggedInArea").style.display = "flex";
+        document.getElementById("currentUserNameLabel").textContent = currentUserNickname; renderModalFavList();
       } else {
-        document.getElementById("loginFormArea").style.display = "block";
-        document.getElementById("loggedInArea").style.display = "none";
+        document.getElementById("loginFormArea").style.display = "block"; document.getElementById("loggedInArea").style.display = "none";
         document.getElementById("nicknameInput").value = "";
       }
       openModal("loginModal");
     }
     loginStatusBtn.addEventListener("click", openLoginModal);
     document.getElementById("confirmLoginBtn").addEventListener("click", async () => {
-      const nick = document.getElementById("nicknameInput").value.trim();
-      if (!nick) { alert("請輸入名字或暱稱"); return; }
-      currentUserNickname = nick;
-      localStorage.setItem(USER_NICKNAME_KEY, nick);
-      await syncUserFavorites();
+      const nick = document.getElementById("nicknameInput").value.trim(); if (!nick) { alert("請輸入名字或暱稱"); return; }
+      currentUserNickname = nick; localStorage.setItem(USER_NICKNAME_KEY, nick); await syncUserFavorites();
+      if (localStorage.getItem("tahaUserPushEnabled") === "1") window.tahaNotify?.registerToken();
       closeModal("loginModal");
     });
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      currentUserNickname = "";
-      localStorage.removeItem(USER_NICKNAME_KEY);
-      syncUserFavorites();
-      closeModal("loginModal");
-    });
+    document.getElementById("logoutBtn").addEventListener("click", () => { currentUserNickname = ""; localStorage.removeItem(USER_NICKNAME_KEY); syncUserFavorites(); closeModal("loginModal"); });
     syncUserFavorites();
 
     const isMobileOrTablet = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
     function applyInputMode() { if (isMobileOrTablet()) routeInput.setAttribute("readonly", "readonly"); else { routeInput.removeAttribute("readonly"); hideKeyboard(); } }
     function showKeyboard() { if (!isMobileOrTablet()) return; busKeyboard.classList.add("show"); document.body.classList.add("kb-open"); destSuggestions.style.display = "none"; updateRouteSuggestions(); }
     function hideKeyboard() { busKeyboard.classList.remove("show"); document.body.classList.remove("kb-open"); }
-    window.addEventListener("resize", applyInputMode);
-    applyInputMode();
-
+    window.addEventListener("resize", applyInputMode); applyInputMode();
     function setStatus(type, msg) { statusDot.className = "status-dot"; if (type === "ready") statusDot.classList.add("ready"); if (type === "error") statusDot.classList.add("error"); statusText.textContent = msg; }
 
     function buildIndex(rawBundle) {
       routeMap = new Map(); allRoutesList = []; stopNameSet = new Set();
-      const processCity = (cityLabel, routeJson, stopJson) => {
-        const routes = routeJson?.BusInfo || routeJson?.busInfo || [];
-        const stops = stopJson?.BusInfo || stopJson?.busInfo || [];
-        const routeInfoById = new Map();
+      const proc = (city, rj, sj) => {
+        const routes = rj?.BusInfo || rj?.busInfo || [], stops = sj?.BusInfo || sj?.busInfo || [], byId = new Map();
         for (const r of routes) {
-          const rid = String(r.Id ?? r.routeId ?? r.id ?? "");
-          const rName = r.nameZh || r.routeName || r.name || "";
-          if (!rid || !rName) continue;
-          routeInfoById.set(rid, { city: cityLabel, id: rid, name: rName, normName: normalizeText(rName), departure: r.departureZh || "", destination: r.destinationZh || "", stopsGo: [], stopsBack: [] });
+          const rid = String(r.Id ?? r.routeId ?? r.id ?? ""), rn = r.nameZh || r.routeName || r.name || "";
+          if (!rid || !rn) continue;
+          byId.set(rid, { city, id: rid, name: rn, normName: normalizeText(rn), departure: r.departureZh || "", destination: r.destinationZh || "", stopsGo: [], stopsBack: [] });
         }
         for (const s of stops) {
-          const rid = String(s.routeId ?? s.RouteID ?? "");
-          const routeObj = routeInfoById.get(rid);
-          if (!routeObj) continue;
-          const sName = (s.nameZh || s.StopName || "").trim();
-          const sId = String(s.Id ?? s.stopId ?? s.StopID ?? s.id ?? "");
-          if (!sName) continue;
-          stopNameSet.add(sName);
-          const dir = String(s.goBack ?? s.Direction ?? "0");
-          const seq = Number(s.seqNo ?? s.StopSequence ?? 0);
-          const lat = parseFloat(s.latitude ?? s.Lat ?? s.lat ?? 0);
-          const lng = parseFloat(s.longitude ?? s.Lon ?? s.lng ?? s.lon ?? 0);
-          const entry = { id: sId, name: sName, normName: normalizeText(sName), seq, lat: isNaN(lat) ? 0 : lat, lng: isNaN(lng) ? 0 : lng };
-          if (dir === "1") routeObj.stopsBack.push(entry); else routeObj.stopsGo.push(entry);
+          const o = byId.get(String(s.routeId ?? s.RouteID ?? "")); if (!o) continue;
+          const sn = (s.nameZh || s.StopName || "").trim(), sid = String(s.Id ?? s.stopId ?? s.StopID ?? s.id ?? ""); if (!sn) continue;
+          stopNameSet.add(sn);
+          const lat = parseFloat(s.latitude ?? s.Lat ?? s.lat ?? 0), lng = parseFloat(s.longitude ?? s.Lon ?? s.lng ?? s.lon ?? 0);
+          const e = { id: sid, name: sn, normName: normalizeText(sn), seq: Number(s.seqNo ?? s.StopSequence ?? 0), lat: isNaN(lat) ? 0 : lat, lng: isNaN(lng) ? 0 : lng };
+          if (String(s.goBack ?? s.Direction ?? "0") === "1") o.stopsBack.push(e); else o.stopsGo.push(e);
         }
-        for (const rObj of routeInfoById.values()) {
-          rObj.stopsGo.sort((a, b) => a.seq - b.seq);
-          rObj.stopsBack.sort((a, b) => a.seq - b.seq);
-          allRoutesList.push(rObj);
-          if (!routeMap.has(rObj.normName)) routeMap.set(rObj.normName, []);
-          routeMap.get(rObj.normName).push(rObj);
+        for (const o of byId.values()) {
+          o.stopsGo.sort((a, b) => a.seq - b.seq); o.stopsBack.sort((a, b) => a.seq - b.seq); allRoutesList.push(o);
+          if (!routeMap.has(o.normName)) routeMap.set(o.normName, []); routeMap.get(o.normName).push(o);
         }
       };
-      processCity("台北市", rawBundle.tpeRoute, rawBundle.tpeStop);
-      processCity("新北市", rawBundle.ntpRoute, rawBundle.ntpStop);
+      proc("台北市", rawBundle.tpeRoute, rawBundle.tpeStop); proc("新北市", rawBundle.ntpRoute, rawBundle.ntpStop);
       routeDisplayList = [];
-      for (const [normName, rArr] of routeMap.entries()) {
-        const rawName = rArr[0].name;
-        const aliasInfo = aliasByCurrent.get(normName);
-        if (aliasInfo) routeDisplayList.push({ normName, displayName: aliasInfo.display, rawName, searchKeys: [normName, aliasInfo.oNorm, normalizeText(aliasInfo.display)] });
-        else routeDisplayList.push({ normName, displayName: rawName, rawName, searchKeys: [normName] });
+      for (const [nn, arr] of routeMap.entries()) {
+        const rn = arr[0].name, ai = aliasByCurrent.get(nn);
+        if (ai) routeDisplayList.push({ normName: nn, displayName: ai.display, rawName: rn, searchKeys: [nn, ai.oNorm, normalizeText(ai.display)] });
+        else routeDisplayList.push({ normName: nn, displayName: rn, rawName: rn, searchKeys: [nn] });
       }
       routeDisplayList.sort((a, b) => a.displayName.localeCompare(b.displayName, "zh-Hant", { numeric: true }));
       stopNameList = Array.from(stopNameSet).sort((a, b) => a.localeCompare(b, "zh-Hant"));
     }
 
-    async function loadData(forceRefresh = false) {
+    async function loadData(force = false) {
       checkBtn.disabled = true; findNearbyBtn.disabled = true; refreshBtn.disabled = true;
       try {
-        if (!forceRefresh) {
+        if (!force) {
           const cached = await readFromDB("busBundle");
           if (cached && cached.data && cached.updatedAt) {
-            setStatus("loading", "載入本機離線快取...");
-            buildIndex(cached.data);
+            setStatus("loading", "載入本機離線快取..."); buildIndex(cached.data);
             setStatus("ready", `資料就緒（快取：${new Date(cached.updatedAt).toLocaleDateString("zh-TW")}）`);
-            checkBtn.disabled = false; findNearbyBtn.disabled = false; refreshBtn.disabled = false;
-            return;
+            checkBtn.disabled = false; findNearbyBtn.disabled = false; refreshBtn.disabled = false; return;
           }
         }
         setStatus("loading", "正在從雲端中繼下載資料...");
-        let bundle = null, sourceLabel = "雲端中繼";
-        try { const relay = await fbGet("busDataCache"); if (relay && relay.tpeRoute && relay.tpeStop) bundle = relay; } catch (e) {}
+        let bundle = null, src = "雲端中繼";
+        try { const r = await fbGet("busDataCache"); if (r && r.tpeRoute && r.tpeStop) bundle = r; } catch {}
         if (!bundle) {
-          sourceLabel = "雙北官方";
-          setStatus("loading", "正在下載雙北公車路線與站牌...");
+          src = "雙北官方"; setStatus("loading", "正在下載雙北公車路線與站牌...");
           const [tpeRoute, tpeStop, ntpRoute, ntpStop] = await Promise.all([
             fetchAndDecompressGz(DATA_URLS.tpeRoute), fetchAndDecompressGz(DATA_URLS.tpeStop),
             fetchAndDecompressGz(DATA_URLS.ntpRoute), fetchAndDecompressGz(DATA_URLS.ntpStop)
           ]);
           bundle = { tpeRoute, tpeStop, ntpRoute, ntpStop };
         }
-        await saveToDB("busBundle", { data: bundle, updatedAt: Date.now() });
-        buildIndex(bundle);
-        setStatus("ready", `已更新（來源：${sourceLabel}）`);
-        checkBtn.disabled = false; findNearbyBtn.disabled = false;
-      } catch (err) {
-        setStatus("error", "下載失敗，請確認網路或請管理員同步中繼");
-      } finally { refreshBtn.disabled = false; }
+        await saveToDB("busBundle", { data: bundle, updatedAt: Date.now() }); buildIndex(bundle);
+        setStatus("ready", `已更新（來源：${src}）`); checkBtn.disabled = false; findNearbyBtn.disabled = false;
+      } catch { setStatus("error", "下載失敗，請確認網路或請管理員同步中繼"); } finally { refreshBtn.disabled = false; }
     }
 
-    function clearMode1Result() {
-      resultCard.className = "card result-card";
-      resultIcon.textContent = ""; resultTitle.textContent = ""; resultSubtitle.textContent = "";
-      resultGpsTip.style.display = "none"; resultGpsTip.innerHTML = ""; resultDetail.innerHTML = "";
-      mode1FooterFeedbackBtn.style.display = "block";
-    }
+    function clearMode1Result() { resultCard.className = "card result-card"; resultIcon.textContent = ""; resultTitle.textContent = ""; resultSubtitle.textContent = ""; resultGpsTip.style.display = "none"; resultGpsTip.innerHTML = ""; resultDetail.innerHTML = ""; mode1FooterFeedbackBtn.style.display = "block"; }
     function clearMode2Result() { document.getElementById("nearbyStatusCard").style.display = "none"; document.getElementById("nearbyResultList").innerHTML = ""; }
 
     function bindStopAutocomplete(inputEl, sugEl, onClear) {
@@ -1442,21 +899,18 @@
         if (!inputEl.value.trim() && onClear) onClear();
         const q = normalizeText(inputEl.value); activeIdx = -1;
         if (!q || !stopNameList.length) { sugEl.style.display = "none"; return; }
-        const matches = [];
-        for (const name of stopNameList) { if (normalizeText(name).includes(q)) { matches.push(name); if (matches.length >= 25) break; } }
-        if (!matches.length) { sugEl.style.display = "none"; return; }
-        sugEl.innerHTML = matches.map((m) => `<div class="suggestion-item">${escapeHtml(m)}</div>`).join("");
-        sugEl.style.display = "block";
+        const m = []; for (const n of stopNameList) { if (normalizeText(n).includes(q)) { m.push(n); if (m.length >= 25) break; } }
+        if (!m.length) { sugEl.style.display = "none"; return; }
+        sugEl.innerHTML = m.map((x) => `<div class="suggestion-item">${escapeHtml(x)}</div>`).join(""); sugEl.style.display = "block";
       }
       inputEl.addEventListener("input", update);
       inputEl.addEventListener("focus", () => { hideKeyboard(); if (inputEl.value.trim()) update(); });
       inputEl.addEventListener("keydown", (e) => {
         if (isImeComposing(e)) return;
-        const items = sugEl.querySelectorAll(".suggestion-item");
-        const visible = sugEl.style.display === "block" && items.length > 0;
-        if (e.key === "ArrowDown" && visible) { e.preventDefault(); activeIdx = (activeIdx + 1) % items.length; setActiveItem(sugEl, activeIdx); }
-        else if (e.key === "ArrowUp" && visible) { e.preventDefault(); activeIdx = activeIdx <= 0 ? items.length - 1 : activeIdx - 1; setActiveItem(sugEl, activeIdx); }
-        else if (e.key === "Enter" && visible && activeIdx >= 0) { e.preventDefault(); inputEl.value = items[activeIdx].textContent; sugEl.style.display = "none"; activeIdx = -1; }
+        const items = sugEl.querySelectorAll(".suggestion-item"), vis = sugEl.style.display === "block" && items.length > 0;
+        if (e.key === "ArrowDown" && vis) { e.preventDefault(); activeIdx = (activeIdx + 1) % items.length; setActiveItem(sugEl, activeIdx); }
+        else if (e.key === "ArrowUp" && vis) { e.preventDefault(); activeIdx = activeIdx <= 0 ? items.length - 1 : activeIdx - 1; setActiveItem(sugEl, activeIdx); }
+        else if (e.key === "Enter" && vis && activeIdx >= 0) { e.preventDefault(); inputEl.value = items[activeIdx].textContent; sugEl.style.display = "none"; activeIdx = -1; }
       });
       sugEl.addEventListener("click", (e) => { if (e.target.classList.contains("suggestion-item")) { inputEl.value = e.target.textContent; sugEl.style.display = "none"; } });
     }
@@ -1468,241 +922,178 @@
       if (!routeInput.value.trim()) clearMode1Result();
       const q = normalizeText(routeInput.value); routeActiveIndex = -1;
       if (!q || !routeDisplayList.length) { routeSuggestions.style.display = "none"; return; }
-      const sMatches = [], iMatches = [];
-      for (const item of routeDisplayList) {
-        if (item.searchKeys.some((k) => k.startsWith(q))) sMatches.push(item);
-        else if (item.searchKeys.some((k) => k.includes(q))) iMatches.push(item);
-      }
-      const matches = [...sMatches, ...iMatches].slice(0, 30);
-      if (!matches.length) { routeSuggestions.style.display = "none"; return; }
-      routeSuggestions.innerHTML = matches.map((m) => `<div class="suggestion-item">${escapeHtml(m.displayName)}</div>`).join("");
-      routeSuggestions.style.display = "block";
+      const s = [], i = []; for (const x of routeDisplayList) { if (x.searchKeys.some((k) => k.startsWith(q))) s.push(x); else if (x.searchKeys.some((k) => k.includes(q))) i.push(x); }
+      const m = [...s, ...i].slice(0, 30); if (!m.length) { routeSuggestions.style.display = "none"; return; }
+      routeSuggestions.innerHTML = m.map((x) => `<div class="suggestion-item">${escapeHtml(x.displayName)}</div>`).join(""); routeSuggestions.style.display = "block";
     }
-    function setActiveItem(container, index) {
-      container.querySelectorAll(".suggestion-item").forEach((el, i) => { el.classList.toggle("active", i === index); if (i === index) el.scrollIntoView({ block: "nearest" }); });
-    }
+    function setActiveItem(c, idx) { c.querySelectorAll(".suggestion-item").forEach((el, i) => { el.classList.toggle("active", i === idx); if (i === idx) el.scrollIntoView({ block: "nearest" }); }); }
     routeInput.addEventListener("input", updateRouteSuggestions);
     routeInput.addEventListener("focus", () => { if (isMobileOrTablet()) showKeyboard(); else if (routeInput.value.trim()) updateRouteSuggestions(); });
     routeInput.addEventListener("click", () => { if (isMobileOrTablet()) showKeyboard(); });
     routeInput.addEventListener("keydown", (e) => {
       if (isImeComposing(e)) return;
-      const items = routeSuggestions.querySelectorAll(".suggestion-item");
-      const visible = routeSuggestions.style.display === "block" && items.length > 0;
-      if (e.key === "ArrowDown" && visible) { e.preventDefault(); routeActiveIndex = (routeActiveIndex + 1) % items.length; setActiveItem(routeSuggestions, routeActiveIndex); }
-      else if (e.key === "ArrowUp" && visible) { e.preventDefault(); routeActiveIndex = routeActiveIndex <= 0 ? items.length - 1 : routeActiveIndex - 1; setActiveItem(routeSuggestions, routeActiveIndex); }
-      else if (e.key === "Enter") { e.preventDefault(); if (visible && routeActiveIndex >= 0) { routeInput.value = items[routeActiveIndex].textContent; routeSuggestions.style.display = "none"; routeActiveIndex = -1; } else runCheck(); }
+      const items = routeSuggestions.querySelectorAll(".suggestion-item"), vis = routeSuggestions.style.display === "block" && items.length > 0;
+      if (e.key === "ArrowDown" && vis) { e.preventDefault(); routeActiveIndex = (routeActiveIndex + 1) % items.length; setActiveItem(routeSuggestions, routeActiveIndex); }
+      else if (e.key === "ArrowUp" && vis) { e.preventDefault(); routeActiveIndex = routeActiveIndex <= 0 ? items.length - 1 : routeActiveIndex - 1; setActiveItem(routeSuggestions, routeActiveIndex); }
+      else if (e.key === "Enter") { e.preventDefault(); if (vis && routeActiveIndex >= 0) { routeInput.value = items[routeActiveIndex].textContent; routeSuggestions.style.display = "none"; routeActiveIndex = -1; } else runCheck(); }
     });
     routeSuggestions.addEventListener("click", (e) => { if (e.target.classList.contains("suggestion-item")) { routeInput.value = e.target.textContent; routeSuggestions.style.display = "none"; hideKeyboard(); } });
 
     busKeyboard.addEventListener("click", (e) => {
-      const btn = e.target.closest(".kb-btn"); if (!btn) return;
-      const val = btn.dataset.val, action = btn.dataset.action;
-      if (val) { routeInput.value += val; updateRouteSuggestions(); }
-      else if (action === "back") { routeInput.value = routeInput.value.slice(0, -1); updateRouteSuggestions(); }
-      else if (action === "clear") { routeInput.value = ""; updateRouteSuggestions(); }
-      else if (action === "search") { hideKeyboard(); routeSuggestions.style.display = "none"; runCheck(); }
+      const b = e.target.closest(".kb-btn"); if (!b) return;
+      const v = b.dataset.val, a = b.dataset.action;
+      if (v) { routeInput.value += v; updateRouteSuggestions(); }
+      else if (a === "back") { routeInput.value = routeInput.value.slice(0, -1); updateRouteSuggestions(); }
+      else if (a === "clear") { routeInput.value = ""; updateRouteSuggestions(); }
+      else if (a === "search") { hideKeyboard(); routeSuggestions.style.display = "none"; runCheck(); }
     });
     kbCloseBtn.addEventListener("click", () => { hideKeyboard(); routeSuggestions.style.display = "none"; });
     document.addEventListener("click", (e) => { if (!e.target.closest(".field") && !e.target.closest("#busKeyboard")) { destSuggestions.style.display = "none"; routeSuggestions.style.display = "none"; nearbyDestSuggestions.style.display = "none"; hideKeyboard(); } });
 
     function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; } }
-    function saveHistory(list) { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); }
-    function addHistory(dest, routeDisplay) {
-      const list = getHistory();
-      if (list.some((i) => i.dest === dest && i.route === routeDisplay)) return;
-      list.unshift({ id: Date.now().toString(), dest, route: routeDisplay });
-      saveHistory(list.slice(0, 100));
-    }
+    function saveHistory(l) { localStorage.setItem(HISTORY_KEY, JSON.stringify(l)); }
+    function addHistory(dest, routeDisplay) { const l = getHistory(); if (l.some((i) => i.dest === dest && i.route === routeDisplay)) return; l.unshift({ id: Date.now().toString(), dest, route: routeDisplay }); saveHistory(l.slice(0, 100)); }
     function renderHistoryModal() {
-      const list = getHistory(), dc = {}, rc = {};
-      for (const i of list) { dc[i.dest] = (dc[i.dest] || 0) + 1; rc[i.route] = (rc[i.route] || 0) + 1; }
-      const topD = Object.entries(dc).sort((a, b) => b[1] - a[1]).slice(0, 3);
-      const topR = Object.entries(rc).sort((a, b) => b[1] - a[1]).slice(0, 3);
-      document.getElementById("topDestStats").innerHTML = topD.length ? topD.map(([k, v]) => `${escapeHtml(k)}（${v}次）`).join("<br>") : "尚無資料";
-      document.getElementById("topRouteStats").innerHTML = topR.length ? topR.map(([k, v]) => `${escapeHtml(k)}（${v}次）`).join("<br>") : "尚無資料";
+      const l = getHistory(), dc = {}, rc = {}; for (const i of l) { dc[i.dest] = (dc[i.dest] || 0) + 1; rc[i.route] = (rc[i.route] || 0) + 1; }
+      const td = Object.entries(dc).sort((a, b) => b[1] - a[1]).slice(0, 3), tr = Object.entries(rc).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      document.getElementById("topDestStats").innerHTML = td.length ? td.map(([k, v]) => `${escapeHtml(k)}（${v}次）`).join("<br>") : "尚無資料";
+      document.getElementById("topRouteStats").innerHTML = tr.length ? tr.map(([k, v]) => `${escapeHtml(k)}（${v}次）`).join("<br>") : "尚無資料";
       const c = document.getElementById("historyList");
-      if (!list.length) { c.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;text-align:center;padding:14px;">目前沒有查詢紀錄</div>`; return; }
-      c.innerHTML = list.map((i) => `<div class="list-item" style="align-items:center;"><div class="list-item-main" style="cursor:pointer;" data-recheck-dest="${escapeHtml(i.dest)}" data-recheck-route="${escapeHtml(i.route)}"><div><strong>${escapeHtml(i.route)}</strong> → ${escapeHtml(i.dest)}</div></div><button class="btn-danger-outline" data-del-history="${i.id}" type="button">刪除</button></div>`).join("");
+      c.innerHTML = l.length ? l.map((i) => `<div class="list-item" style="align-items:center;"><div class="list-item-main" style="cursor:pointer;" data-recheck-dest="${escapeHtml(i.dest)}" data-recheck-route="${escapeHtml(i.route)}"><div><strong>${escapeHtml(i.route)}</strong> → ${escapeHtml(i.dest)}</div></div><button class="btn-danger-outline" data-del-history="${i.id}" type="button">刪除</button></div>`).join("") : `<div style="color:var(--muted);font-size:0.9rem;text-align:center;padding:14px;">目前沒有查詢紀錄</div>`;
     }
     document.getElementById("openHistoryBtn").addEventListener("click", () => { renderHistoryModal(); openModal("historyModal"); });
     document.getElementById("clearHistoryBtn").addEventListener("click", () => { if (confirm("確定要清除全部歷史查詢紀錄嗎？")) { saveHistory([]); renderHistoryModal(); } });
     document.getElementById("historyList").addEventListener("click", (e) => {
-      const delId = e.target.dataset.delHistory; if (delId) { saveHistory(getHistory().filter((x) => x.id !== delId)); renderHistoryModal(); return; }
+      const id = e.target.dataset.delHistory; if (id) { saveHistory(getHistory().filter((x) => x.id !== id)); renderHistoryModal(); return; }
       const rc = e.target.closest("[data-recheck-dest]"); if (rc) { destInput.value = rc.dataset.recheckDest; routeInput.value = rc.dataset.recheckRoute; closeModal("historyModal"); switchView("mode1"); runCheck(); }
     });
 
     document.getElementById("openNoticeBtn").addEventListener("click", async () => {
-      document.getElementById("noticeDot").classList.remove("show");
-      openModal("noticeModal");
-      const listEl = document.getElementById("userNoticeList");
-      listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">載入中...</div>`;
-      try { renderUserNotices(await fbGet("notices")); } catch (err) { listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`; }
+      document.getElementById("noticeDot").classList.remove("show"); openModal("noticeModal");
+      const listEl = document.getElementById("userNoticeList"); listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">載入中...</div>`;
+      try { renderUserNotices(await fbGet("notices")); } catch { listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`; }
     });
 
     const feedbackText = document.getElementById("feedbackText"), feedbackCount = document.getElementById("feedbackCount");
-    const feedbackImgInput = document.getElementById("feedbackImgInput"), feedbackImgPreview = document.getElementById("feedbackImgPreview");
-    const userFeedbackHistoryList = document.getElementById("userFeedbackHistoryList");
-
+    const feedbackImgInput = document.getElementById("feedbackImgInput"), feedbackImgPreview = document.getElementById("feedbackImgPreview"), userFeedbackHistoryList = document.getElementById("userFeedbackHistoryList");
     async function loadUserFeedbackHistory() {
-      if (!currentUserNickname) return;
-      userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">載入中...</div>`;
+      if (!currentUserNickname) return; userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">載入中...</div>`;
       try {
-        const data = await fbGet("feedbacks");
-        const myItems = data ? Object.entries(data).map(([id, v]) => ({ id, ...v })).filter((i) => i.user === currentUserNickname).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
-        if (!myItems.length) { userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">目前尚無回報紀錄</div>`; return; }
-        userFeedbackHistoryList.innerHTML = myItems.map((f) => `<div class="list-item"><div class="list-item-main"><div><strong>${escapeHtml(f.route || "-")}</strong> → ${escapeHtml(f.dest || "-")}</div><div style="margin-top:3px;">${escapeHtml(f.text || "（附圖回報）").replace(/\n/g, "<br>")}</div><div class="list-meta">${escapeHtml(f.timeText || "")}</div>${f.reply ? `<div class="reply-box"><strong style="color:#60a5fa;">管理員回覆：</strong><br>${escapeHtml(f.reply).replace(/\n/g, "<br>")}<div class="list-meta">${escapeHtml(f.replyTime || "")}</div></div>` : `<div class="list-meta" style="color:#fbbf24;">尚未回覆</div>`}</div></div>`).join("");
-      } catch (err) { userFeedbackHistoryList.innerHTML = `<div style="color:#f87171;font-size:0.86rem;">讀取回報紀錄失敗</div>`; }
+        const d = await fbGet("feedbacks");
+        const my = d ? Object.entries(d).map(([id, v]) => ({ id, ...v })).filter((i) => i.user === currentUserNickname).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+        userFeedbackHistoryList.innerHTML = my.length ? my.map((f) => `<div class="list-item"><div class="list-item-main"><div><strong>${escapeHtml(f.route || "-")}</strong> → ${escapeHtml(f.dest || "-")}</div><div style="margin-top:3px;">${escapeHtml(f.text || "（附圖回報）").replace(/\n/g, "<br>")}</div><div class="list-meta">${escapeHtml(f.timeText || "")}</div>${f.reply ? `<div class="reply-box"><strong style="color:#60a5fa;">管理員回覆：</strong><br>${escapeHtml(f.reply).replace(/\n/g, "<br>")}<div class="list-meta">${escapeHtml(f.replyTime || "")}</div></div>` : `<div class="list-meta" style="color:#fbbf24;">尚未回覆</div>`}</div></div>`).join("") : `<div style="color:var(--muted);font-size:0.86rem;">目前尚無回報紀錄</div>`;
+      } catch { userFeedbackHistoryList.innerHTML = `<div style="color:#f87171;font-size:0.86rem;">讀取回報紀錄失敗</div>`; }
     }
-
-    function openFeedbackModalForSource(sourceLabel) {
+    function openFeedbackModalForSource(src) {
       if (!currentUserNickname) { alert("請先輸入暱稱登入後再進行回報！"); openLoginModal(); return; }
-      if (sourceLabel !== "模式一查詢結果") lastQueryInfo = { dest: sourceLabel, route: "一般回報" };
+      if (src !== "模式一查詢結果") lastQueryInfo = { dest: src, route: "一般回報" };
       document.getElementById("feedbackUserLabel").textContent = currentUserNickname;
       feedbackText.value = ""; feedbackCount.textContent = "0"; feedbackImgInput.value = ""; feedbackImgBase64 = ""; feedbackImgPreview.style.display = "none";
-      openModal("feedbackModal");
-      loadUserFeedbackHistory();
+      openModal("feedbackModal"); loadUserFeedbackHistory();
     }
-    document.querySelectorAll("[data-open-feedback]").forEach((btn) => btn.addEventListener("click", () => openFeedbackModalForSource(btn.dataset.openFeedback || "首頁")));
+    document.querySelectorAll("[data-open-feedback]").forEach((b) => b.addEventListener("click", () => openFeedbackModalForSource(b.dataset.openFeedback || "首頁")));
     feedbackText.addEventListener("input", () => { feedbackCount.textContent = feedbackText.value.length; });
     feedbackImgInput.addEventListener("change", (e) => {
-      const file = e.target.files[0]; if (!file) { feedbackImgBase64 = ""; feedbackImgPreview.style.display = "none"; return; }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 900, scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement("canvas"); canvas.width = img.width * scale; canvas.height = img.height * scale;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          feedbackImgBase64 = canvas.toDataURL("image/jpeg", 0.72); feedbackImgPreview.src = feedbackImgBase64; feedbackImgPreview.style.display = "block";
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+      const f = e.target.files[0]; if (!f) { feedbackImgBase64 = ""; feedbackImgPreview.style.display = "none"; return; }
+      const r = new FileReader(); r.onload = (ev) => { const img = new Image(); img.onload = () => { const s = img.width > 900 ? 900 / img.width : 1, c = document.createElement("canvas"); c.width = img.width * s; c.height = img.height * s; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); feedbackImgBase64 = c.toDataURL("image/jpeg", 0.72); feedbackImgPreview.src = feedbackImgBase64; feedbackImgPreview.style.display = "block"; }; img.src = ev.target.result; }; r.readAsDataURL(f);
     });
     document.getElementById("submitFeedbackBtn").addEventListener("click", async () => {
       if (!currentUserNickname) { alert("請先登入後再送出回報！"); closeModal("feedbackModal"); openLoginModal(); return; }
-      const text = feedbackText.value.trim(); if (!text && !feedbackImgBase64) { alert("請至少輸入文字敘述或上傳一張圖片"); return; }
-      const btn = document.getElementById("submitFeedbackBtn"); btn.disabled = true; btn.textContent = "送出中...";
+      const t = feedbackText.value.trim(); if (!t && !feedbackImgBase64) { alert("請至少輸入文字敘述或上傳一張圖片"); return; }
+      const b = document.getElementById("submitFeedbackBtn"); b.disabled = true; b.textContent = "送出中...";
       try {
-        await fbPost("feedbacks", { user: currentUserNickname, dest: lastQueryInfo.dest, route: lastQueryInfo.route, text: text.slice(0, 500), image: feedbackImgBase64 || "", createdAt: Date.now(), timeText: formatDisplayDateTime(getCurrentDateTimeLocalValue()) });
+        await fbPost("feedbacks", { user: currentUserNickname, dest: lastQueryInfo.dest, route: lastQueryInfo.route, text: t.slice(0, 500), image: feedbackImgBase64 || "", createdAt: Date.now(), timeText: formatDisplayDateTime(getCurrentDateTimeLocalValue()) });
         feedbackText.value = ""; feedbackCount.textContent = "0"; feedbackImgInput.value = ""; feedbackImgBase64 = ""; feedbackImgPreview.style.display = "none";
         alert("感謝你的回報，我們已收到！"); loadUserFeedbackHistory();
-      } catch (err) { alert("送出失敗，請確認網路連線。"); } finally { btn.disabled = false; btn.textContent = "送出回報"; }
+      } catch { alert("送出失敗，請確認網路連線。"); } finally { b.disabled = false; b.textContent = "送出回報"; }
     });
 
-    function findNearestStopInList(stops, userLat, userLng) {
-      let best = null, bestIdx = -1, bestDist = Infinity;
-      for (let i = 0; i < stops.length; i++) {
-        const s = stops[i]; if (!s.lat || !s.lng) continue;
-        const d = calcDistanceMeters(userLat, userLng, s.lat, s.lng);
-        if (d < bestDist) { bestDist = d; best = s; bestIdx = i; }
-      }
-      return best ? { stop: best, index: bestIdx, dist: Math.round(bestDist) } : null;
+    function findNearestStopInList(stops, lat, lng) {
+      let best = null, idx = -1, dist = Infinity;
+      for (let i = 0; i < stops.length; i++) { const s = stops[i]; if (!s.lat || !s.lng) continue; const d = calcDistanceMeters(lat, lng, s.lat, s.lng); if (d < dist) { dist = d; best = s; idx = i; } }
+      return best ? { stop: best, index: idx, dist: Math.round(dist) } : null;
     }
 
     async function runCheck() {
       const rawDest = destInput.value.trim(), rawRoute = routeInput.value.trim();
       if (!rawDest || !rawRoute) { alert("請先輸入「目的地站牌」和「公車號碼」"); return; }
       destSuggestions.style.display = "none"; routeSuggestions.style.display = "none"; hideKeyboard();
-      const normDest = normalizeText(rawDest), normRouteInput = normalizeText(rawRoute);
-      const routes = routeMap.get(resolveCanonicalRouteNorm(normRouteInput)) || routeMap.get(normRouteInput);
-      const displayLabel = getDisplayRouteName(routes && routes.length > 0 ? routes[0].name : rawRoute);
-      lastQueryInfo = { dest: rawDest, route: displayLabel };
-      if (!routes || !routes.length) { showResult(false, "找不到此路線", `雙北資料中沒有「${rawRoute}」這條公車路線`, "", "請確認號碼是否有打錯（例如：棕11、紅15、307），或先按上方「更新資料」。"); return; }
-      addHistory(rawDest, displayLabel);
-      let userPos = null; try { userPos = await getCurrentPositionAsync(); } catch (e) {}
-      const matchedDetails = [], gpsTips = [];
+      const nd = normalizeText(rawDest), nr = normalizeText(rawRoute);
+      const routes = routeMap.get(resolveCanonicalRouteNorm(nr)) || routeMap.get(nr);
+      const label = getDisplayRouteName(routes?.length ? routes[0].name : rawRoute);
+      lastQueryInfo = { dest: rawDest, route: label };
+      if (!routes?.length) { showResult(false, "找不到此路線", `雙北資料中沒有「${rawRoute}」這條公車路線`, "", "請確認號碼是否有打錯（例如：棕11、紅15、307），或先按上方「更新資料」。"); return; }
+      addHistory(rawDest, label);
+      let pos = null; try { pos = await getCurrentPositionAsync(); } catch {}
+      const details = [], tips = [];
       for (const r of routes) {
-        const rDisplay = getDisplayRouteName(r.name);
-        const checkDir = async (dirLabel, goBackCode, endName, stops) => {
-          const destIdx = stops.findIndex((s) => s.normName.includes(normDest));
-          if (destIdx === -1) return;
-          const destStop = stops[destIdx];
-          const destStopName = destStop.name;
-          let extra = "";
-          let boardStop = destStop;
-
-          if (userPos) {
-            const nearest = findNearestStopInList(stops, userPos.lat, userPos.lng);
-            if (nearest) {
-              boardStop = nearest.stop;
-              const stopsLeft = destIdx - nearest.index;
-              if (stopsLeft > 0) extra = ` <span class="dir-badge">建議方向</span>（距你最近的「${nearest.stop.name}」約 ${nearest.dist} 公尺，還需坐 <strong>${stopsLeft} 站</strong>）`;
-              else if (stopsLeft === 0) extra = `（你目前就在目的地「${destStopName}」附近，約 ${nearest.dist} 公尺）`;
-              else { extra = `（注意：你目前位置可能已過該站，距離上車點約 ${nearest.dist} 公尺）`; gpsTips.push(`⚠️ ${rDisplay} ${dirLabel}：你目前所在的「${nearest.stop.name}」已經超過「${destStopName}」，請留意不要搭反方向。`); }
-              if (nearest.dist > 600) gpsTips.push(`📍 提醒：「${rDisplay}」${dirLabel}離你最近的上車站（${nearest.stop.name}）約 ${nearest.dist} 公尺，距離較遠。`);
+        const rd = getDisplayRouteName(r.name);
+        const chk = async (dl, gb, end, stops) => {
+          const di = stops.findIndex((s) => s.normName.includes(nd)); if (di === -1) return;
+          const ds = stops[di]; let extra = "", bs = ds;
+          if (pos) {
+            const n = findNearestStopInList(stops, pos.lat, pos.lng);
+            if (n) {
+              bs = n.stop; const left = di - n.index;
+              if (left > 0) extra = ` <span class="dir-badge">建議方向</span>（距你最近的「${n.stop.name}」約 ${n.dist} 公尺，還需坐 <strong>${left} 站</strong>）`;
+              else if (left === 0) extra = `（你目前就在目的地「${ds.name}」附近，約 ${n.dist} 公尺）`;
+              else { extra = `（注意：你目前位置可能已過該站，距離上車點約 ${n.dist} 公尺）`; tips.push(`⚠️ ${rd} ${dl}：你目前所在的「${n.stop.name}」已經超過「${ds.name}」，請留意不要搭反方向。`); }
+              if (n.dist > 600) tips.push(`📍 提醒：「${rd}」${dl}離你最近的上車站（${n.stop.name}）約 ${n.dist} 公尺，距離較遠。`);
             }
           }
-          const etaHtml = await getEtaHtml(r.city, r.id, boardStop.id, goBackCode);
-          matchedDetails.push(`<div><span class="route-badge">${r.city} ${rDisplay}</span> ${dirLabel}（往 ${endName || "終點"}）會停靠：<strong>${destStopName}</strong>${extra}${etaHtml}</div>`);
+          const eta = await getEtaHtml(r.city, r.id, bs.id, gb);
+          details.push(`<div><span class="route-badge">${r.city} ${rd}</span> ${dl}（往 ${end || "終點"}）會停靠：<strong>${ds.name}</strong>${extra}${eta}</div>`);
         };
-        await checkDir("去程", "0", r.destination, r.stopsGo);
-        await checkDir("返程", "1", r.departure, r.stopsBack);
+        await chk("去程", "0", r.destination, r.stopsGo); await chk("返程", "1", r.departure, r.stopsBack);
       }
-      const tipHtml = gpsTips.length ? [...new Set(gpsTips)].join("<br>") : "";
-      if (matchedDetails.length) showResult(true, "有到！可以搭", `「${displayLabel}」有經過「${rawDest}」`, tipHtml, matchedDetails.join(""));
-      else showResult(false, "沒到這站！", `「${displayLabel}」沒有停靠「${rawDest}」`, "", `已查詢的路線：<br>${routes.map((r) => `<div><span class="route-badge">${r.city} ${getDisplayRouteName(r.name)}</span> ${r.departure} ⇄ ${r.destination}</div>`).join("")}`);
+      if (details.length) showResult(true, "有到！可以搭", `「${label}」有經過「${rawDest}」`, tips.length ? [...new Set(tips)].join("<br>") : "", details.join(""));
+      else showResult(false, "沒到這站！", `「${label}」沒有停靠「${rawDest}」`, "", `已查詢的路線：<br>${routes.map((r) => `<div><span class="route-badge">${r.city} ${getDisplayRouteName(r.name)}</span> ${r.departure} ⇄ ${r.destination}</div>`).join("")}`);
     }
-
-    function showResult(isYes, title, subtitle, tipHtml, detailHtml) {
-      resultCard.className = `card result-card show ${isYes ? "yes" : "no"}`;
-      resultIcon.textContent = isYes ? "✅" : "❌"; resultTitle.textContent = title; resultSubtitle.textContent = subtitle;
-      if (tipHtml) { resultGpsTip.style.display = "block"; resultGpsTip.innerHTML = tipHtml; } else { resultGpsTip.style.display = "none"; resultGpsTip.innerHTML = ""; }
-      resultDetail.innerHTML = detailHtml; mode1FooterFeedbackBtn.style.display = "none";
+    function showResult(y, t, s, tip, d) {
+      resultCard.className = `card result-card show ${y ? "yes" : "no"}`;
+      resultIcon.textContent = y ? "✅" : "❌"; resultTitle.textContent = t; resultSubtitle.textContent = s;
+      if (tip) { resultGpsTip.style.display = "block"; resultGpsTip.innerHTML = tip; } else { resultGpsTip.style.display = "none"; resultGpsTip.innerHTML = ""; }
+      resultDetail.innerHTML = d; mode1FooterFeedbackBtn.style.display = "none";
     }
 
     findNearbyBtn.addEventListener("click", async () => {
       const rawDest = nearbyDestInput.value.trim(); if (!rawDest) { alert("請先輸入目的地站牌"); return; }
       nearbyDestSuggestions.style.display = "none";
-      const statusCard = document.getElementById("nearbyStatusCard"), listEl = document.getElementById("nearbyResultList");
-      statusCard.style.display = "block"; statusCard.textContent = "正在取得你的 GPS 位置並比對可直達的站牌..."; listEl.innerHTML = "";
-      let userPos; try { userPos = await getCurrentPositionAsync(); } catch (err) { statusCard.textContent = "無法取得定位，請確認已開啟瀏覽器定位權限後再試一次。"; return; }
-      const normDest = normalizeText(rawDest), stopMap = new Map();
+      const sc = document.getElementById("nearbyStatusCard"), le = document.getElementById("nearbyResultList");
+      sc.style.display = "block"; sc.textContent = "正在取得你的 GPS 位置並比對可直達的站牌..."; le.innerHTML = "";
+      let pos; try { pos = await getCurrentPositionAsync(); } catch { sc.textContent = "無法取得定位，請確認已開啟瀏覽器定位權限後再試一次。"; return; }
+      const nd = normalizeText(rawDest), sm = new Map();
       for (const r of allRoutesList) {
-        const rDisplay = getDisplayRouteName(r.name);
-        const scanDir = (dirLabel, goBackCode, endName, stops) => {
-          const destIdx = stops.findIndex((s) => s.normName.includes(normDest)); if (destIdx === -1) return;
+        const rd = getDisplayRouteName(r.name);
+        const scan = (dl, gb, end, stops) => {
+          const di = stops.findIndex((s) => s.normName.includes(nd)); if (di === -1) return;
           for (let i = 0; i < stops.length; i++) {
             const s = stops[i]; if (!s.lat || !s.lng) continue;
-            const dist = Math.round(calcDistanceMeters(userPos.lat, userPos.lng, s.lat, s.lng)); if (dist > 2500) continue;
-            const stopsCount = destIdx - i; if (stopsCount <= 0) continue;
-            if (!stopMap.has(s.name)) stopMap.set(s.name, { name: s.name, dist, routes: new Map() });
-            const entry = stopMap.get(s.name); if (dist < entry.dist) entry.dist = dist;
-            const key = `${r.city}_${rDisplay}_${dirLabel}`;
-            if (!entry.routes.has(key)) entry.routes.set(key, { city: r.city, routeId: r.id, stopId: s.id, goBack: goBackCode, routeDisplay: rDisplay, dirLabel, endName: endName || "終點", destStopName: stops[destIdx].name, stopsCount });
+            const d = Math.round(calcDistanceMeters(pos.lat, pos.lng, s.lat, s.lng)); if (d > 2500) continue;
+            const cnt = di - i; if (cnt <= 0) continue;
+            if (!sm.has(s.name)) sm.set(s.name, { name: s.name, dist: d, routes: new Map() });
+            const e = sm.get(s.name); if (d < e.dist) e.dist = d;
+            const k = `${r.city}_${rd}_${dl}`;
+            if (!e.routes.has(k)) e.routes.set(k, { city: r.city, routeId: r.id, stopId: s.id, goBack: gb, routeDisplay: rd, dirLabel: dl, endName: end || "終點", destStopName: stops[di].name, stopsCount: cnt });
           }
         };
-        scanDir("去程", "0", r.destination, r.stopsGo); scanDir("返程", "1", r.departure, r.stopsBack);
+        scan("去程", "0", r.destination, r.stopsGo); scan("返程", "1", r.departure, r.stopsBack);
       }
-      const top5Stops = Array.from(stopMap.values()).sort((a, b) => a.dist - b.dist).slice(0, 5);
-      if (!top5Stops.length) { statusCard.textContent = `附近 2.5 公里內找不到有公車可直達「${rawDest}」的站牌，建議確認站名是否正確。`; return; }
-      statusCard.innerHTML = `已找到離你最近且有公車可達「<strong>${escapeHtml(rawDest)}</strong>」的 <strong>${top5Stops.length}</strong> 個站牌（點擊可展開路線與站數）：`;
-      listEl.innerHTML = top5Stops.map((st, idx) => {
-        const routesArr = Array.from(st.routes.values()).sort((a, b) => a.stopsCount - b.stopsCount);
-        const farTip = st.dist > 500 ? `<div style="font-size:0.78rem;color:#fde68a;margin-top:4px;">⚠️ 距離較遠（約 ${st.dist} 公尺），請留意上車位置避免搭反。</div>` : "";
-        const routesHtml = routesArr.map((rt, rIdx) => `
-          <div class="nearby-route-row">
-            <div><span class="route-badge">${rt.city} ${escapeHtml(rt.routeDisplay)}</span> ${rt.dirLabel}（往 ${escapeHtml(rt.endName)}）</div>
-            <div style="font-size:0.82rem;color:#cbd5e1;margin-top:3px;">抵達「${escapeHtml(rt.destStopName)}」需坐 <strong style="color:#34d399;">${rt.stopsCount} 站</strong></div>
-            <div class="eta-slot" data-city="${rt.city}" data-rid="${rt.routeId}" data-sid="${rt.stopId}" data-goback="${rt.goBack}" id="eta-${idx}-${rIdx}"></div>
-          </div>
-        `).join("");
-        return `<div class="nearby-stop-card"><div class="nearby-stop-header" data-toggle-stop="nearby-routes-${idx}"><div><div style="font-weight:700;font-size:1.02rem;">${idx + 1}. ${escapeHtml(st.name)}</div><div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">距離約 ${st.dist} 公尺</div>${farTip}</div><div style="text-align:right;white-space:nowrap;"><div style="color:#34d399;font-weight:800;font-size:1rem;">${routesArr.length} 台公車</div><div style="font-size:0.75rem;color:var(--muted);">點擊展開 ▾</div></div></div><div id="nearby-routes-${idx}" class="nearby-stop-routes">${routesHtml}</div></div>`;
+      const top5 = Array.from(sm.values()).sort((a, b) => a.dist - b.dist).slice(0, 5);
+      if (!top5.length) { sc.textContent = `附近 2.5 公里內找不到有公車可直達「${rawDest}」的站牌，建議確認站名是否正確。`; return; }
+      sc.innerHTML = `已找到離你最近且有公車可達「<strong>${escapeHtml(rawDest)}</strong>」的 <strong>${top5.length}</strong> 個站牌（點擊可展開路線與站數）：`;
+      le.innerHTML = top5.map((st, idx) => {
+        const ra = Array.from(st.routes.values()).sort((a, b) => a.stopsCount - b.stopsCount);
+        const ft = st.dist > 500 ? `<div style="font-size:0.78rem;color:#fde68a;margin-top:4px;">⚠️ 距離較遠（約 ${st.dist} 公尺），請留意上車位置避免搭反。</div>` : "";
+        const rh = ra.map((rt) => `<div class="nearby-route-row"><div><span class="route-badge">${rt.city} ${escapeHtml(rt.routeDisplay)}</span> ${rt.dirLabel}（往 ${escapeHtml(rt.endName)}）</div><div style="font-size:0.82rem;color:#cbd5e1;margin-top:3px;">抵達「${escapeHtml(rt.destStopName)}」需坐 <strong style="color:#34d399;">${rt.stopsCount} 站</strong></div><div class="eta-slot" data-city="${rt.city}" data-rid="${rt.routeId}" data-sid="${rt.stopId}" data-goback="${rt.goBack}"></div></div>`).join("");
+        return `<div class="nearby-stop-card"><div class="nearby-stop-header" data-toggle-stop="nearby-routes-${idx}"><div><div style="font-weight:700;font-size:1.02rem;">${idx + 1}. ${escapeHtml(st.name)}</div><div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">距離約 ${st.dist} 公尺</div>${ft}</div><div style="text-align:right;white-space:nowrap;"><div style="color:#34d399;font-weight:800;font-size:1rem;">${ra.length} 台公車</div><div style="font-size:0.75rem;color:var(--muted);">點擊展開 ▾</div></div></div><div id="nearby-routes-${idx}" class="nearby-stop-routes">${rh}</div></div>`;
       }).join("");
-
-      listEl.querySelectorAll("[data-toggle-stop]").forEach((hdr) => {
-        hdr.addEventListener("click", async () => {
-          const panel = document.getElementById(hdr.dataset.toggleStop);
-          const isOpen = panel.classList.toggle("open");
-          if (isOpen) {
-            const slots = panel.querySelectorAll(".eta-slot");
-            for (const slot of slots) {
-              const html = await getEtaHtml(slot.dataset.city, slot.dataset.rid, slot.dataset.sid, slot.dataset.goback);
-              slot.innerHTML = html;
-            }
-          }
-        });
-      });
+      le.querySelectorAll("[data-toggle-stop]").forEach((h) => h.addEventListener("click", async () => {
+        const p = document.getElementById(h.dataset.toggleStop);
+        if (p.classList.toggle("open")) {
+          for (const sl of p.querySelectorAll(".eta-slot")) sl.innerHTML = await getEtaHtml(sl.dataset.city, sl.dataset.rid, sl.dataset.sid, sl.dataset.goback);
+        }
+      }));
     });
 
     checkBtn.addEventListener("click", runCheck);
