@@ -1,12 +1,9 @@
-const CACHE_NAME = "bus-quick-check-v13";
+const CACHE_NAME = "bus-frontend-v1";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./admin.html",
   "./manifest.json",
-  "./manifest_admin.json",
-  "./icon_bus.png",
-  "./icon_bus_admin.png"
+  "./icon_bus.png"
 ];
 
 self.addEventListener("install", (event) => {
