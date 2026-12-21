@@ -6,10 +6,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="他哈等公車" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="他哈等公車" />
   <meta name="theme-color" content="#0f172a" />
   <title>他哈等公車</title>
 
   <link rel="apple-touch-icon" href="icon_bus.png" />
+  <link rel="shortcut icon" type="image/png" href="icon_bus.png" />
   <link rel="manifest" href="manifest.json" />
   <link id="favicon" rel="icon" type="image/png" href="icon_bus.png" />
 
@@ -554,7 +557,6 @@
     }
 
     function resolveCanonicalRouteNorm(inputNorm) {
-      // 如果使用者輸入「羅斯福路幹線（原236）」格式，先抽出括號前的新名稱
       const stripped = inputNorm.replace(/（原.*）|\(原.*\)/g, "");
       if (aliasByOld.has(stripped)) {
         return aliasByOld.get(stripped).cNorm;
@@ -574,7 +576,7 @@
     const STORE_NAME = "busData";
 
     let routeMap = new Map();
-    let routeDisplayList = []; // { normName, displayName, searchKeys: [] }
+    let routeDisplayList = [];
     let stopNameSet = new Set();
     let stopNameList = [];
 
@@ -594,7 +596,6 @@
     const busKeyboard = document.getElementById("busKeyboard");
     const kbCloseBtn = document.getElementById("kbCloseBtn");
 
-    // 判斷是否為手機或平板等觸控行動載具
     const isMobileOrTablet = () => {
       return (
         /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
@@ -740,7 +741,6 @@
       processCity("台北市", rawBundle.tpeRoute, rawBundle.tpeStop);
       processCity("新北市", rawBundle.ntpRoute, rawBundle.ntpStop);
 
-      // 建立路線下拉選單清單（含新舊名稱別名）
       routeDisplayList = [];
       for (const [normName, rArr] of routeMap.entries()) {
         const rawName = rArr[0].name;
@@ -810,7 +810,6 @@
       }
     }
 
-    // 目的地選單邏輯 + 電腦版上下鍵操作
     let destActiveIndex = -1;
 
     function updateDestSuggestions() {
@@ -888,7 +887,6 @@
       }
     });
 
-    // 公車路線選單邏輯 + 電腦版上下鍵操作
     let routeActiveIndex = -1;
 
     function updateRouteSuggestions() {
@@ -974,7 +972,6 @@
       }
     });
 
-    // 手機/平板底部鍵盤事件
     busKeyboard.addEventListener("click", (e) => {
       const btn = e.target.closest(".kb-btn");
       if (!btn) return;
