@@ -662,6 +662,8 @@
         • 點上方「👤 登入同步」輸入暱稱即可跨裝置收藏常用目的地，不需註冊帳號。<br />
         • 支援新舊幹線對照查詢（如輸入「236」會自動顯示「羅斯福路幹線（原236）」）。
       </div>
+
+      <button class="btn-secondary" data-open-feedback="首頁" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
     </div>
 
     <!-- 模式一：目的地站牌查詢 -->
@@ -697,8 +699,10 @@
         <div id="resultSubtitle"></div>
         <div id="resultGpsTip" class="gps-tip" style="display:none;"></div>
         <div id="resultDetail" class="result-detail"></div>
-        <button id="openFeedbackBtn" class="btn-secondary" type="button">💬 回報錯誤 / 提供建議</button>
+        <button id="openFeedbackBtn" class="btn-secondary" data-open-feedback="模式一查詢結果" type="button">💬 回報錯誤 / 提供建議</button>
       </div>
+
+      <button class="btn-secondary" data-open-feedback="模式一：目的地站牌查詢" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
     </div>
 
     <!-- 模式二：鄰近站點查詢 -->
@@ -724,6 +728,8 @@
 
       <div id="nearbyStatusCard" class="card" style="display:none; font-size:0.9rem; color:#cbd5e1; line-height:1.5;"></div>
       <div id="nearbyResultList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+
+      <button class="btn-secondary" data-open-feedback="模式二：鄰近站點查詢" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
     </div>
   </div>
 
@@ -1009,12 +1015,13 @@
     function openModal(id) { document.getElementById(id).classList.add("show"); }
     function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 
+    // 時間格式：冒號使用全形「：」，記錄到分鐘
     function formatDisplayDateTime(str) {
       if (!str) return "";
       const d = new Date(str);
-      if (isNaN(d.getTime())) return str;
+      if (isNaN(d.getTime())) return String(str).replace(/:/g, "：");
       const pad = (n) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}：${pad(d.getMinutes())}`;
     }
 
     function getCurrentDateTimeLocalValue() {
@@ -1031,7 +1038,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // 計算兩組經緯度距離（公尺）
     function calcDistanceMeters(lat1, lng1, lat2, lng2) {
       const R = 6371000;
       const toRad = (deg) => (deg * Math.PI) / 180;
@@ -1354,9 +1360,10 @@
             const timeEl = document.getElementById("maintenanceTimeText");
             const sText = formatDisplayDateTime(maint.start);
             const eText = formatDisplayDateTime(maint.end);
+            const titleLabel = maint.extended ? "維護時間：（已延長)" : "維護時間：";
             timeEl.innerHTML = (sText || eText)
-              ? `維護時間：<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}`
-              : `維護時間：<br>請稍後再試`;
+              ? `${titleLabel}<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}`
+              : `${titleLabel}<br>請稍後再試`;
             overlay.classList.add("show");
             return;
           }
@@ -1526,7 +1533,6 @@
         }
       }
 
-      // 下拉選單邏輯
       function bindStopAutocomplete(inputEl, sugEl) {
         let activeIdx = -1;
         function update() {
@@ -1623,7 +1629,6 @@
         }
       });
 
-      // 歷史紀錄
       function getHistory() {
         try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; }
       }
@@ -1683,7 +1688,6 @@
         }
       });
 
-      // 通知頁面
       document.getElementById("openNoticeBtn").addEventListener("click", async () => {
         document.getElementById("noticeDot").classList.remove("show");
         openModal("noticeModal");
@@ -1709,19 +1713,30 @@
         }
       });
 
-      // 回報功能
+      // 回報功能（首頁與各模式皆可開啟）
       const feedbackText = document.getElementById("feedbackText");
       const feedbackCount = document.getElementById("feedbackCount");
       const feedbackImgInput = document.getElementById("feedbackImgInput");
       const feedbackImgPreview = document.getElementById("feedbackImgPreview");
-      document.getElementById("openFeedbackBtn").addEventListener("click", () => {
+
+      function openFeedbackModalForSource(sourceLabel) {
+        if (sourceLabel !== "模式一查詢結果") {
+          lastQueryInfo = { dest: sourceLabel, route: "一般回報" };
+        }
         feedbackText.value = "";
         feedbackCount.textContent = "0";
         feedbackImgInput.value = "";
         feedbackImgBase64 = "";
         feedbackImgPreview.style.display = "none";
         openModal("feedbackModal");
+      }
+
+      document.querySelectorAll("[data-open-feedback]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openFeedbackModalForSource(btn.dataset.openFeedback || "首頁");
+        });
       });
+
       feedbackText.addEventListener("input", () => { feedbackCount.textContent = feedbackText.value.length; });
       feedbackImgInput.addEventListener("change", (e) => {
         const file = e.target.files[0];
@@ -1769,7 +1784,6 @@
         }
       });
 
-      // 輔助：找某方向站牌清單中離 GPS 最近的一站
       function findNearestStopInList(stops, userLat, userLng) {
         let best = null;
         let bestIdx = -1;
@@ -1787,7 +1801,6 @@
         return best ? { stop: best, index: bestIdx, dist: Math.round(bestDist) } : null;
       }
 
-      // 模式一：目的地站牌查詢（含 GPS 智慧判斷方向 & 避免搭反提醒）
       async function runCheck() {
         const rawDest = destInput.value.trim();
         const rawRoute = routeInput.value.trim();
@@ -1812,7 +1825,6 @@
 
         addHistory(rawDest, displayLabel);
 
-        // 嘗試取得定位做方向智慧判斷
         let userPos = null;
         try { userPos = await getCurrentPositionAsync(); } catch (e) {}
 
@@ -1877,7 +1889,6 @@
         resultDetail.innerHTML = detailHtml;
       }
 
-      // 模式二：鄰近站點查詢
       findNearbyBtn.addEventListener("click", async () => {
         const rawDest = nearbyDestInput.value.trim();
         if (!rawDest) { alert("請先輸入目的地站牌"); return; }
@@ -1898,8 +1909,7 @@
         }
 
         const normDest = normalizeText(rawDest);
-        // 依站牌名稱彙整距離最近的 5 個「有車可直達目的地」的站牌
-        const stopMap = new Map(); // stopName -> { name, dist, routes: Map(uniqueKey -> info) }
+        const stopMap = new Map();
 
         for (const r of allRoutesList) {
           const rDisplay = getDisplayRouteName(r.name);
@@ -1911,10 +1921,9 @@
               const s = stops[i];
               if (!s.lat || !s.lng) continue;
               const dist = Math.round(calcDistanceMeters(userPos.lat, userPos.lng, s.lat, s.lng));
-              if (dist > 2500) continue; // 只看附近 2.5 公里內
+              if (dist > 2500) continue;
 
               const stopsCount = destIdx - i;
-              // 保留能前往目的地的方向（或已在同站）
               if (stopsCount <= 0) continue;
 
               if (!stopMap.has(s.name)) {
@@ -2222,6 +2231,7 @@
         if (mode === "updateTime") {
           await fbPut("maintenance", {
             enabled: true,
+            extended: true,
             start: maintStartInput.value,
             end: maintEndInput.value,
             updatedAt: Date.now()
@@ -2229,12 +2239,13 @@
           savedMaintStart = maintStartInput.value;
           savedMaintEnd = maintEndInput.value;
           updateMaintButtonUI();
-          alert("已同步更新使用者端的維護時間！");
+          alert("已同步更新使用者端的維護時間（標示為已延長）！");
           return;
         }
         const nextState = mode === "enable";
         await fbPut("maintenance", {
           enabled: nextState,
+          extended: false,
           start: maintStartInput.value,
           end: maintEndInput.value,
           updatedAt: Date.now()
