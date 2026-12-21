@@ -68,13 +68,13 @@
       max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       margin: auto;
     }
 
     @media (min-width: 768px) {
       .container {
-        max-width: 520px;
+        max-width: 560px;
       }
       header h1 {
         font-size: 1.8rem;
@@ -83,7 +83,7 @@
 
     header {
       text-align: center;
-      padding: 8px 0 4px;
+      padding: 6px 0 2px;
     }
 
     header h1 {
@@ -95,7 +95,45 @@
     header p {
       font-size: 0.9rem;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 4px;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .chip-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--danger);
+      border-radius: 50%;
+      display: none;
+    }
+
+    .badge-dot.show {
+      display: inline-block;
     }
 
     .card {
@@ -124,13 +162,8 @@
       background: var(--warning);
     }
 
-    .status-dot.ready {
-      background: var(--success);
-    }
-
-    .status-dot.error {
-      background: var(--danger);
-    }
+    .status-dot.ready { background: var(--success); }
+    .status-dot.error { background: var(--danger); }
 
     .btn-small {
       background: transparent;
@@ -143,7 +176,18 @@
       white-space: nowrap;
     }
 
-    .btn-small:active {
+    .btn-danger-outline {
+      background: transparent;
+      color: #f87171;
+      border: 1px solid #ef4444;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-small:active, .btn-danger-outline:active {
       transform: scale(0.96);
     }
 
@@ -155,9 +199,7 @@
       position: relative;
     }
 
-    .field:last-child {
-      margin-bottom: 0;
-    }
+    .field:last-child { margin-bottom: 0; }
 
     label {
       font-size: 0.92rem;
@@ -165,10 +207,13 @@
       color: #cbd5e1;
     }
 
-    input[type="text"] {
+    input[type="text"],
+    input[type="password"],
+    input[type="datetime-local"],
+    textarea {
       width: 100%;
-      padding: 14px 16px;
-      font-size: 1.15rem;
+      padding: 12px 14px;
+      font-size: 1rem;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #0f172a;
@@ -177,7 +222,13 @@
       transition: border-color 0.2s;
     }
 
-    input[type="text"]:focus {
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.5;
+    }
+
+    input:focus, textarea:focus {
       border-color: var(--primary);
     }
 
@@ -204,20 +255,16 @@
       cursor: pointer;
     }
 
-    .suggestion-item:last-child {
-      border-bottom: none;
-    }
-
-    .suggestion-item:hover,
-    .suggestion-item.active {
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover, .suggestion-item.active {
       background: #2563eb;
       color: #ffffff;
     }
 
     .btn-primary {
       width: 100%;
-      padding: 15px;
-      font-size: 1.1rem;
+      padding: 14px;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #fff;
       background: var(--primary);
@@ -227,65 +274,62 @@
       transition: background 0.2s, transform 0.1s;
     }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { background: #475569; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: #334155;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
     }
 
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary:disabled {
-      background: #475569;
-      cursor: not-allowed;
+    .btn-danger {
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      background: #dc2626;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
     }
 
     .result-card {
       display: none;
       text-align: center;
-      padding: 24px 18px;
+      padding: 22px 18px;
     }
 
-    .result-card.show {
-      display: block;
-    }
-
+    .result-card.show { display: block; }
     .result-card.yes {
       background: var(--success-bg);
       border-color: var(--success);
     }
-
     .result-card.no {
       background: var(--danger-bg);
       border-color: var(--danger);
     }
 
-    .result-icon {
-      font-size: 3rem;
-      line-height: 1;
-      margin-bottom: 10px;
-    }
-
-    .result-title {
-      font-size: 1.6rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .result-card.yes .result-title {
-      color: #34d399;
-    }
-
-    .result-card.no .result-title {
-      color: #f87171;
-    }
+    .result-icon { font-size: 2.8rem; line-height: 1; margin-bottom: 8px; }
+    .result-title { font-size: 1.55rem; font-weight: 800; margin-bottom: 6px; }
+    .result-card.yes .result-title { color: #34d399; }
+    .result-card.no .result-title { color: #f87171; }
 
     .result-detail {
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       color: #e2e8f0;
       line-height: 1.6;
       text-align: left;
-      margin-top: 14px;
+      margin-top: 12px;
       background: rgba(15, 23, 42, 0.55);
       padding: 12px 14px;
       border-radius: 10px;
@@ -308,6 +352,176 @@
       line-height: 1.6;
     }
 
+    /* Modal 彈窗共用 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .list-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .list-item-main {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .list-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.85rem;
+    }
+
+    .stat-box strong {
+      display: block;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 10px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* 維護模式全螢幕遮罩 */
+    .maintenance-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .maintenance-overlay.show {
+      display: flex;
+    }
+
+    .maintenance-box {
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--warning);
+      border-radius: 18px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 管理員後台區塊 */
+    .admin-section {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .admin-section.show {
+      display: flex;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .admin-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .admin-panel.show {
+      display: flex;
+    }
+
     /* 手機 / 平板專用台北等公車風格底部鍵盤 */
     .bus-keyboard {
       position: fixed;
@@ -322,9 +536,7 @@
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .bus-keyboard.show {
-      display: block;
-    }
+    .bus-keyboard.show { display: block; }
 
     .kb-topbar {
       display: flex;
@@ -367,11 +579,7 @@
       -webkit-user-select: none;
     }
 
-    .kb-btn:active {
-      transform: scale(0.95);
-      filter: brightness(1.15);
-    }
-
+    .kb-btn:active { transform: scale(0.95); filter: brightness(1.15); }
     .kb-btn.red { background: #dc2626; }
     .kb-btn.blue { background: #2563eb; }
     .kb-btn.green { background: #16a34a; }
@@ -383,10 +591,30 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- 維護模式遮罩（僅一般使用者會被鎖定） -->
+  <div id="maintenanceOverlay" class="maintenance-overlay">
+    <div class="maintenance-box">
+      <div style="font-size: 3rem;">🛠️</div>
+      <h2 style="font-size: 1.4rem; color: #fbbf24;">系統更新維護中</h2>
+      <p style="font-size: 1.05rem; line-height: 1.6;">
+        系統更新維護中，暫時無法使用，造成不便敬請見諒
+      </p>
+      <div id="maintenanceTimeText" style="font-size: 0.92rem; color: #cbd5e1; background: #0f172a; padding: 10px 12px; border-radius: 10px;"></div>
+    </div>
+  </div>
+
+  <!-- 一般使用者主畫面 -->
+  <div id="userApp" class="container">
     <header>
       <h1>🚌 他哈等公車</h1>
       <p>先輸入目的地，公車來時輸入號碼立刻查</p>
+      <div class="top-actions">
+        <button id="openHistoryBtn" class="chip-btn" type="button">🕘 歷史與統計</button>
+        <button id="openNoticeBtn" class="chip-btn" type="button">
+          🔔 通知
+          <span id="noticeDot" class="badge-dot"></span>
+        </button>
+      </div>
     </header>
 
     <div class="card status-bar">
@@ -418,12 +646,151 @@
       <div id="resultTitle" class="result-title"></div>
       <div id="resultSubtitle"></div>
       <div id="resultDetail" class="result-detail"></div>
+      <button id="openFeedbackBtn" class="btn-secondary" type="button">💬 回報錯誤 / 提供建議</button>
     </div>
 
     <div class="card hint-box">
       <strong>使用小提醒：</strong><br />
       • 支援新舊幹線對照查詢（例如輸入「236」會自動顯示「羅斯福路幹線（原236）」）。<br />
       • 電腦版可使用方向鍵 ↑↓ 與 Enter 快速選擇；手機／平板點擊公車欄位會開啟專屬快捷鍵盤。
+    </div>
+  </div>
+
+  <!-- 管理員後台畫面 (?mode=admin) -->
+  <div id="adminApp" class="container admin-section">
+    <header>
+      <h1>🔧 他哈等公車 — 管理後台</h1>
+      <p>管理使用者回報、系統通知、維護模式與雲端中繼</p>
+    </header>
+
+    <div id="adminLoginCard" class="card">
+      <div class="field">
+        <label for="adminPwdInput">請輸入管理員密碼</label>
+        <input id="adminPwdInput" type="password" placeholder="請輸入密碼" autocomplete="off" />
+      </div>
+      <button id="adminLoginBtn" class="btn-primary" type="button">登入後台</button>
+      <button class="btn-secondary" type="button" onclick="location.href='./index.html'">返回前台</button>
+    </div>
+
+    <div id="adminDashboard" style="display: none; flex-direction: column; gap: 14px;">
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="feedbacks" type="button">回報列表</button>
+        <button class="tab-btn" data-tab="notices" type="button">通知管理</button>
+        <button class="tab-btn" data-tab="system" type="button">維護與中繼</button>
+      </div>
+
+      <!-- 回報列表 -->
+      <div id="panel-feedbacks" class="card admin-panel show">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong>使用者回報紀錄</strong>
+          <button id="reloadFeedbacksBtn" class="btn-small" type="button">重新整理</button>
+        </div>
+        <div id="adminFeedbackList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </div>
+
+      <!-- 通知管理 -->
+      <div id="panel-notices" class="card admin-panel">
+        <strong id="noticeFormTitle">新增通知</strong>
+        <div class="field">
+          <label for="noticeTimeInput">顯示時間（可留空使用當下時間）</label>
+          <input id="noticeTimeInput" type="text" placeholder="例如：2026/12/21 16:30" />
+        </div>
+        <div class="field">
+          <label for="noticeContentInput">通知內容</label>
+          <textarea id="noticeContentInput" placeholder="輸入最新資訊或更新通知..."></textarea>
+        </div>
+        <button id="saveNoticeBtn" class="btn-primary" type="button">送出通知</button>
+        <button id="cancelEditNoticeBtn" class="btn-secondary" type="button" style="display:none;">取消編輯</button>
+        <hr style="border-color: var(--border); margin: 4px 0;" />
+        <strong>已發布的通知</strong>
+        <div id="adminNoticeList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </div>
+
+      <!-- 維護與中繼 -->
+      <div id="panel-system" class="card admin-panel">
+        <strong>暫時關閉網站（維護模式）</strong>
+        <div class="field">
+          <label for="maintStartInput">開始時間</label>
+          <input id="maintStartInput" type="datetime-local" />
+        </div>
+        <div class="field">
+          <label for="maintEndInput">結束時間</label>
+          <input id="maintEndInput" type="datetime-local" />
+        </div>
+        <div id="maintStatusText" style="font-size: 0.9rem; color: var(--muted);"></div>
+        <button id="toggleMaintBtn" class="btn-danger" type="button">暫時關閉網站</button>
+
+        <hr style="border-color: var(--border); margin: 8px 0;" />
+
+        <strong>公車資料雲端中繼（Firebase）</strong>
+        <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.5;">
+          點選下方按鈕會嘗試從雙北政府伺服器抓取最新 `.gz` 資料，解壓縮精簡後上傳至 Firebase，供所有使用者高速讀取並解決 CORS 問題。
+        </p>
+        <div id="relayStatusText" style="font-size: 0.85rem; color: #93c5fd;"></div>
+        <button id="syncRelayBtn" class="btn-primary" type="button">同步並上傳至雲端中繼</button>
+        <button class="btn-secondary" type="button" onclick="location.href='./index.html'">返回前台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 歷史紀錄與個人統計 Modal -->
+  <div id="historyModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>🕘 歷史紀錄與統計</h2>
+        <button class="btn-small" type="button" onclick="closeModal('historyModal')">關閉</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <strong>最常查目的地</strong>
+          <div id="topDestStats">尚無資料</div>
+        </div>
+        <div class="stat-box">
+          <strong>最常查公車路線</strong>
+          <div id="topRouteStats">尚無資料</div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.88rem; color: var(--muted);">點擊紀錄可直接重新查詢</span>
+        <button id="clearHistoryBtn" class="btn-danger-outline" type="button">清除全部紀錄</button>
+      </div>
+      <div id="historyList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+    </div>
+  </div>
+
+  <!-- 通知頁面 Modal -->
+  <div id="noticeModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>🔔 最新通知</h2>
+        <button class="btn-small" type="button" onclick="closeModal('noticeModal')">關閉</button>
+      </div>
+      <div id="userNoticeList" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="color: var(--muted); font-size: 0.9rem;">載入中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 使用者回報 Modal -->
+  <div id="feedbackModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>💬 回報錯誤 / 提供建議</h2>
+        <button class="btn-small" type="button" onclick="closeModal('feedbackModal')">關閉</button>
+      </div>
+      <div class="field">
+        <label for="feedbackText">文字敘述（最多 500 字）</label>
+        <textarea id="feedbackText" maxlength="500" placeholder="請描述站牌或路線錯誤、或是你想建議的功能..."></textarea>
+        <div style="text-align: right; font-size: 0.8rem; color: var(--muted);">
+          <span id="feedbackCount">0</span> / 500
+        </div>
+      </div>
+      <div class="field">
+        <label for="feedbackImgInput">上傳圖片（選填）</label>
+        <input id="feedbackImgInput" type="file" accept="image/*" style="font-size: 0.9rem; color: var(--muted);" />
+        <img id="feedbackImgPreview" class="preview-img" style="display: none;" alt="圖片預覽" />
+      </div>
+      <button id="submitFeedbackBtn" class="btn-primary" type="button">送出回報</button>
     </div>
   </div>
 
@@ -467,7 +834,11 @@
   </div>
 
   <script>
-    // 1. 動態產生圓形網頁圖標（favicon）
+    const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const HISTORY_KEY = "tahaBusHistoryV1";
+    const isAdminMode = new URLSearchParams(location.search).get("mode") === "admin";
+
+    // 1. 動態產生圓形網頁圖標
     (function setCircleFavicon() {
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -477,23 +848,18 @@
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext("2d");
-
         ctx.beginPath();
         ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
         ctx.closePath();
         ctx.clip();
-
         ctx.drawImage(img, 0, 0, size, size);
-
         const favicon = document.getElementById("favicon");
-        if (favicon) {
-          favicon.href = canvas.toDataURL("image/png");
-        }
+        if (favicon) favicon.href = canvas.toDataURL("image/png");
       };
       img.src = "icon_bus.png";
     })();
 
-    // 2. 防止雙指縮放與雙擊放大（保留連擊）
+    // 2. 防止雙指縮放與雙擊放大
     document.addEventListener("gesturestart", (e) => e.preventDefault());
     document.addEventListener("gesturechange", (e) => e.preventDefault());
     document.addEventListener("gestureend", (e) => e.preventDefault());
@@ -501,10 +867,57 @@
     // 3. 註冊 Service Worker
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.log("Service Worker 註冊失敗：", err);
-        });
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
+    }
+
+    // 簡易 Firebase REST Helper
+    async function fbGet(path) {
+      const res = await fetch(`${FIREBASE_BASE}/${path}.json`);
+      if (!res.ok) throw new Error(`Firebase GET error ${res.status}`);
+      return res.json();
+    }
+    async function fbPost(path, data) {
+      const res = await fetch(`${FIREBASE_BASE}/${path}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error(`Firebase POST error ${res.status}`);
+      return res.json();
+    }
+    async function fbPut(path, data) {
+      const res = await fetch(`${FIREBASE_BASE}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error(`Firebase PUT error ${res.status}`);
+      return res.json();
+    }
+    async function fbDelete(path) {
+      const res = await fetch(`${FIREBASE_BASE}/${path}.json`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`Firebase DELETE error ${res.status}`);
+      return true;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("show"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+    function formatDisplayDateTime(str) {
+      if (!str) return "";
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return str;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     // 4. 新舊幹線對照表
@@ -531,11 +944,7 @@
     ];
 
     function normalizeText(str) {
-      return String(str || "")
-        .trim()
-        .replace(/臺/g, "台")
-        .replace(/\s+/g, "")
-        .toUpperCase();
+      return String(str || "").trim().replace(/臺/g, "台").replace(/\s+/g, "").toUpperCase();
     }
 
     const aliasByCurrent = new Map();
@@ -550,18 +959,12 @@
 
     function getDisplayRouteName(routeName) {
       const norm = normalizeText(routeName);
-      if (aliasByCurrent.has(norm)) {
-        return aliasByCurrent.get(norm).display;
-      }
-      return routeName;
+      return aliasByCurrent.has(norm) ? aliasByCurrent.get(norm).display : routeName;
     }
 
     function resolveCanonicalRouteNorm(inputNorm) {
       const stripped = inputNorm.replace(/（原.*）|\(原.*\)/g, "");
-      if (aliasByOld.has(stripped)) {
-        return aliasByOld.get(stripped).cNorm;
-      }
-      return stripped;
+      return aliasByOld.has(stripped) ? aliasByOld.get(stripped).cNorm : stripped;
     }
 
     const DATA_URLS = {
@@ -575,73 +978,12 @@
     const DB_VERSION = 1;
     const STORE_NAME = "busData";
 
-    let routeMap = new Map();
-    let routeDisplayList = [];
-    let stopNameSet = new Set();
-    let stopNameList = [];
-
-    const statusDot = document.getElementById("statusDot");
-    const statusText = document.getElementById("statusText");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const destInput = document.getElementById("destInput");
-    const destSuggestions = document.getElementById("destSuggestions");
-    const routeInput = document.getElementById("routeInput");
-    const routeSuggestions = document.getElementById("routeSuggestions");
-    const checkBtn = document.getElementById("checkBtn");
-    const resultCard = document.getElementById("resultCard");
-    const resultIcon = document.getElementById("resultIcon");
-    const resultTitle = document.getElementById("resultTitle");
-    const resultSubtitle = document.getElementById("resultSubtitle");
-    const resultDetail = document.getElementById("resultDetail");
-    const busKeyboard = document.getElementById("busKeyboard");
-    const kbCloseBtn = document.getElementById("kbCloseBtn");
-
-    const isMobileOrTablet = () => {
-      return (
-        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-        (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024)
-      );
-    };
-
-    function applyInputMode() {
-      if (isMobileOrTablet()) {
-        routeInput.setAttribute("readonly", "readonly");
-      } else {
-        routeInput.removeAttribute("readonly");
-        hideKeyboard();
-      }
-    }
-
-    function showKeyboard() {
-      if (!isMobileOrTablet()) return;
-      busKeyboard.classList.add("show");
-      document.body.classList.add("kb-open");
-      destSuggestions.style.display = "none";
-      updateRouteSuggestions();
-    }
-
-    function hideKeyboard() {
-      busKeyboard.classList.remove("show");
-      document.body.classList.remove("kb-open");
-    }
-
-    window.addEventListener("resize", applyInputMode);
-    applyInputMode();
-
-    function setStatus(type, message) {
-      statusDot.className = "status-dot";
-      if (type === "ready") statusDot.classList.add("ready");
-      if (type === "error") statusDot.classList.add("error");
-      statusText.textContent = message;
-    }
-
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
+          if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+            req.result.createObjectStore(STORE_NAME);
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -671,427 +1013,731 @@
 
     async function fetchAndDecompressGz(url) {
       const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status} - ${url}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const ds = new DecompressionStream("gzip");
-      const decompressedStream = res.body.pipeThrough(ds);
-      const text = await new Response(decompressedStream).text();
+      const text = await new Response(res.body.pipeThrough(ds)).text();
       return JSON.parse(text);
     }
 
-    function buildIndex(rawBundle) {
-      routeMap = new Map();
-      stopNameSet = new Set();
-
-      const processCity = (cityLabel, routeJson, stopJson) => {
-        const routes = routeJson?.BusInfo || routeJson?.busInfo || [];
-        const stops = stopJson?.BusInfo || stopJson?.busInfo || [];
-
-        const routeInfoById = new Map();
-        for (const r of routes) {
-          const rid = String(r.Id ?? r.routeId ?? r.id ?? "");
-          const rName = r.nameZh || r.routeName || r.name || "";
-          if (!rid || !rName) continue;
-          routeInfoById.set(rid, {
-            city: cityLabel,
-            id: rid,
-            name: rName,
-            normName: normalizeText(rName),
-            departure: r.departureZh || "",
-            destination: r.destinationZh || "",
-            stopsGo: [],
-            stopsBack: []
-          });
-        }
-
-        for (const s of stops) {
-          const rid = String(s.routeId ?? s.RouteID ?? "");
-          const routeObj = routeInfoById.get(rid);
-          if (!routeObj) continue;
-
-          const sName = (s.nameZh || s.StopName || "").trim();
-          if (!sName) continue;
-
-          stopNameSet.add(sName);
-          const dir = String(s.goBack ?? s.Direction ?? "0");
-          const seq = Number(s.seqNo ?? s.StopSequence ?? 0);
-          const stopEntry = {
-            name: sName,
-            normName: normalizeText(sName),
-            seq
-          };
-
-          if (dir === "1") {
-            routeObj.stopsBack.push(stopEntry);
-          } else {
-            routeObj.stopsGo.push(stopEntry);
-          }
-        }
-
-        for (const rObj of routeInfoById.values()) {
-          rObj.stopsGo.sort((a, b) => a.seq - b.seq);
-          rObj.stopsBack.sort((a, b) => a.seq - b.seq);
-
-          if (!routeMap.has(rObj.normName)) {
-            routeMap.set(rObj.normName, []);
-          }
-          routeMap.get(rObj.normName).push(rObj);
-        }
-      };
-
-      processCity("台北市", rawBundle.tpeRoute, rawBundle.tpeStop);
-      processCity("新北市", rawBundle.ntpRoute, rawBundle.ntpStop);
-
-      routeDisplayList = [];
-      for (const [normName, rArr] of routeMap.entries()) {
-        const rawName = rArr[0].name;
-        const aliasInfo = aliasByCurrent.get(normName);
-        if (aliasInfo) {
-          routeDisplayList.push({
-            normName,
-            displayName: aliasInfo.display,
-            rawName,
-            searchKeys: [normName, aliasInfo.oNorm, normalizeText(aliasInfo.display)]
-          });
-        } else {
-          routeDisplayList.push({
-            normName,
-            displayName: rawName,
-            rawName,
-            searchKeys: [normName]
-          });
-        }
-      }
-
-      routeDisplayList.sort((a, b) =>
-        a.displayName.localeCompare(b.displayName, "zh-Hant", { numeric: true })
-      );
-
-      stopNameList = Array.from(stopNameSet).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+    // =====================================
+    // 模式切換：管理員後台 vs 一般使用者
+    // =====================================
+    if (isAdminMode) {
+      document.getElementById("userApp").style.display = "none";
+      document.getElementById("adminApp").classList.add("show");
+      initAdmin();
+    } else {
+      initUserApp();
     }
 
-    async function loadData(forceRefresh = false) {
-      checkBtn.disabled = true;
-      refreshBtn.disabled = true;
+    // =====================================
+    // 一般使用者端邏輯
+    // =====================================
+    let routeMap = new Map();
+    let routeDisplayList = [];
+    let stopNameSet = new Set();
+    let stopNameList = [];
+    let lastQueryInfo = { dest: "", route: "" };
+    let feedbackImgBase64 = "";
 
-      try {
-        if (!forceRefresh) {
-          const cached = await readFromDB("busBundle");
-          if (cached && cached.data && cached.updatedAt) {
-            setStatus("loading", "正在載入本機快取資料...");
-            buildIndex(cached.data);
-            const dateStr = new Date(cached.updatedAt).toLocaleDateString("zh-TW");
-            setStatus("ready", `資料就緒（快取日期：${dateStr}）`);
-            checkBtn.disabled = false;
-            refreshBtn.disabled = false;
+    function initUserApp() {
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const destInput = document.getElementById("destInput");
+      const destSuggestions = document.getElementById("destSuggestions");
+      const routeInput = document.getElementById("routeInput");
+      const routeSuggestions = document.getElementById("routeSuggestions");
+      const checkBtn = document.getElementById("checkBtn");
+      const resultCard = document.getElementById("resultCard");
+      const resultIcon = document.getElementById("resultIcon");
+      const resultTitle = document.getElementById("resultTitle");
+      const resultSubtitle = document.getElementById("resultSubtitle");
+      const resultDetail = document.getElementById("resultDetail");
+      const busKeyboard = document.getElementById("busKeyboard");
+      const kbCloseBtn = document.getElementById("kbCloseBtn");
+
+      // 檢查維護模式與通知小紅點
+      checkMaintenanceAndNotices();
+
+      async function checkMaintenanceAndNotices() {
+        try {
+          const maint = await fbGet("maintenance");
+          if (maint && maint.enabled) {
+            const overlay = document.getElementById("maintenanceOverlay");
+            const timeEl = document.getElementById("maintenanceTimeText");
+            const sText = formatDisplayDateTime(maint.start);
+            const eText = formatDisplayDateTime(maint.end);
+            timeEl.textContent = (sText || eText) ? `維護時間：${sText || "即日起"} ～ ${eText || "另行公告"}` : "維護時間：請稍後再試";
+            overlay.classList.add("show");
             return;
           }
-        }
+        } catch (e) {}
 
-        setStatus("loading", "正在下載雙北公車路線與站牌（約數秒）...");
-        const [tpeRoute, tpeStop, ntpRoute, ntpStop] = await Promise.all([
-          fetchAndDecompressGz(DATA_URLS.tpeRoute),
-          fetchAndDecompressGz(DATA_URLS.tpeStop),
-          fetchAndDecompressGz(DATA_URLS.ntpRoute),
-          fetchAndDecompressGz(DATA_URLS.ntpStop)
-        ]);
-
-        const bundle = { tpeRoute, tpeStop, ntpRoute, ntpStop };
-        await saveToDB("busBundle", { data: bundle, updatedAt: Date.now() });
-        buildIndex(bundle);
-
-        const todayStr = new Date().toLocaleDateString("zh-TW");
-        setStatus("ready", `資料更新完成（${todayStr}）`);
-        checkBtn.disabled = false;
-      } catch (err) {
-        console.error(err);
-        setStatus("error", "資料下載失敗，可能是網路或 CORS 限制");
-      } finally {
-        refreshBtn.disabled = false;
-      }
-    }
-
-    let destActiveIndex = -1;
-
-    function updateDestSuggestions() {
-      const q = normalizeText(destInput.value);
-      destActiveIndex = -1;
-      if (!q || stopNameList.length === 0) {
-        destSuggestions.style.display = "none";
-        return;
+        try {
+          const notices = await fbGet("notices");
+          if (notices && Object.keys(notices).length > 0) {
+            document.getElementById("noticeDot").classList.add("show");
+          }
+        } catch (e) {}
       }
 
-      const matches = [];
-      for (const name of stopNameList) {
-        if (normalizeText(name).includes(q)) {
-          matches.push(name);
-          if (matches.length >= 25) break;
+      const isMobileOrTablet = () =>
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
+
+      function applyInputMode() {
+        if (isMobileOrTablet()) {
+          routeInput.setAttribute("readonly", "readonly");
+        } else {
+          routeInput.removeAttribute("readonly");
+          hideKeyboard();
         }
       }
-
-      if (matches.length === 0) {
+      function showKeyboard() {
+        if (!isMobileOrTablet()) return;
+        busKeyboard.classList.add("show");
+        document.body.classList.add("kb-open");
         destSuggestions.style.display = "none";
-        return;
+        updateRouteSuggestions();
+      }
+      function hideKeyboard() {
+        busKeyboard.classList.remove("show");
+        document.body.classList.remove("kb-open");
+      }
+      window.addEventListener("resize", applyInputMode);
+      applyInputMode();
+
+      function setStatus(type, msg) {
+        statusDot.className = "status-dot";
+        if (type === "ready") statusDot.classList.add("ready");
+        if (type === "error") statusDot.classList.add("error");
+        statusText.textContent = msg;
       }
 
-      destSuggestions.innerHTML = matches
-        .map((m) => `<div class="suggestion-item">${m}</div>`)
-        .join("");
-      destSuggestions.style.display = "block";
+      function buildIndex(rawBundle) {
+        routeMap = new Map();
+        stopNameSet = new Set();
+
+        const processCity = (cityLabel, routeJson, stopJson) => {
+          const routes = routeJson?.BusInfo || routeJson?.busInfo || [];
+          const stops = stopJson?.BusInfo || stopJson?.busInfo || [];
+
+          const routeInfoById = new Map();
+          for (const r of routes) {
+            const rid = String(r.Id ?? r.routeId ?? r.id ?? "");
+            const rName = r.nameZh || r.routeName || r.name || "";
+            if (!rid || !rName) continue;
+            routeInfoById.set(rid, {
+              city: cityLabel, id: rid, name: rName, normName: normalizeText(rName),
+              departure: r.departureZh || "", destination: r.destinationZh || "",
+              stopsGo: [], stopsBack: []
+            });
+          }
+
+          for (const s of stops) {
+            const rid = String(s.routeId ?? s.RouteID ?? "");
+            const routeObj = routeInfoById.get(rid);
+            if (!routeObj) continue;
+            const sName = (s.nameZh || s.StopName || "").trim();
+            if (!sName) continue;
+            stopNameSet.add(sName);
+            const dir = String(s.goBack ?? s.Direction ?? "0");
+            const seq = Number(s.seqNo ?? s.StopSequence ?? 0);
+            const entry = { name: sName, normName: normalizeText(sName), seq };
+            if (dir === "1") routeObj.stopsBack.push(entry);
+            else routeObj.stopsGo.push(entry);
+          }
+
+          for (const rObj of routeInfoById.values()) {
+            rObj.stopsGo.sort((a, b) => a.seq - b.seq);
+            rObj.stopsBack.sort((a, b) => a.seq - b.seq);
+            if (!routeMap.has(rObj.normName)) routeMap.set(rObj.normName, []);
+            routeMap.get(rObj.normName).push(rObj);
+          }
+        };
+
+        processCity("台北市", rawBundle.tpeRoute, rawBundle.tpeStop);
+        processCity("新北市", rawBundle.ntpRoute, rawBundle.ntpStop);
+
+        routeDisplayList = [];
+        for (const [normName, rArr] of routeMap.entries()) {
+          const rawName = rArr[0].name;
+          const aliasInfo = aliasByCurrent.get(normName);
+          if (aliasInfo) {
+            routeDisplayList.push({
+              normName, displayName: aliasInfo.display, rawName,
+              searchKeys: [normName, aliasInfo.oNorm, normalizeText(aliasInfo.display)]
+            });
+          } else {
+            routeDisplayList.push({ normName, displayName: rawName, rawName, searchKeys: [normName] });
+          }
+        }
+        routeDisplayList.sort((a, b) => a.displayName.localeCompare(b.displayName, "zh-Hant", { numeric: true }));
+        stopNameList = Array.from(stopNameSet).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+      }
+
+      async function loadData(forceRefresh = false) {
+        checkBtn.disabled = true;
+        refreshBtn.disabled = true;
+        try {
+          if (!forceRefresh) {
+            const cached = await readFromDB("busBundle");
+            if (cached && cached.data && cached.updatedAt) {
+              setStatus("loading", "載入本機離線快取...");
+              buildIndex(cached.data);
+              setStatus("ready", `資料就緒（快取：${new Date(cached.updatedAt).toLocaleDateString("zh-TW")}）`);
+              checkBtn.disabled = false;
+              refreshBtn.disabled = false;
+              return;
+            }
+          }
+
+          // 優先嘗試 Firebase 雲端中繼
+          setStatus("loading", "正在從雲端中繼下載資料...");
+          let bundle = null;
+          let sourceLabel = "雲端中繼";
+          try {
+            const relay = await fbGet("busDataCache");
+            if (relay && relay.tpeRoute && relay.tpeStop) {
+              bundle = relay;
+            }
+          } catch (e) {}
+
+          // 若 Firebase 沒有中繼資料，改抓取雙北原始 .gz
+          if (!bundle) {
+            sourceLabel = "雙北官方";
+            setStatus("loading", "正在下載雙北公車路線與站牌...");
+            const [tpeRoute, tpeStop, ntpRoute, ntpStop] = await Promise.all([
+              fetchAndDecompressGz(DATA_URLS.tpeRoute),
+              fetchAndDecompressGz(DATA_URLS.tpeStop),
+              fetchAndDecompressGz(DATA_URLS.ntpRoute),
+              fetchAndDecompressGz(DATA_URLS.ntpStop)
+            ]);
+            bundle = { tpeRoute, tpeStop, ntpRoute, ntpStop };
+          }
+
+          await saveToDB("busBundle", { data: bundle, updatedAt: Date.now() });
+          buildIndex(bundle);
+          setStatus("ready", `已更新（來源：${sourceLabel}）`);
+          checkBtn.disabled = false;
+        } catch (err) {
+          console.error(err);
+          setStatus("error", "下載失敗，請確認網路或請管理員同步中繼");
+        } finally {
+          refreshBtn.disabled = false;
+        }
+      }
+
+      // 下拉選單與上下鍵
+      let destActiveIndex = -1;
+      function updateDestSuggestions() {
+        const q = normalizeText(destInput.value);
+        destActiveIndex = -1;
+        if (!q || stopNameList.length === 0) { destSuggestions.style.display = "none"; return; }
+        const matches = [];
+        for (const name of stopNameList) {
+          if (normalizeText(name).includes(q)) {
+            matches.push(name);
+            if (matches.length >= 25) break;
+          }
+        }
+        if (matches.length === 0) { destSuggestions.style.display = "none"; return; }
+        destSuggestions.innerHTML = matches.map((m) => `<div class="suggestion-item">${escapeHtml(m)}</div>`).join("");
+        destSuggestions.style.display = "block";
+      }
+
+      let routeActiveIndex = -1;
+      function updateRouteSuggestions() {
+        const q = normalizeText(routeInput.value);
+        routeActiveIndex = -1;
+        if (!q || routeDisplayList.length === 0) { routeSuggestions.style.display = "none"; return; }
+        const startsWithMatches = [], includesMatches = [];
+        for (const item of routeDisplayList) {
+          if (item.searchKeys.some((k) => k.startsWith(q))) startsWithMatches.push(item);
+          else if (item.searchKeys.some((k) => k.includes(q))) includesMatches.push(item);
+        }
+        const matches = [...startsWithMatches, ...includesMatches].slice(0, 30);
+        if (matches.length === 0) { routeSuggestions.style.display = "none"; return; }
+        routeSuggestions.innerHTML = matches.map((m) => `<div class="suggestion-item">${escapeHtml(m.displayName)}</div>`).join("");
+        routeSuggestions.style.display = "block";
+      }
+
+      function setActiveItem(container, index) {
+        const items = container.querySelectorAll(".suggestion-item");
+        items.forEach((el, i) => {
+          el.classList.toggle("active", i === index);
+          if (i === index) el.scrollIntoView({ block: "nearest" });
+        });
+      }
+
+      destInput.addEventListener("input", updateDestSuggestions);
+      destInput.addEventListener("focus", () => { hideKeyboard(); if (destInput.value.trim()) updateDestSuggestions(); });
+      destInput.addEventListener("keydown", (e) => {
+        const items = destSuggestions.querySelectorAll(".suggestion-item");
+        const visible = destSuggestions.style.display === "block" && items.length > 0;
+        if (e.key === "ArrowDown" && visible) { e.preventDefault(); destActiveIndex = (destActiveIndex + 1) % items.length; setActiveItem(destSuggestions, destActiveIndex); }
+        else if (e.key === "ArrowUp" && visible) { e.preventDefault(); destActiveIndex = destActiveIndex <= 0 ? items.length - 1 : destActiveIndex - 1; setActiveItem(destSuggestions, destActiveIndex); }
+        else if (e.key === "Enter" && visible && destActiveIndex >= 0) { e.preventDefault(); destInput.value = items[destActiveIndex].textContent; destSuggestions.style.display = "none"; destActiveIndex = -1; }
+      });
+      destSuggestions.addEventListener("click", (e) => {
+        if (e.target.classList.contains("suggestion-item")) { destInput.value = e.target.textContent; destSuggestions.style.display = "none"; }
+      });
+
+      routeInput.addEventListener("input", updateRouteSuggestions);
+      routeInput.addEventListener("focus", () => { if (isMobileOrTablet()) showKeyboard(); else if (routeInput.value.trim()) updateRouteSuggestions(); });
+      routeInput.addEventListener("click", () => { if (isMobileOrTablet()) showKeyboard(); });
+      routeInput.addEventListener("keydown", (e) => {
+        const items = routeSuggestions.querySelectorAll(".suggestion-item");
+        const visible = routeSuggestions.style.display === "block" && items.length > 0;
+        if (e.key === "ArrowDown" && visible) { e.preventDefault(); routeActiveIndex = (routeActiveIndex + 1) % items.length; setActiveItem(routeSuggestions, routeActiveIndex); }
+        else if (e.key === "ArrowUp" && visible) { e.preventDefault(); routeActiveIndex = routeActiveIndex <= 0 ? items.length - 1 : routeActiveIndex - 1; setActiveItem(routeSuggestions, routeActiveIndex); }
+        else if (e.key === "Enter") {
+          e.preventDefault();
+          if (visible && routeActiveIndex >= 0) { routeInput.value = items[routeActiveIndex].textContent; routeSuggestions.style.display = "none"; routeActiveIndex = -1; }
+          else runCheck();
+        }
+      });
+      routeSuggestions.addEventListener("click", (e) => {
+        if (e.target.classList.contains("suggestion-item")) { routeInput.value = e.target.textContent; routeSuggestions.style.display = "none"; hideKeyboard(); }
+      });
+
+      busKeyboard.addEventListener("click", (e) => {
+        const btn = e.target.closest(".kb-btn");
+        if (!btn) return;
+        const val = btn.dataset.val, action = btn.dataset.action;
+        if (val) { routeInput.value += val; updateRouteSuggestions(); }
+        else if (action === "back") { routeInput.value = routeInput.value.slice(0, -1); updateRouteSuggestions(); }
+        else if (action === "clear") { routeInput.value = ""; updateRouteSuggestions(); }
+        else if (action === "search") { hideKeyboard(); routeSuggestions.style.display = "none"; runCheck(); }
+      });
+      kbCloseBtn.addEventListener("click", () => { hideKeyboard(); routeSuggestions.style.display = "none"; });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".field") && !e.target.closest("#busKeyboard")) {
+          destSuggestions.style.display = "none";
+          routeSuggestions.style.display = "none";
+          hideKeyboard();
+        }
+      });
+
+      // 歷史紀錄（本機 localStorage）
+      function getHistory() {
+        try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; }
+      }
+      function saveHistory(list) {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      }
+      function addHistory(dest, routeDisplay) {
+        const list = getHistory();
+        list.unshift({ id: Date.now().toString(), dest, route: routeDisplay, time: new Date().toLocaleString("zh-TW") });
+        saveHistory(list.slice(0, 100));
+      }
+      function renderHistoryModal() {
+        const list = getHistory();
+        const destCount = {}, routeCount = {};
+        for (const item of list) {
+          destCount[item.dest] = (destCount[item.dest] || 0) + 1;
+          routeCount[item.route] = (routeCount[item.route] || 0) + 1;
+        }
+        const topDest = Object.entries(destCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const topRoute = Object.entries(routeCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+        document.getElementById("topDestStats").innerHTML = topDest.length
+          ? topDest.map(([k, v]) => `${escapeHtml(k)}（${v}次）`).join("<br>")
+          : "尚無資料";
+        document.getElementById("topRouteStats").innerHTML = topRoute.length
+          ? topRoute.map(([k, v]) => `${escapeHtml(k)}（${v}次）`).join("<br>")
+          : "尚無資料";
+
+        const container = document.getElementById("historyList");
+        if (list.length === 0) {
+          container.innerHTML = `<div style="color: var(--muted); font-size: 0.9rem; text-align:center; padding: 14px;">目前沒有查詢紀錄</div>`;
+          return;
+        }
+        container.innerHTML = list.map((item) => `
+          <div class="list-item">
+            <div class="list-item-main" style="cursor:pointer;" data-recheck-dest="${escapeHtml(item.dest)}" data-recheck-route="${escapeHtml(item.route)}">
+              <div><strong>${escapeHtml(item.route)}</strong> → ${escapeHtml(item.dest)}</div>
+              <div class="list-meta">${escapeHtml(item.time)}</div>
+            </div>
+            <button class="btn-danger-outline" data-del-history="${item.id}" type="button">刪除</button>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("openHistoryBtn").addEventListener("click", () => {
+        renderHistoryModal();
+        openModal("historyModal");
+      });
+      document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+        if (confirm("確定要清除全部歷史查詢紀錄嗎？")) {
+          saveHistory([]);
+          renderHistoryModal();
+        }
+      });
+      document.getElementById("historyList").addEventListener("click", (e) => {
+        const delId = e.target.dataset.delHistory;
+        if (delId) {
+          saveHistory(getHistory().filter((x) => x.id !== delId));
+          renderHistoryModal();
+          return;
+        }
+        const recheckEl = e.target.closest("[data-recheck-dest]");
+        if (recheckEl) {
+          destInput.value = recheckEl.dataset.recheckDest;
+          routeInput.value = recheckEl.dataset.recheckRoute;
+          closeModal("historyModal");
+          runCheck();
+        }
+      });
+
+      // 通知頁面
+      document.getElementById("openNoticeBtn").addEventListener("click", async () => {
+        document.getElementById("noticeDot").classList.remove("show");
+        openModal("noticeModal");
+        const listEl = document.getElementById("userNoticeList");
+        listEl.innerHTML = `<div style="color: var(--muted); font-size: 0.9rem;">載入中...</div>`;
+        try {
+          const data = await fbGet("notices");
+          if (!data) {
+            listEl.innerHTML = `<div style="color: var(--muted); font-size: 0.9rem; text-align:center; padding: 14px;">目前沒有最新通知</div>`;
+            return;
+          }
+          const items = Object.entries(data).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          listEl.innerHTML = items.map((n) => `
+            <div class="list-item">
+              <div class="list-item-main">
+                <div>${escapeHtml(n.content).replace(/\n/g, "<br>")}</div>
+                <div class="list-meta">${escapeHtml(n.time || "")}</div>
+              </div>
+            </div>
+          `).join("");
+        } catch (err) {
+          listEl.innerHTML = `<div style="color: #f87171; font-size: 0.9rem;">讀取通知失敗，請確認網路連線。</div>`;
+        }
+      });
+
+      // 回報功能
+      const feedbackText = document.getElementById("feedbackText");
+      const feedbackCount = document.getElementById("feedbackCount");
+      const feedbackImgInput = document.getElementById("feedbackImgInput");
+      const feedbackImgPreview = document.getElementById("feedbackImgPreview");
+
+      document.getElementById("openFeedbackBtn").addEventListener("click", () => {
+        feedbackText.value = "";
+        feedbackCount.textContent = "0";
+        feedbackImgInput.value = "";
+        feedbackImgBase64 = "";
+        feedbackImgPreview.style.display = "none";
+        openModal("feedbackModal");
+      });
+      feedbackText.addEventListener("input", () => {
+        feedbackCount.textContent = feedbackText.value.length;
+      });
+      feedbackImgInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) { feedbackImgBase64 = ""; feedbackImgPreview.style.display = "none"; return; }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            feedbackImgBase64 = canvas.toDataURL("image/jpeg", 0.72);
+            feedbackImgPreview.src = feedbackImgBase64;
+            feedbackImgPreview.style.display = "block";
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById("submitFeedbackBtn").addEventListener("click", async () => {
+        const text = feedbackText.value.trim();
+        if (!text && !feedbackImgBase64) {
+          alert("請至少輸入文字敘述或上傳一張圖片");
+          return;
+        }
+        const btn = document.getElementById("submitFeedbackBtn");
+        btn.disabled = true;
+        btn.textContent = "送出中...";
+        try {
+          await fbPost("feedbacks", {
+            dest: lastQueryInfo.dest,
+            route: lastQueryInfo.route,
+            text: text.slice(0, 500),
+            image: feedbackImgBase64 || "",
+            createdAt: Date.now(),
+            timeText: new Date().toLocaleString("zh-TW")
+          });
+          alert("感謝你的回報，我們已收到！");
+          closeModal("feedbackModal");
+        } catch (err) {
+          alert("送出失敗，請確認網路連線。");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "送出回報";
+        }
+      });
+
+      function runCheck() {
+        const rawDest = destInput.value.trim();
+        const rawRoute = routeInput.value.trim();
+        if (!rawDest || !rawRoute) { alert("請先輸入「目的地站牌」和「公車號碼」"); return; }
+
+        destSuggestions.style.display = "none";
+        routeSuggestions.style.display = "none";
+        hideKeyboard();
+
+        const normDest = normalizeText(rawDest);
+        const normRouteInput = normalizeText(rawRoute);
+        const canonicalRouteNorm = resolveCanonicalRouteNorm(normRouteInput);
+        const routes = routeMap.get(canonicalRouteNorm) || routeMap.get(normRouteInput);
+        const displayLabel = getDisplayRouteName(routes && routes.length > 0 ? routes[0].name : rawRoute);
+
+        lastQueryInfo = { dest: rawDest, route: displayLabel };
+        addHistory(rawDest, displayLabel);
+
+        if (!routes || routes.length === 0) {
+          showResult(false, "找不到此路線", `雙北資料中沒有「${rawRoute}」這條公車路線`, "請確認號碼是否有打錯（例如：棕11、紅15、307），或先按上方「更新資料」。");
+          return;
+        }
+
+        const matchedDetails = [];
+        for (const r of routes) {
+          const goMatches = r.stopsGo.filter((s) => s.normName.includes(normDest));
+          const backMatches = r.stopsBack.filter((s) => s.normName.includes(normDest));
+          const rDisplay = getDisplayRouteName(r.name);
+          if (goMatches.length > 0) {
+            matchedDetails.push(`<div><span class="route-badge">${r.city} ${rDisplay}</span> 去程（往 ${r.destination || "終點"}）會停靠：<strong>${[...new Set(goMatches.map((s) => s.name))].join("、")}</strong></div>`);
+          }
+          if (backMatches.length > 0) {
+            matchedDetails.push(`<div><span class="route-badge">${r.city} ${rDisplay}</span> 返程（往 ${r.departure || "起點"}）會停靠：<strong>${[...new Set(backMatches.map((s) => s.name))].join("、")}</strong></div>`);
+          }
+        }
+
+        if (matchedDetails.length > 0) {
+          showResult(true, "有到！可以搭", `「${displayLabel}」有經過「${rawDest}」`, matchedDetails.join(""));
+        } else {
+          const routeSummary = routes.map((r) => `<div><span class="route-badge">${r.city} ${getDisplayRouteName(r.name)}</span> ${r.departure} ⇄ ${r.destination}</div>`).join("");
+          showResult(false, "沒到這站！", `「${displayLabel}」沒有停靠「${rawDest}」`, `已查詢的路線：<br>${routeSummary}`);
+        }
+      }
+
+      function showResult(isYes, title, subtitle, detailHtml) {
+        resultCard.className = `card result-card show ${isYes ? "yes" : "no"}`;
+        resultIcon.textContent = isYes ? "✅" : "❌";
+        resultTitle.textContent = title;
+        resultSubtitle.textContent = subtitle;
+        resultDetail.innerHTML = detailHtml;
+      }
+
+      checkBtn.addEventListener("click", runCheck);
+      refreshBtn.addEventListener("click", () => loadData(true));
+      loadData(false);
     }
 
-    function setActiveItem(container, index) {
-      const items = container.querySelectorAll(".suggestion-item");
-      items.forEach((el, i) => {
-        el.classList.toggle("active", i === index);
-        if (i === index) {
-          el.scrollIntoView({ block: "nearest" });
+    // =====================================
+    // 管理員後台邏輯 (?mode=admin)
+    // =====================================
+    function initAdmin() {
+      const loginCard = document.getElementById("adminLoginCard");
+      const dashboard = document.getElementById("adminDashboard");
+      const pwdInput = document.getElementById("adminPwdInput");
+      let editingNoticeId = null;
+
+      function doLogin() {
+        if (pwdInput.value === "0126") {
+          loginCard.style.display = "none";
+          dashboard.style.display = "flex";
+          loadAdminFeedbacks();
+          loadAdminNotices();
+          loadAdminMaintenance();
+        } else {
+          alert("密碼錯誤！");
+        }
+      }
+
+      document.getElementById("adminLoginBtn").addEventListener("click", doLogin);
+      pwdInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+
+      // 分頁切換
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".admin-panel").forEach((p) => p.classList.remove("show"));
+          btn.classList.add("active");
+          document.getElementById(`panel-${btn.dataset.tab}`).classList.add("show");
+        });
+      });
+
+      // 1. 回報列表
+      async function loadAdminFeedbacks() {
+        const el = document.getElementById("adminFeedbackList");
+        el.innerHTML = `<div style="color:var(--muted);">載入中...</div>`;
+        try {
+          const data = await fbGet("feedbacks");
+          if (!data) { el.innerHTML = `<div style="color:var(--muted);">目前沒有回報紀錄</div>`; return; }
+          const items = Object.entries(data).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          el.innerHTML = items.map((f) => `
+            <div class="list-item">
+              <div class="list-item-main">
+                <div><strong>查詢：</strong>${escapeHtml(f.route || "-")} → ${escapeHtml(f.dest || "-")}</div>
+                <div style="margin-top:4px;">${escapeHtml(f.text || "（無文字敘述）").replace(/\n/g, "<br>")}</div>
+                ${f.image ? `<img src="${f.image}" class="preview-img" alt="回報圖片" />` : ""}
+                <div class="list-meta">${escapeHtml(f.timeText || "")}</div>
+              </div>
+              <button class="btn-danger-outline" data-del-fb="${f.id}" type="button">刪除</button>
+            </div>
+          `).join("");
+        } catch (err) {
+          el.innerHTML = `<div style="color:#f87171;">載入失敗</div>`;
+        }
+      }
+      document.getElementById("reloadFeedbacksBtn").addEventListener("click", loadAdminFeedbacks);
+      document.getElementById("adminFeedbackList").addEventListener("click", async (e) => {
+        const id = e.target.dataset.delFb;
+        if (!id || !confirm("確定刪除此筆回報？")) return;
+        await fbDelete(`feedbacks/${id}`);
+        loadAdminFeedbacks();
+      });
+
+      // 2. 通知管理
+      const noticeTimeInput = document.getElementById("noticeTimeInput");
+      const noticeContentInput = document.getElementById("noticeContentInput");
+      const saveNoticeBtn = document.getElementById("saveNoticeBtn");
+      const cancelEditBtn = document.getElementById("cancelEditNoticeBtn");
+      const noticeFormTitle = document.getElementById("noticeFormTitle");
+
+      async function loadAdminNotices() {
+        const el = document.getElementById("adminNoticeList");
+        try {
+          const data = await fbGet("notices");
+          if (!data) { el.innerHTML = `<div style="color:var(--muted);">尚無已發布通知</div>`; return; }
+          const items = Object.entries(data).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          el.innerHTML = items.map((n) => `
+            <div class="list-item">
+              <div class="list-item-main">
+                <div>${escapeHtml(n.content).replace(/\n/g, "<br>")}</div>
+                <div class="list-meta">${escapeHtml(n.time || "")}</div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <button class="btn-small" data-edit-notice="${n.id}" data-edit-time="${escapeHtml(n.time || "")}" data-edit-content="${escapeHtml(n.content || "")}" type="button">修改</button>
+                <button class="btn-danger-outline" data-del-notice="${n.id}" type="button">刪除</button>
+              </div>
+            </div>
+          `).join("");
+        } catch (err) {
+          el.innerHTML = `<div style="color:#f87171;">載入失敗</div>`;
+        }
+      }
+
+      saveNoticeBtn.addEventListener("click", async () => {
+        const content = noticeContentInput.value.trim();
+        const time = noticeTimeInput.value.trim() || new Date().toLocaleString("zh-TW");
+        if (!content) { alert("請輸入通知內容"); return; }
+        const payload = { content, time, createdAt: Date.now() };
+        if (editingNoticeId) {
+          await fbPut(`notices/${editingNoticeId}`, payload);
+          editingNoticeId = null;
+          noticeFormTitle.textContent = "新增通知";
+          saveNoticeBtn.textContent = "送出通知";
+          cancelEditBtn.style.display = "none";
+        } else {
+          await fbPost("notices", payload);
+        }
+        noticeTimeInput.value = "";
+        noticeContentInput.value = "";
+        loadAdminNotices();
+      });
+
+      cancelEditBtn.addEventListener("click", () => {
+        editingNoticeId = null;
+        noticeTimeInput.value = "";
+        noticeContentInput.value = "";
+        noticeFormTitle.textContent = "新增通知";
+        saveNoticeBtn.textContent = "送出通知";
+        cancelEditBtn.style.display = "none";
+      });
+
+      document.getElementById("adminNoticeList").addEventListener("click", async (e) => {
+        if (e.target.dataset.editNotice) {
+          editingNoticeId = e.target.dataset.editNotice;
+          noticeTimeInput.value = e.target.dataset.editTime;
+          noticeContentInput.value = e.target.dataset.editContent;
+          noticeFormTitle.textContent = "修改通知";
+          saveNoticeBtn.textContent = "儲存修改";
+          cancelEditBtn.style.display = "block";
+          return;
+        }
+        const delId = e.target.dataset.delNotice;
+        if (delId && confirm("確定要刪除此通知？")) {
+          await fbDelete(`notices/${delId}`);
+          loadAdminNotices();
+        }
+      });
+
+      // 3. 維護模式 & 雲端中繼
+      let currentMaintEnabled = false;
+      const maintStartInput = document.getElementById("maintStartInput");
+      const maintEndInput = document.getElementById("maintEndInput");
+      const maintStatusText = document.getElementById("maintStatusText");
+      const toggleMaintBtn = document.getElementById("toggleMaintBtn");
+
+      async function loadAdminMaintenance() {
+        const maint = await fbGet("maintenance");
+        currentMaintEnabled = !!(maint && maint.enabled);
+        if (maint) {
+          maintStartInput.value = maint.start || "";
+          maintEndInput.value = maint.end || "";
+        }
+        if (currentMaintEnabled) {
+          maintStatusText.innerHTML = `<span style="color:#f87171; font-weight:700;">目前狀態：網站已暫時關閉（維護中）</span>`;
+          toggleMaintBtn.textContent = "解除維護，恢復網站使用";
+          toggleMaintBtn.style.background = "#16a34a";
+        } else {
+          maintStatusText.innerHTML = `<span style="color:#34d399; font-weight:700;">目前狀態：網站正常運作中</span>`;
+          toggleMaintBtn.textContent = "暫時關閉網站";
+          toggleMaintBtn.style.background = "#dc2626";
+        }
+      }
+
+      toggleMaintBtn.addEventListener("click", async () => {
+        const nextState = !currentMaintEnabled;
+        await fbPut("maintenance", {
+          enabled: nextState,
+          start: maintStartInput.value,
+          end: maintEndInput.value,
+          updatedAt: Date.now()
+        });
+        loadAdminMaintenance();
+        alert(nextState ? "已開啟維護模式，使用者端目前無法使用。" : "已解除維護模式，網站已恢復正常！");
+      });
+
+      document.getElementById("syncRelayBtn").addEventListener("click", async () => {
+        const relayStatus = document.getElementById("relayStatusText");
+        relayStatus.textContent = "正在下載並解壓縮雙北資料，請稍候...";
+        try {
+          const [tpeRoute, tpeStop, ntpRoute, ntpStop] = await Promise.all([
+            fetchAndDecompressGz(DATA_URLS.tpeRoute),
+            fetchAndDecompressGz(DATA_URLS.tpeStop),
+            fetchAndDecompressGz(DATA_URLS.ntpRoute),
+            fetchAndDecompressGz(DATA_URLS.ntpStop)
+          ]);
+          relayStatus.textContent = "正在上傳至 Firebase 雲端中繼...";
+          await fbPut("busDataCache", {
+            tpeRoute, tpeStop, ntpRoute, ntpStop, updatedAt: Date.now()
+          });
+          relayStatus.textContent = `同步完成！（${new Date().toLocaleString("zh-TW")}）`;
+        } catch (err) {
+          relayStatus.textContent = `同步失敗：${err.message}`;
         }
       });
     }
-
-    destInput.addEventListener("input", updateDestSuggestions);
-    destInput.addEventListener("focus", () => {
-      hideKeyboard();
-      if (destInput.value.trim()) updateDestSuggestions();
-    });
-
-    destInput.addEventListener("keydown", (e) => {
-      const items = destSuggestions.querySelectorAll(".suggestion-item");
-      const isVisible = destSuggestions.style.display === "block" && items.length > 0;
-
-      if (e.key === "ArrowDown" && isVisible) {
-        e.preventDefault();
-        destActiveIndex = (destActiveIndex + 1) % items.length;
-        setActiveItem(destSuggestions, destActiveIndex);
-      } else if (e.key === "ArrowUp" && isVisible) {
-        e.preventDefault();
-        destActiveIndex = destActiveIndex <= 0 ? items.length - 1 : destActiveIndex - 1;
-        setActiveItem(destSuggestions, destActiveIndex);
-      } else if (e.key === "Enter") {
-        if (isVisible && destActiveIndex >= 0) {
-          e.preventDefault();
-          destInput.value = items[destActiveIndex].textContent;
-          destSuggestions.style.display = "none";
-          destActiveIndex = -1;
-        }
-      } else if (e.key === "Escape") {
-        destSuggestions.style.display = "none";
-      }
-    });
-
-    destSuggestions.addEventListener("click", (e) => {
-      if (e.target.classList.contains("suggestion-item")) {
-        destInput.value = e.target.textContent;
-        destSuggestions.style.display = "none";
-        destActiveIndex = -1;
-      }
-    });
-
-    let routeActiveIndex = -1;
-
-    function updateRouteSuggestions() {
-      const q = normalizeText(routeInput.value);
-      routeActiveIndex = -1;
-      if (!q || routeDisplayList.length === 0) {
-        routeSuggestions.style.display = "none";
-        return;
-      }
-
-      const startsWithMatches = [];
-      const includesMatches = [];
-
-      for (const item of routeDisplayList) {
-        const hitStart = item.searchKeys.some((k) => k.startsWith(q));
-        const hitInclude = item.searchKeys.some((k) => k.includes(q));
-        if (hitStart) {
-          startsWithMatches.push(item);
-        } else if (hitInclude) {
-          includesMatches.push(item);
-        }
-      }
-
-      const matches = [...startsWithMatches, ...includesMatches].slice(0, 30);
-
-      if (matches.length === 0) {
-        routeSuggestions.style.display = "none";
-        return;
-      }
-
-      routeSuggestions.innerHTML = matches
-        .map((m) => `<div class="suggestion-item">${m.displayName}</div>`)
-        .join("");
-      routeSuggestions.style.display = "block";
-    }
-
-    routeInput.addEventListener("input", updateRouteSuggestions);
-    routeInput.addEventListener("focus", () => {
-      if (isMobileOrTablet()) {
-        showKeyboard();
-      } else if (routeInput.value.trim()) {
-        updateRouteSuggestions();
-      }
-    });
-    routeInput.addEventListener("click", () => {
-      if (isMobileOrTablet()) {
-        showKeyboard();
-      }
-    });
-
-    routeInput.addEventListener("keydown", (e) => {
-      const items = routeSuggestions.querySelectorAll(".suggestion-item");
-      const isVisible = routeSuggestions.style.display === "block" && items.length > 0;
-
-      if (e.key === "ArrowDown" && isVisible) {
-        e.preventDefault();
-        routeActiveIndex = (routeActiveIndex + 1) % items.length;
-        setActiveItem(routeSuggestions, routeActiveIndex);
-      } else if (e.key === "ArrowUp" && isVisible) {
-        e.preventDefault();
-        routeActiveIndex = routeActiveIndex <= 0 ? items.length - 1 : routeActiveIndex - 1;
-        setActiveItem(routeSuggestions, routeActiveIndex);
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        if (isVisible && routeActiveIndex >= 0) {
-          routeInput.value = items[routeActiveIndex].textContent;
-          routeSuggestions.style.display = "none";
-          routeActiveIndex = -1;
-        } else {
-          runCheck();
-        }
-      } else if (e.key === "Escape") {
-        routeSuggestions.style.display = "none";
-      }
-    });
-
-    routeSuggestions.addEventListener("click", (e) => {
-      if (e.target.classList.contains("suggestion-item")) {
-        routeInput.value = e.target.textContent;
-        routeSuggestions.style.display = "none";
-        routeActiveIndex = -1;
-        hideKeyboard();
-      }
-    });
-
-    busKeyboard.addEventListener("click", (e) => {
-      const btn = e.target.closest(".kb-btn");
-      if (!btn) return;
-
-      const val = btn.dataset.val;
-      const action = btn.dataset.action;
-
-      if (val) {
-        routeInput.value += val;
-        updateRouteSuggestions();
-      } else if (action === "back") {
-        routeInput.value = routeInput.value.slice(0, -1);
-        updateRouteSuggestions();
-      } else if (action === "clear") {
-        routeInput.value = "";
-        updateRouteSuggestions();
-      } else if (action === "search") {
-        hideKeyboard();
-        routeSuggestions.style.display = "none";
-        runCheck();
-      }
-    });
-
-    kbCloseBtn.addEventListener("click", () => {
-      hideKeyboard();
-      routeSuggestions.style.display = "none";
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".field") && !e.target.closest("#busKeyboard")) {
-        destSuggestions.style.display = "none";
-        routeSuggestions.style.display = "none";
-        hideKeyboard();
-      }
-    });
-
-    function runCheck() {
-      const rawDest = destInput.value.trim();
-      const rawRoute = routeInput.value.trim();
-
-      if (!rawDest || !rawRoute) {
-        alert("請先輸入「目的地站牌」和「公車號碼」");
-        return;
-      }
-
-      destSuggestions.style.display = "none";
-      routeSuggestions.style.display = "none";
-      hideKeyboard();
-
-      const normDest = normalizeText(rawDest);
-      const normRouteInput = normalizeText(rawRoute);
-      const canonicalRouteNorm = resolveCanonicalRouteNorm(normRouteInput);
-
-      const routes = routeMap.get(canonicalRouteNorm) || routeMap.get(normRouteInput);
-      const displayLabel = getDisplayRouteName(
-        routes && routes.length > 0 ? routes[0].name : rawRoute
-      );
-
-      if (!routes || routes.length === 0) {
-        showResult(
-          false,
-          "找不到此路線",
-          `雙北資料中沒有「${rawRoute}」這條公車路線`,
-          "請確認號碼是否有打錯（例如：棕11、紅15、307），或先按上方「更新資料」。"
-        );
-        return;
-      }
-
-      const matchedDetails = [];
-      for (const r of routes) {
-        const goMatches = r.stopsGo.filter((s) => s.normName.includes(normDest));
-        const backMatches = r.stopsBack.filter((s) => s.normName.includes(normDest));
-        const rDisplay = getDisplayRouteName(r.name);
-
-        if (goMatches.length > 0) {
-          const stopNames = [...new Set(goMatches.map((s) => s.name))].join("、");
-          matchedDetails.push(
-            `<div><span class="route-badge">${r.city} ${rDisplay}</span> 去程（往 ${r.destination || "終點"}）會停靠：<strong>${stopNames}</strong></div>`
-          );
-        }
-        if (backMatches.length > 0) {
-          const stopNames = [...new Set(backMatches.map((s) => s.name))].join("、");
-          matchedDetails.push(
-            `<div><span class="route-badge">${r.city} ${rDisplay}</span> 返程（往 ${r.departure || "起點"}）會停靠：<strong>${stopNames}</strong></div>`
-          );
-        }
-      }
-
-      if (matchedDetails.length > 0) {
-        showResult(
-          true,
-          "有到！可以搭",
-          `「${displayLabel}」有經過「${rawDest}」`,
-          matchedDetails.join("")
-        );
-      } else {
-        const routeSummary = routes
-          .map((r) => `<div><span class="route-badge">${r.city} ${getDisplayRouteName(r.name)}</span> ${r.departure} ⇄ ${r.destination}</div>`)
-          .join("");
-        showResult(
-          false,
-          "沒到這站！",
-          `「${displayLabel}」沒有停靠「${rawDest}」`,
-          `已查詢的路線：<br>${routeSummary}`
-        );
-      }
-    }
-
-    function showResult(isYes, title, subtitle, detailHtml) {
-      resultCard.className = `card result-card show ${isYes ? "yes" : "no"}`;
-      resultIcon.textContent = isYes ? "✅" : "❌";
-      resultTitle.textContent = title;
-      resultSubtitle.textContent = subtitle;
-      resultDetail.innerHTML = detailHtml;
-    }
-
-    checkBtn.addEventListener("click", runCheck);
-    refreshBtn.addEventListener("click", () => loadData(true));
-
-    loadData(false);
   </script>
 </body>
 </html>
