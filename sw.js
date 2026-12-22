@@ -1,4 +1,4 @@
-const CACHE_NAME = "bus-frontend-v5";
+const CACHE_NAME = "bus-frontend-v6";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -30,6 +30,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (event.request.url.includes("firebasedatabase.app")) return;
   if (event.request.url.includes("gstatic.com")) return;
+  if (event.request.url.includes("script.google.com")) return;
 
   event.respondWith(
     fetch(event.request)
