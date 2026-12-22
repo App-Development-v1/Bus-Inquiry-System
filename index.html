@@ -18,19 +18,11 @@
 
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --success-bg: rgba(16, 185, 129, 0.15);
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.15);
-      --warning: #f59e0b;
-      --warning-bg: rgba(245, 158, 11, 0.15);
-      --border: #334155;
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #2563eb; --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.15); --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15); --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.15); --border: #334155;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; touch-action: manipulation; }
@@ -123,6 +115,7 @@
     .notice-body.collapsed { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .notice-expand-btn { background: none; border: none; color: #60a5fa; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 4px 0 0; display: inline-block; }
     .reply-box { margin-top: 8px; padding: 9px 11px; background: rgba(59, 130, 246, 0.14); border-left: 3px solid var(--primary); border-radius: 8px; font-size: 0.88rem; line-height: 1.5; }
+    .reply-box.user-reply { background: rgba(16, 185, 129, 0.12); border-left-color: var(--success); }
 
     .result-card { display: none; text-align: center; padding: 22px 18px; }
     .result-card.show { display: block; }
@@ -468,7 +461,7 @@
       if (localStorage.getItem(PUSH_ENABLED_KEY) !== "1") return;
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       try {
-        const reg = await navigator.serviceWorker.getRegistration("./sw.js") || await navigator.serviceWorker.ready;
+        const reg = await navigator.serviceWorker.ready;
         if (reg && reg.showNotification) {
           await reg.showNotification(title, { body, icon: "./icon_bus.png", badge: "./icon_bus.png" });
           return;
@@ -481,7 +474,7 @@
       try {
         if (!fbApp || !(await isSupported())) return;
         const messaging = getMessaging(fbApp);
-        const reg = await navigator.serviceWorker.getRegistration("./sw.js") || await navigator.serviceWorker.ready;
+        const reg = await navigator.serviceWorker.ready;
         const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
         if (token) {
           const userKey = encodeURIComponent(localStorage.getItem("tahaBusNicknameV1") || deviceId);
@@ -504,6 +497,9 @@
       testPushBtn.style.display = enabled ? "block" : "none";
     }
     syncPushUI();
+    if (localStorage.getItem(PUSH_ENABLED_KEY) === "1" && "Notification" in window && Notification.permission === "granted") {
+      registerFcmToken();
+    }
 
     pushToggle.addEventListener("change", async () => {
       if (pushToggle.checked) {
@@ -719,15 +715,9 @@
 
     function switchView(v) {
       if (v === "home") {
-        destInput.value = "";
-        routeInput.value = "";
-        nearbyDestInput.value = "";
-        destSuggestions.style.display = "none";
-        routeSuggestions.style.display = "none";
-        nearbyDestSuggestions.style.display = "none";
-        hideKeyboard();
-        clearMode1Result();
-        clearMode2Result();
+        destInput.value = ""; routeInput.value = ""; nearbyDestInput.value = "";
+        destSuggestions.style.display = "none"; routeSuggestions.style.display = "none"; nearbyDestSuggestions.style.display = "none";
+        hideKeyboard(); clearMode1Result(); clearMode2Result();
       }
       document.getElementById("homeView").style.display = v === "home" ? "flex" : "none";
       document.getElementById("mode1View").style.display = v === "mode1" ? "flex" : "none";
@@ -770,10 +760,7 @@
         const ids = Object.keys(data);
         if (knownNoticeIds) {
           for (const id of ids) {
-            if (!knownNoticeIds.has(id)) {
-              document.getElementById("noticeDot").classList.add("show");
-              break;
-            }
+            if (!knownNoticeIds.has(id)) { document.getElementById("noticeDot").classList.add("show"); break; }
           }
         }
         knownNoticeIds = new Set(ids);
@@ -781,9 +768,7 @@
     });
 
     fbListen("feedbacks", () => {
-      if (document.getElementById("feedbackModal").classList.contains("show")) {
-        loadUserFeedbackHistory();
-      }
+      if (document.getElementById("feedbackModal").classList.contains("show")) loadUserFeedbackHistory();
     });
 
     const loginStatusBtn = document.getElementById("loginStatusBtn");
@@ -833,21 +818,13 @@
 
     const isMobileOrTablet = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
     function applyInputMode() {
-      if (isMobileOrTablet()) {
-        routeInput.setAttribute("readonly", "readonly");
-        routeInput.setAttribute("inputmode", "none");
-      } else {
-        routeInput.removeAttribute("readonly");
-        routeInput.removeAttribute("inputmode");
-        hideKeyboard();
-      }
+      if (isMobileOrTablet()) { routeInput.setAttribute("readonly", "readonly"); routeInput.setAttribute("inputmode", "none"); }
+      else { routeInput.removeAttribute("readonly"); routeInput.removeAttribute("inputmode"); hideKeyboard(); }
     }
     function showKeyboard() {
       if (!isMobileOrTablet()) return;
-      busKeyboard.classList.add("show");
-      document.body.classList.add("kb-open");
-      destSuggestions.style.display = "none";
-      updateRouteSuggestions();
+      busKeyboard.classList.add("show"); document.body.classList.add("kb-open");
+      destSuggestions.style.display = "none"; updateRouteSuggestions();
       setTimeout(() => { routeInput.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
     }
     function hideKeyboard() { busKeyboard.classList.remove("show"); document.body.classList.remove("kb-open"); }
@@ -946,8 +923,7 @@
       const s = [], i = []; for (const x of routeDisplayList) { if (x.searchKeys.some((k) => k.startsWith(q))) s.push(x); else if (x.searchKeys.some((k) => k.includes(q))) i.push(x); }
       const m = [...s, ...i].slice(0, 30); if (!m.length) { routeSuggestions.style.display = "none"; return; }
       routeSuggestions.innerHTML = m.map((x) => `<div class="suggestion-item">${escapeHtml(x.displayName)}</div>`).join("");
-      routeSuggestions.style.display = "block";
-      routeSuggestions.scrollTop = 0;
+      routeSuggestions.style.display = "block"; routeSuggestions.scrollTop = 0;
     }
     function setActiveItem(c, idx) { c.querySelectorAll(".suggestion-item").forEach((el, i) => { el.classList.toggle("active", i === idx); if (i === idx) el.scrollIntoView({ block: "nearest" }); }); }
     routeInput.addEventListener("input", updateRouteSuggestions);
@@ -997,16 +973,69 @@
       try { renderUserNotices(await fbGet("notices")); } catch { listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`; }
     });
 
+    // 回報與無限雙向「接著回覆」對話串
     const feedbackText = document.getElementById("feedbackText"), feedbackCount = document.getElementById("feedbackCount");
     const feedbackImgInput = document.getElementById("feedbackImgInput"), feedbackImgPreview = document.getElementById("feedbackImgPreview"), userFeedbackHistoryList = document.getElementById("userFeedbackHistoryList");
+
+    function buildThreadHtml(f) {
+      const items = [];
+      if (f.reply) {
+        items.push(`<div class="reply-box"><strong style="color:#60a5fa;">管理員回覆：</strong><br>${escapeHtml(f.reply).replace(/\n/g, "<br>")}<div class="list-meta">${escapeHtml(f.replyTime || "")}</div></div>`);
+      }
+      if (f.replies) {
+        Object.values(f.replies)
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+          .forEach((m) => {
+            const isAdmin = m.sender === "admin";
+            items.push(`<div class="reply-box ${isAdmin ? "" : "user-reply"}"><strong style="color:${isAdmin ? "#60a5fa" : "#34d399"};">${isAdmin ? "管理員接著回覆：" : `${escapeHtml(m.user || "你")}接著回覆：`}</strong><br>${escapeHtml(m.text || "").replace(/\n/g, "<br>")}<div class="list-meta">${escapeHtml(m.timeText || "")}</div></div>`);
+          });
+      }
+      return items.join("");
+    }
+
     async function loadUserFeedbackHistory() {
       if (!currentUserNickname) return; userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">載入中...</div>`;
       try {
         const d = await fbGet("feedbacks");
         const my = d ? Object.entries(d).map(([id, v]) => ({ id, ...v })).filter((i) => i.user === currentUserNickname).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
-        userFeedbackHistoryList.innerHTML = my.length ? my.map((f) => `<div class="list-item"><div class="list-item-main"><div><strong>${escapeHtml(f.route || "-")}</strong> → ${escapeHtml(f.dest || "-")}</div><div style="margin-top:3px;">${escapeHtml(f.text || "（附圖回報）").replace(/\n/g, "<br>")}</div><div class="list-meta">${escapeHtml(f.timeText || "")}</div>${f.reply ? `<div class="reply-box"><strong style="color:#60a5fa;">管理員回覆：</strong><br>${escapeHtml(f.reply).replace(/\n/g, "<br>")}<div class="list-meta">${escapeHtml(f.replyTime || "")}</div></div>` : `<div class="list-meta" style="color:#fbbf24;">尚未回覆</div>`}</div></div>`).join("") : `<div style="color:var(--muted);font-size:0.86rem;">目前尚無回報紀錄</div>`;
+        userFeedbackHistoryList.innerHTML = my.length ? my.map((f) => {
+          const threadHtml = buildThreadHtml(f);
+          const hasAnyAdminReply = !!f.reply || (f.replies && Object.values(f.replies).some((m) => m.sender === "admin"));
+          const followUpBox = hasAnyAdminReply ? `
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              <textarea id="user-followup-${f.id}" placeholder="接著回覆管理員..." style="min-height:60px;font-size:0.88rem;"></textarea>
+              <button class="btn-small" data-send-user-followup="${f.id}" type="button" style="align-self:flex-start;">接著回覆</button>
+            </div>
+          ` : "";
+          return `<div class="list-item"><div class="list-item-main"><div><strong>${escapeHtml(f.route || "-")}</strong> → ${escapeHtml(f.dest || "-")}</div><div style="margin-top:3px;">${escapeHtml(f.text || "（附圖回報）").replace(/\n/g, "<br>")}</div><div class="list-meta">${escapeHtml(f.timeText || "")}</div>${threadHtml || `<div class="list-meta" style="color:#fbbf24;">尚未回覆</div>`}${followUpBox}</div></div>`;
+        }).join("") : `<div style="color:var(--muted);font-size:0.86rem;">目前尚無回報紀錄</div>`;
       } catch { userFeedbackHistoryList.innerHTML = `<div style="color:#f87171;font-size:0.86rem;">讀取回報紀錄失敗</div>`; }
     }
+
+    userFeedbackHistoryList.addEventListener("click", async (e) => {
+      const fid = e.target.dataset.sendUserFollowup;
+      if (!fid) return;
+      const input = document.getElementById(`user-followup-${fid}`);
+      const text = input.value.trim();
+      if (!text) { alert("請輸入接著回覆的內容"); return; }
+      e.target.disabled = true;
+      try {
+        await fbPost(`feedbacks/${fid}/replies`, {
+          sender: "user",
+          user: currentUserNickname,
+          text: text.slice(0, 500),
+          timeText: formatDisplayDateTime(getCurrentDateTimeLocalValue()),
+          createdAt: Date.now()
+        });
+        sendPushViaGas({
+          target: "admins",
+          title: `用戶接著回覆（${currentUserNickname}）`,
+          body: text.slice(0, 120)
+        });
+        loadUserFeedbackHistory();
+      } catch { alert("送出失敗，請確認網路連線。"); } finally { e.target.disabled = false; }
+    });
+
     function openFeedbackModalForSource(src) {
       if (!currentUserNickname) { alert("請先輸入暱稱登入後再進行回報！"); openLoginModal(); return; }
       if (src !== "模式一查詢結果") lastQueryInfo = { dest: src, route: "一般回報" };
@@ -1026,11 +1055,7 @@
       const b = document.getElementById("submitFeedbackBtn"); b.disabled = true; b.textContent = "送出中...";
       try {
         await fbPost("feedbacks", { user: currentUserNickname, dest: lastQueryInfo.dest, route: lastQueryInfo.route, text: t.slice(0, 500), image: feedbackImgBase64 || "", createdAt: Date.now(), timeText: formatDisplayDateTime(getCurrentDateTimeLocalValue()) });
-        sendPushViaGas({
-          target: "admins",
-          title: `收到新的用戶回報（${currentUserNickname}）`,
-          body: t ? t.slice(0, 120) : "用戶上傳了回報圖片"
-        });
+        sendPushViaGas({ target: "admins", title: `收到新的用戶回報（${currentUserNickname}）`, body: t ? t.slice(0, 120) : "用戶上傳了回報圖片" });
         feedbackText.value = ""; feedbackCount.textContent = "0"; feedbackImgInput.value = ""; feedbackImgBase64 = ""; feedbackImgPreview.style.display = "none";
         alert("感謝你的回報，我們已收到！"); loadUserFeedbackHistory();
       } catch { alert("送出失敗，請確認網路連線。"); } finally { b.disabled = false; b.textContent = "送出回報"; }
