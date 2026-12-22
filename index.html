@@ -28,12 +28,21 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; touch-action: manipulation; }
     html { min-height: 100%; }
     body {
-      background-color: var(--bg); color: var(--text); min-height: 100dvh;
+      background-color: var(--bg);
+      background-image: url("background_bus.png");
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-attachment: fixed;
+      color: var(--text); min-height: 100dvh;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
       padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom));
       overscroll-behavior-y: auto; overflow-y: auto;
     }
-    body.kb-open { padding-bottom: 340px; }
+    @media (orientation: portrait) {
+      body { background-position: right center; }
+    }
+    body.kb-open { padding-bottom: 380px; }
     .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; margin: auto 0; }
     @media (min-width: 768px) { .container { max-width: 560px; } header h1 { font-size: 1.8rem; } }
     header { text-align: center; padding: 6px 0 2px; }
@@ -162,17 +171,27 @@
 
     .bus-keyboard {
       position: fixed; left: 0; right: 0; bottom: 0;
-      transform: translateZ(0); -webkit-transform: translateZ(0);
+      transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0);
+      will-change: transform;
       background: #1e293b; border-top: 1px solid var(--border);
       padding: 8px 6px max(10px, env(safe-area-inset-bottom));
       z-index: 100; display: none; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
     }
     .bus-keyboard.show { display: block; }
     .kb-topbar { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 6px; font-size: 0.82rem; color: var(--muted); }
-    .kb-close { background: #334155; color: #f8fafc; border: none; border-radius: 6px; padding: 4px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .kb-close { background: #334155; color: #f8fafc; border: none; border-radius: 6px; padding: 5px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
     .kb-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 540px; margin: 0 auto; }
-    .kb-btn { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 11px 2px; font-size: 1rem; font-weight: 700; cursor: pointer; user-select: none; -webkit-user-select: none; }
-    .kb-btn:active { transform: scale(0.95); filter: brightness(1.15); }
+    .kb-more-drawer { display: none; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 540px; margin: 0 auto 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .kb-more-drawer.show { display: grid; }
+    .kb-btn {
+      background: #334155; color: #f8fafc; border: none; border-radius: 8px;
+      height: 44px; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      user-select: none; -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .kb-btn:active { filter: brightness(1.2); }
     .kb-btn.red { background: #dc2626; } .kb-btn.blue { background: #2563eb; } .kb-btn.green { background: #16a34a; }
     .kb-btn.brown { background: #92400e; } .kb-btn.orange { background: #ea580c; } .kb-btn.action { background: #475569; font-size: 0.9rem; }
     .kb-btn.submit { background: #0284c7; font-size: 0.9rem; } .kb-btn.text-sm { font-size: 0.82rem; }
@@ -400,32 +419,50 @@
 
   <div id="busKeyboard" class="bus-keyboard">
     <div class="kb-topbar"><span>快速輸入公車路線</span><button id="kbCloseBtn" class="kb-close" type="button">完成</button></div>
+    <div id="kbMoreDrawer" class="kb-more-drawer">
+      <button class="kb-btn text-sm" data-prefix="內科" type="button">內科</button>
+      <button class="kb-btn text-sm" data-prefix="南軟" type="button">南軟</button>
+      <button class="kb-btn text-sm" data-prefix="先導" type="button">先導</button>
+      <button class="kb-btn text-sm" data-prefix="市民" type="button">市民</button>
+      <button class="kb-btn text-sm" data-prefix="懷恩" type="button">懷恩</button>
+      <button class="kb-btn text-sm" data-prefix="掃墓" type="button">掃墓</button>
+      <button class="kb-btn text-sm" data-prefix="通勤" type="button">通勤</button>
+      <button class="kb-btn text-sm" data-prefix="花季" type="button">花季</button>
+    </div>
     <div class="kb-grid">
-      <button class="kb-btn red" data-val="紅" type="button">紅</button>
-      <button class="kb-btn blue" data-val="藍" type="button">藍</button>
+      <button class="kb-btn red" data-prefix="紅" type="button">紅</button>
+      <button class="kb-btn blue" data-prefix="藍" type="button">藍</button>
       <button class="kb-btn" data-val="1" type="button">1</button>
       <button class="kb-btn" data-val="2" type="button">2</button>
       <button class="kb-btn" data-val="3" type="button">3</button>
-      <button class="kb-btn green" data-val="綠" type="button">綠</button>
-      <button class="kb-btn brown" data-val="棕" type="button">棕</button>
+
+      <button class="kb-btn green" data-prefix="綠" type="button">綠</button>
+      <button class="kb-btn brown" data-prefix="棕" type="button">棕</button>
       <button class="kb-btn" data-val="4" type="button">4</button>
       <button class="kb-btn" data-val="5" type="button">5</button>
       <button class="kb-btn" data-val="6" type="button">6</button>
-      <button class="kb-btn orange" data-val="橘" type="button">橘</button>
-      <button class="kb-btn text-sm" data-val="小" type="button">小</button>
+
+      <button class="kb-btn orange" data-prefix="橘" type="button">橘</button>
+      <button class="kb-btn text-sm" data-prefix="小" type="button">小</button>
       <button class="kb-btn" data-val="7" type="button">7</button>
       <button class="kb-btn" data-val="8" type="button">8</button>
       <button class="kb-btn" data-val="9" type="button">9</button>
-      <button class="kb-btn text-sm" data-val="幹線" type="button">幹線</button>
-      <button class="kb-btn text-sm" data-val="F" type="button">F</button>
+
+      <button class="kb-btn text-sm" data-prefix="幹線" type="button">幹線</button>
+      <button class="kb-btn text-sm" data-prefix="F" type="button">F</button>
       <button class="kb-btn action" data-action="clear" type="button">清除</button>
       <button class="kb-btn" data-val="0" type="button">0</button>
       <button class="kb-btn action" data-action="back" type="button">⌫</button>
-      <button class="kb-btn text-sm" data-val="內科" type="button">內科</button>
-      <button class="kb-btn text-sm" data-val="南軟" type="button">南軟</button>
-      <button class="kb-btn text-sm" data-val="先導" type="button">先導</button>
-      <button class="kb-btn text-sm" data-val="市民" type="button">市民</button>
-      <button class="kb-btn submit" data-action="search" type="button">查詢</button>
+
+      <button class="kb-btn text-sm" data-prefix="跳蛙" type="button">跳蛙</button>
+      <button class="kb-btn text-sm" data-prefix="夜間" type="button">夜間</button>
+      <button class="kb-btn text-sm" data-prefix="貓空" type="button">貓空</button>
+      <button class="kb-btn text-sm" data-prefix="R" type="button">R</button>
+      <button class="kb-btn text-sm" data-prefix="T" type="button">T</button>
+
+      <button class="kb-btn action text-sm" data-action="more" type="button" style="grid-column: span 2;">更多 ▾</button>
+      <button class="kb-btn text-sm" data-prefix="專車" type="button" style="grid-column: span 1;">專車</button>
+      <button class="kb-btn submit" data-action="search" type="button" style="grid-column: span 2;">查詢</button>
     </div>
   </div>
 
@@ -659,15 +696,15 @@
     async function fetchAndDecompressGz(url) { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text()); }
 
     let etaCache = { tpe: null, ntp: null, updatedAt: 0 };
-    async function fetchEtaMap(city) {
+    async function fetchEtaMap(city, force = false) {
       const now = Date.now();
-      if (etaCache.updatedAt && (now - etaCache.updatedAt) < 25000) {
+      if (!force && etaCache.updatedAt && (now - etaCache.updatedAt) < 18000) {
         if (city === "台北市" && etaCache.tpe) return etaCache.tpe;
         if (city === "新北市" && etaCache.ntp) return etaCache.ntp;
       }
       if (city === "台北市") {
         try {
-          const json = await fetchAndDecompressGz(ETA_URLS.tpe);
+          const json = await fetchAndDecompressGz(`${ETA_URLS.tpe}?t=${now}`);
           const list = json?.BusInfo || json?.busInfo || (Array.isArray(json) ? json : []);
           const map = new Map();
           for (const i of list) {
@@ -679,7 +716,7 @@
       }
       if (city === "新北市") {
         try {
-          const res = await fetch(ETA_URLS.ntp); if (!res.ok) return null;
+          const res = await fetch(`${ETA_URLS.ntp}&t=${now}`); if (!res.ok) return null;
           const list = await res.json(), map = new Map();
           if (Array.isArray(list)) for (const i of list) {
             const rid = String(i.RouteID ?? i.routeId ?? ""), sid = String(i.StopID ?? i.stopId ?? ""), gb = String(i.GoBack ?? i.goBack ?? i.Direction ?? "0"), est = Number(i.EstimateTime ?? i.estimateTime ?? -99);
@@ -691,9 +728,9 @@
       return null;
     }
 
-    async function getEtaHtml(city, rid, sid, gb) {
+    async function getEtaHtml(city, rid, sid, gb, force = false) {
       if (!rid || !sid) return "";
-      const map = await fetchEtaMap(city);
+      const map = await fetchEtaMap(city, force);
       if (!map) return `<div class="eta-text inactive">🕒 目前暫無即時到站資料</div>`;
       const est = map.has(`${rid}_${sid}_${gb}`) ? map.get(`${rid}_${sid}_${gb}`) : map.get(`${rid}_${sid}`);
       if (est === undefined || est === null || isNaN(est) || est === -99) {
@@ -708,6 +745,22 @@
       return `<div class="eta-text">🕒 最近班次預估還有 ${Math.ceil(est / 60)} 分鐘到站</div>`;
     }
 
+    async function refreshVisibleEtas(force = false) {
+      const slots = document.querySelectorAll(".eta-live-slot");
+      if (!slots.length) return;
+      for (const slot of slots) {
+        const html = await getEtaHtml(slot.dataset.city, slot.dataset.rid, slot.dataset.sid, slot.dataset.goback, force);
+        slot.innerHTML = html;
+      }
+    }
+
+    // 每 20 秒自動背景更新畫面上顯示中的預估到站時間
+    setInterval(() => {
+      if (document.visibilityState === "visible") {
+        refreshVisibleEtas(true);
+      }
+    }, 20000);
+
     let routeMap = new Map(), allRoutesList = [], routeDisplayList = [], stopNameSet = new Set(), stopNameList = [];
     let lastQueryInfo = { dest: "", route: "" }, feedbackImgBase64 = "";
     let currentUserNickname = localStorage.getItem(USER_NICKNAME_KEY) || "", userFavorites = [];
@@ -721,6 +774,7 @@
     const resultTitle = document.getElementById("resultTitle"), resultSubtitle = document.getElementById("resultSubtitle");
     const resultGpsTip = document.getElementById("resultGpsTip"), resultDetail = document.getElementById("resultDetail");
     const mode1FooterFeedbackBtn = document.getElementById("mode1FooterFeedbackBtn"), busKeyboard = document.getElementById("busKeyboard"), kbCloseBtn = document.getElementById("kbCloseBtn");
+    const kbMoreDrawer = document.getElementById("kbMoreDrawer");
 
     function clearMode1Result() { resultCard.className = "card result-card"; resultIcon.textContent = ""; resultTitle.textContent = ""; resultSubtitle.textContent = ""; resultGpsTip.style.display = "none"; resultGpsTip.innerHTML = ""; resultDetail.innerHTML = ""; mode1FooterFeedbackBtn.style.display = "block"; }
     function clearMode2Result() { document.getElementById("nearbyStatusCard").style.display = "none"; document.getElementById("nearbyResultList").innerHTML = ""; }
@@ -839,7 +893,11 @@
       destSuggestions.style.display = "none"; updateRouteSuggestions();
       setTimeout(() => { routeInput.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
     }
-    function hideKeyboard() { busKeyboard.classList.remove("show"); document.body.classList.remove("kb-open"); }
+    function hideKeyboard() {
+      busKeyboard.classList.remove("show");
+      document.body.classList.remove("kb-open");
+      kbMoreDrawer.classList.remove("show");
+    }
     window.addEventListener("resize", applyInputMode); applyInputMode();
     function setStatus(type, msg) { statusDot.className = "status-dot"; if (type === "ready") statusDot.classList.add("ready"); if (type === "error") statusDot.classList.add("error"); statusText.textContent = msg; }
 
@@ -878,6 +936,11 @@
 
     async function loadData(force = false) {
       checkBtn.disabled = true; findNearbyBtn.disabled = true; refreshBtn.disabled = true;
+      if (force) {
+        // 按下「更新資料」時同步強制重抓預估到站時間
+        etaCache = { tpe: null, ntp: null, updatedAt: 0 };
+        refreshVisibleEtas(true);
+      }
       try {
         if (!force) {
           const cached = await readFromDB("busBundle");
@@ -950,13 +1013,35 @@
     });
     routeSuggestions.addEventListener("click", (e) => { if (e.target.classList.contains("suggestion-item")) { routeInput.value = e.target.textContent; routeSuggestions.style.display = "none"; hideKeyboard(); } });
 
+    // 路線前綴自動替換清單（按不同顏色或類別時直接換掉前綴，例如棕→藍）
+    const ROUTE_PREFIXES = ["紅", "藍", "綠", "棕", "橘", "小", "幹線", "F", "跳蛙", "夜間", "貓空", "R", "T", "專車", "內科", "南軟", "先導", "市民", "懷恩", "掃墓", "通勤", "花季"];
+    const PREFIX_REGEX = new RegExp(`^(${ROUTE_PREFIXES.join("|")})`, "i");
+
     busKeyboard.addEventListener("click", (e) => {
       const b = e.target.closest(".kb-btn"); if (!b) return;
-      const v = b.dataset.val, a = b.dataset.action;
-      if (v) { routeInput.value += v; updateRouteSuggestions(); }
-      else if (a === "back") { routeInput.value = routeInput.value.slice(0, -1); updateRouteSuggestions(); }
-      else if (a === "clear") { routeInput.value = ""; updateRouteSuggestions(); }
-      else if (a === "search") { hideKeyboard(); routeSuggestions.style.display = "none"; runCheck(); }
+      const prefix = b.dataset.prefix, v = b.dataset.val, a = b.dataset.action;
+      if (prefix) {
+        const cur = routeInput.value;
+        if (PREFIX_REGEX.test(cur)) {
+          routeInput.value = cur.replace(PREFIX_REGEX, prefix);
+        } else {
+          routeInput.value = prefix + cur;
+        }
+        updateRouteSuggestions();
+      } else if (v) {
+        routeInput.value += v;
+        updateRouteSuggestions();
+      } else if (a === "back") {
+        routeInput.value = routeInput.value.slice(0, -1);
+        updateRouteSuggestions();
+      } else if (a === "clear") {
+        routeInput.value = "";
+        updateRouteSuggestions();
+      } else if (a === "more") {
+        kbMoreDrawer.classList.toggle("show");
+      } else if (a === "search") {
+        hideKeyboard(); routeSuggestions.style.display = "none"; runCheck();
+      }
     });
     kbCloseBtn.addEventListener("click", () => { hideKeyboard(); routeSuggestions.style.display = "none"; });
     document.addEventListener("click", (e) => { if (!e.target.closest(".field") && !e.target.closest("#busKeyboard")) { destSuggestions.style.display = "none"; routeSuggestions.style.display = "none"; nearbyDestSuggestions.style.display = "none"; hideKeyboard(); } });
@@ -1098,8 +1183,8 @@
               if (n.dist > 600) tips.push(`📍 提醒：「${rd}」${dl}離你最近的上車站（${n.stop.name}）約 ${n.dist} 公尺，距離較遠。`);
             }
           }
-          const eta = await getEtaHtml(r.city, r.id, bs.id, gb);
-          details.push(`<div><span class="route-badge">${r.city} ${rd}</span> ${dl}（往 ${end || "終點"}）會停靠：<strong>${ds.name}</strong>${extra}${eta}</div>`);
+          const eta = await getEtaHtml(r.city, r.id, bs.id, gb, true);
+          details.push(`<div><span class="route-badge">${r.city} ${rd}</span> ${dl}（往 ${end || "終點"}）會停靠：<strong>${ds.name}</strong>${extra}<div class="eta-live-slot" data-city="${r.city}" data-rid="${r.id}" data-sid="${bs.id}" data-goback="${gb}">${eta}</div></div>`);
         };
         await chk("去程", "0", r.destination, r.stopsGo); await chk("返程", "1", r.departure, r.stopsBack);
       }
@@ -1147,8 +1232,14 @@
       }).join("");
       le.querySelectorAll("[data-toggle-stop]").forEach((h) => h.addEventListener("click", async () => {
         const p = document.getElementById(h.dataset.toggleStop);
-        if (p.classList.toggle("open")) {
-          for (const sl of p.querySelectorAll(".eta-slot")) sl.innerHTML = await getEtaHtml(sl.dataset.city, sl.dataset.rid, sl.dataset.sid, sl.dataset.goback);
+        const isOpen = p.classList.toggle("open");
+        for (const sl of p.querySelectorAll(".eta-slot")) {
+          if (isOpen) {
+            sl.classList.add("eta-live-slot");
+            sl.innerHTML = await getEtaHtml(sl.dataset.city, sl.dataset.rid, sl.dataset.sid, sl.dataset.goback, true);
+          } else {
+            sl.classList.remove("eta-live-slot");
+          }
         }
       }));
     });
