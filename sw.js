@@ -1,4 +1,4 @@
-const CACHE_NAME = "bus-frontend-v7";
+const CACHE_NAME = "bus-frontend-v8";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -48,11 +48,14 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   let title = "他哈等公車";
   let body = "你有一則新通知";
+  let target = "";
   if (event.data) {
     try {
       const data = event.data.json();
-      title = data?.notification?.title || data?.title || title;
-      body = data?.notification?.body || data?.body || body;
+      target = data?.data?.target || data?.target || "";
+      if (target === "admins") return; // 忽略後台專用通知
+      title = data?.notification?.title || data?.data?.title || data?.title || title;
+      body = data?.notification?.body || data?.data?.body || data?.body || body;
     } catch {
       body = event.data.text();
     }
