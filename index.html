@@ -84,14 +84,8 @@
     }
     .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0; background-color: #475569;
-      transition: 0.25s; border-radius: 999px;
-    }
-    .slider:before {
-      position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
-      background-color: white; transition: 0.25s; border-radius: 50%;
-    }
+    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #475569; transition: 0.25s; border-radius: 999px; }
+    .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: white; transition: 0.25s; border-radius: 50%; }
     input:checked + .slider { background-color: var(--success); }
     input:checked + .slider:before { transform: translateX(22px); }
 
@@ -540,11 +534,21 @@
 
   <script>
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
     const USER_NICKNAME_KEY = "tahaBusNicknameV1";
     const urlParams = new URLSearchParams(location.search);
     const isPreviewMode = urlParams.get("mode") === "preview";
     const returnAdminUrl = urlParams.get("return") || "./admin.html";
+
+    function sendPushViaGas(payload) {
+      fetch(GAS_PUSH_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
 
     const ETA_URLS = {
       tpe: "https://tcgbusfs.blob.core.windows.net/blobbus/GetEstimateTime.gz",
@@ -715,7 +719,6 @@
 
     function switchView(v) {
       if (v === "home") {
-        // 按下「回到首頁」自動清除搜尋框與結果
         destInput.value = "";
         routeInput.value = "";
         nearbyDestInput.value = "";
@@ -860,23 +863,15 @@
     }
     function showKeyboard() {
       if (!isMobileOrTablet()) return;
-      // 先解除原生焦點，防止 iOS 跳出「自動填寫」工具列導致觸控座標偏移
       routeInput.blur();
       busKeyboard.classList.add("show");
       document.body.classList.add("kb-open");
       destSuggestions.style.display = "none";
       updateRouteSuggestions();
-      setTimeout(() => {
-        routeInput.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 60);
+      setTimeout(() => { routeInput.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
     }
-    function hideKeyboard() {
-      busKeyboard.classList.remove("show");
-      document.body.classList.remove("kb-open");
-    }
-    window.addEventListener("resize", applyInputMode);
-    applyInputMode();
-
+    function hideKeyboard() { busKeyboard.classList.remove("show"); document.body.classList.remove("kb-open"); }
+    window.addEventListener("resize", applyInputMode); applyInputMode();
     function setStatus(type, msg) { statusDot.className = "status-dot"; if (type === "ready") statusDot.classList.add("ready"); if (type === "error") statusDot.classList.add("error"); statusText.textContent = msg; }
 
     function buildIndex(rawBundle) {
@@ -1051,6 +1046,11 @@
       const b = document.getElementById("submitFeedbackBtn"); b.disabled = true; b.textContent = "送出中...";
       try {
         await fbPost("feedbacks", { user: currentUserNickname, dest: lastQueryInfo.dest, route: lastQueryInfo.route, text: t.slice(0, 500), image: feedbackImgBase64 || "", createdAt: Date.now(), timeText: formatDisplayDateTime(getCurrentDateTimeLocalValue()) });
+        sendPushViaGas({
+          target: "admins",
+          title: `收到新的用戶回報（${currentUserNickname}）`,
+          body: t ? t.slice(0, 120) : "用戶上傳了回報圖片"
+        });
         feedbackText.value = ""; feedbackCount.textContent = "0"; feedbackImgInput.value = ""; feedbackImgBase64 = ""; feedbackImgPreview.style.display = "none";
         alert("感謝你的回報，我們已收到！"); loadUserFeedbackHistory();
       } catch { alert("送出失敗，請確認網路連線。"); } finally { b.disabled = false; b.textContent = "送出回報"; }
