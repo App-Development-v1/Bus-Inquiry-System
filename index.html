@@ -266,7 +266,7 @@
 
         <div class="field">
           <label for="routeInput">2. 進站公車號碼</label>
-          <input id="routeInput" type="text" placeholder="例如：307、棕11、236、幹線" autocomplete="off" inputmode="none" />
+          <input id="routeInput" type="text" placeholder="例如：307、棕11、236、幹線" autocomplete="off" />
           <div id="routeSuggestions" class="suggestions"></div>
         </div>
 
@@ -738,21 +738,15 @@
     document.getElementById("goMode1Btn").addEventListener("click", () => switchView("mode1"));
     document.getElementById("goMode2Btn").addEventListener("click", () => switchView("mode2"));
 
-    let lastMaintUpdatedAt = null;
     function applyMaintenanceState(maint) {
       if (isPreviewMode) return;
       const overlay = document.getElementById("maintenanceOverlay"), timeEl = document.getElementById("maintenanceTimeText");
       if (maint && maint.enabled) {
-        if (maint.extended && lastMaintUpdatedAt !== null && maint.updatedAt !== lastMaintUpdatedAt) {
-          window.tahaNotify?.send("系統維護延長通知", "親愛的用戶您好，由於維護作業尚進行中，將延後系統恢復使用的時間，造成不便敬請見諒！");
-        }
-        lastMaintUpdatedAt = maint.updatedAt || null;
         const sText = formatDisplayDateTime(maint.start), eText = formatDisplayDateTime(maint.end);
         const titleLabel = maint.extended ? "維護時間：（已延長)" : "維護時間：";
         timeEl.innerHTML = (sText || eText) ? `${titleLabel}<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}` : `${titleLabel}<br>請稍後再試`;
         overlay.classList.add("show");
       } else {
-        lastMaintUpdatedAt = maint?.updatedAt || null;
         overlay.classList.remove("show");
       }
     }
@@ -778,7 +772,6 @@
           for (const id of ids) {
             if (!knownNoticeIds.has(id)) {
               document.getElementById("noticeDot").classList.add("show");
-              window.tahaNotify?.send("他哈等公車 — 新公告", data[id]?.content || "後台發布了一則新通知");
               break;
             }
           }
@@ -787,21 +780,9 @@
       }
     });
 
-    let knownReplies = new Map(), feedbackListenerReady = false;
-    fbGet("feedbacks").then((data) => {
-      if (data) for (const [id, v] of Object.entries(data)) if (v && v.reply) knownReplies.set(id, v.reply);
-      feedbackListenerReady = true;
-    }).catch(() => { feedbackListenerReady = true; });
-    fbListen("feedbacks", (data) => {
-      if (!data) return;
-      for (const [id, v] of Object.entries(data)) {
-        if (!v) continue;
-        const prevReply = knownReplies.get(id) || "", newReply = v.reply || "";
-        if (feedbackListenerReady && currentUserNickname && v.user === currentUserNickname && newReply && newReply !== prevReply) {
-          window.tahaNotify?.send("管理員回覆了你的回報", newReply);
-          if (document.getElementById("feedbackModal").classList.contains("show")) loadUserFeedbackHistory();
-        }
-        if (newReply) knownReplies.set(id, newReply); else knownReplies.delete(id);
+    fbListen("feedbacks", () => {
+      if (document.getElementById("feedbackModal").classList.contains("show")) {
+        loadUserFeedbackHistory();
       }
     });
 
@@ -857,13 +838,12 @@
         routeInput.setAttribute("inputmode", "none");
       } else {
         routeInput.removeAttribute("readonly");
-        routeInput.setAttribute("inputmode", "text");
+        routeInput.removeAttribute("inputmode");
         hideKeyboard();
       }
     }
     function showKeyboard() {
       if (!isMobileOrTablet()) return;
-      routeInput.blur();
       busKeyboard.classList.add("show");
       document.body.classList.add("kb-open");
       destSuggestions.style.display = "none";
@@ -971,8 +951,8 @@
     }
     function setActiveItem(c, idx) { c.querySelectorAll(".suggestion-item").forEach((el, i) => { el.classList.toggle("active", i === idx); if (i === idx) el.scrollIntoView({ block: "nearest" }); }); }
     routeInput.addEventListener("input", updateRouteSuggestions);
-    routeInput.addEventListener("focus", (e) => { if (isMobileOrTablet()) { e.preventDefault(); showKeyboard(); } else if (routeInput.value.trim()) updateRouteSuggestions(); });
-    routeInput.addEventListener("click", (e) => { if (isMobileOrTablet()) { e.preventDefault(); showKeyboard(); } });
+    routeInput.addEventListener("focus", () => { if (isMobileOrTablet()) showKeyboard(); else if (routeInput.value.trim()) updateRouteSuggestions(); });
+    routeInput.addEventListener("click", () => { if (isMobileOrTablet()) showKeyboard(); });
     routeInput.addEventListener("keydown", (e) => {
       if (isImeComposing(e)) return;
       const items = routeSuggestions.querySelectorAll(".suggestion-item"), vis = routeSuggestions.style.display === "block" && items.length > 0;
