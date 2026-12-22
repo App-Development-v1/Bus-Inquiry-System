@@ -754,7 +754,6 @@
       }
     }
 
-    // 每 20 秒自動背景更新畫面上顯示中的預估到站時間
     setInterval(() => {
       if (document.visibilityState === "visible") {
         refreshVisibleEtas(true);
@@ -799,7 +798,12 @@
       const overlay = document.getElementById("maintenanceOverlay"), timeEl = document.getElementById("maintenanceTimeText");
       if (maint && maint.enabled) {
         const sText = formatDisplayDateTime(maint.start), eText = formatDisplayDateTime(maint.end);
-        const titleLabel = maint.extended ? "維護時間：（已延長)" : "維護時間：";
+        let titleLabel = "維護時間：";
+        if (maint.changeType === "extended" || (maint.extended && maint.changeType !== "updated")) {
+          titleLabel = "維護時間：（預估結束時間已延後）";
+        } else if (maint.changeType === "updated") {
+          titleLabel = "維護時間：（預估結束時間已更新）";
+        }
         timeEl.innerHTML = (sText || eText) ? `${titleLabel}<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}` : `${titleLabel}<br>請稍後再試`;
         overlay.classList.add("show");
       } else {
@@ -937,7 +941,6 @@
     async function loadData(force = false) {
       checkBtn.disabled = true; findNearbyBtn.disabled = true; refreshBtn.disabled = true;
       if (force) {
-        // 按下「更新資料」時同步強制重抓預估到站時間
         etaCache = { tpe: null, ntp: null, updatedAt: 0 };
         refreshVisibleEtas(true);
       }
@@ -1013,7 +1016,6 @@
     });
     routeSuggestions.addEventListener("click", (e) => { if (e.target.classList.contains("suggestion-item")) { routeInput.value = e.target.textContent; routeSuggestions.style.display = "none"; hideKeyboard(); } });
 
-    // 路線前綴自動替換清單（按不同顏色或類別時直接換掉前綴，例如棕→藍）
     const ROUTE_PREFIXES = ["紅", "藍", "綠", "棕", "橘", "小", "幹線", "F", "跳蛙", "夜間", "貓空", "R", "T", "專車", "內科", "南軟", "先導", "市民", "懷恩", "掃墓", "通勤", "花季"];
     const PREFIX_REGEX = new RegExp(`^(${ROUTE_PREFIXES.join("|")})`, "i");
 
