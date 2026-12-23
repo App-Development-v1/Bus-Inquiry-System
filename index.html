@@ -871,6 +871,8 @@
     const SEEN_NOTICES_KEY = "tahaSeenNoticeIdsV1";
     const ACTIVE_REMINDERS_KEY = "tahaActiveRemindersV1";
     const PENDING_ALERT_KEY = "tahaPendingAlertV1";
+    const PLAN_START_KEY = "tahaPlanStartV1";
+    const PLAN_END_KEY = "tahaPlanEndV1";
     const urlParams = new URLSearchParams(location.search);
     const isPreviewMode = urlParams.get("mode") === "preview";
     const returnAdminUrl = urlParams.get("return") || "./index.html";
@@ -1226,7 +1228,6 @@
       let changed = false;
       for (const [key, rem] of Array.from(activeReminders.entries())) {
         const isCloudType = rem.type === "board" || rem.alightMode === "time";
-        // 若成功讀取雲端且該筆提醒已消失，表示 GAS 已觸發過並推播，前台靜默移除不再跳第二次
         if (isCloudType && cloudReminders !== null && !cloudReminders[key] && !cloudReminders[encodeURIComponent(key)]) {
           activeReminders.delete(key);
           changed = true;
@@ -1386,14 +1387,32 @@
     const mode1FooterFeedbackBtn = document.getElementById("mode1FooterFeedbackBtn"), busKeyboard = document.getElementById("busKeyboard"), kbCloseBtn = document.getElementById("kbCloseBtn");
     const kbMoreDrawer = document.getElementById("kbMoreDrawer");
 
+    // 路線規劃起點、終點永久保存與還原（localStorage）
+    function savePlanInputs() {
+      try {
+        localStorage.setItem(PLAN_START_KEY, planStartInput.value);
+        localStorage.setItem(PLAN_END_KEY, planEndInput.value);
+      } catch {}
+    }
+    (function restorePlanInputs() {
+      try {
+        const s = localStorage.getItem(PLAN_START_KEY);
+        const e = localStorage.getItem(PLAN_END_KEY);
+        if (s !== null) planStartInput.value = s;
+        if (e !== null) planEndInput.value = e;
+      } catch {}
+    })();
+
     // 路線規劃：清除與上下對調按鈕
     document.getElementById("planClearStartBtn").addEventListener("click", () => {
       planStartInput.value = "";
+      localStorage.removeItem(PLAN_START_KEY);
       planStartSuggestions.style.display = "none";
       planStartInput.focus();
     });
     document.getElementById("planClearEndBtn").addEventListener("click", () => {
       planEndInput.value = "";
+      localStorage.removeItem(PLAN_END_KEY);
       planEndSuggestions.style.display = "none";
       planEndInput.focus();
     });
@@ -1401,6 +1420,7 @@
       const tmp = planStartInput.value;
       planStartInput.value = planEndInput.value;
       planEndInput.value = tmp;
+      savePlanInputs();
       planStartSuggestions.style.display = "none";
       planEndSuggestions.style.display = "none";
     });
@@ -1623,10 +1643,11 @@
 
     function setActiveItem(c, idx) { c.querySelectorAll(".suggestion-item").forEach((el, i) => { el.classList.toggle("active", i === idx); if (i === idx) el.scrollIntoView({ block: "nearest" }); }); }
 
-    function bindStopAutocomplete(inputEl, sugEl, onClear) {
+    function bindStopAutocomplete(inputEl, sugEl, onClear, onChange) {
       let activeIdx = -1;
       function update() {
         if (!inputEl.value.trim() && onClear) onClear();
+        if (onChange) onChange();
         const q = normalizeText(inputEl.value); activeIdx = -1;
         if (!q || !stopNameList.length) { sugEl.style.display = "none"; return; }
         const m = []; for (const n of stopNameList) { if (normalizeText(n).includes(q)) { m.push(n); if (m.length >= 25) break; } }
@@ -1640,14 +1661,25 @@
         const items = sugEl.querySelectorAll(".suggestion-item"), vis = sugEl.style.display === "block" && items.length > 0;
         if (e.key === "ArrowDown" && vis) { e.preventDefault(); activeIdx = (activeIdx + 1) % items.length; setActiveItem(sugEl, activeIdx); }
         else if (e.key === "ArrowUp" && vis) { e.preventDefault(); activeIdx = activeIdx <= 0 ? items.length - 1 : activeIdx - 1; setActiveItem(sugEl, activeIdx); }
-        else if (e.key === "Enter" && vis && activeIdx >= 0) { e.preventDefault(); inputEl.value = items[activeIdx].textContent; sugEl.style.display = "none"; activeIdx = -1; }
+        else if (e.key === "Enter" && vis && activeIdx >= 0) {
+          e.preventDefault();
+          inputEl.value = items[activeIdx].textContent;
+          if (onChange) onChange();
+          sugEl.style.display = "none"; activeIdx = -1;
+        }
       });
-      sugEl.addEventListener("click", (e) => { if (e.target.classList.contains("suggestion-item")) { inputEl.value = e.target.textContent; sugEl.style.display = "none"; } });
+      sugEl.addEventListener("click", (e) => {
+        if (e.target.classList.contains("suggestion-item")) {
+          inputEl.value = e.target.textContent;
+          if (onChange) onChange();
+          sugEl.style.display = "none";
+        }
+      });
     }
-    bindStopAutocomplete(destInput, destSuggestions, clearMode1Result);
-    bindStopAutocomplete(nearbyDestInput, nearbyDestSuggestions, clearMode2Result);
-    bindStopAutocomplete(planStartInput, planStartSuggestions, null);
-    bindStopAutocomplete(planEndInput, planEndSuggestions, null);
+    bindStopAutocomplete(destInput, destSuggestions, clearMode1Result, null);
+    bindStopAutocomplete(nearbyDestInput, nearbyDestSuggestions, clearMode2Result, null);
+    bindStopAutocomplete(planStartInput, planStartSuggestions, null, savePlanInputs);
+    bindStopAutocomplete(planEndInput, planEndSuggestions, null, savePlanInputs);
 
     function bindRouteAutocomplete(inputEl, sugEl, onEnter) {
       let activeIdx = -1;
@@ -2006,13 +2038,17 @@
           const d = calcDistanceMeters(pos.lat, pos.lng, coord.lat, coord.lng);
           if (d < bestDist) { bestDist = d; best = name; }
         }
-        if (best) planStartInput.value = best;
+        if (best) {
+          planStartInput.value = best;
+          savePlanInputs();
+        }
       } catch { alert("無法取得定位，請確認已開啟定位權限。"); }
     });
 
     runPlanBtn.addEventListener("click", async () => {
       const rawStart = planStartInput.value.trim(), rawEnd = planEndInput.value.trim();
       if (!rawStart || !rawEnd) { alert("請輸入起點與終點站牌"); return; }
+      savePlanInputs();
       planStartSuggestions.style.display = "none"; planEndSuggestions.style.display = "none";
       const sc = document.getElementById("planStatusCard"), le = document.getElementById("planResultList"), disc = document.getElementById("planFareDisclaimer");
       sc.style.display = "block"; sc.textContent = "正在更新即時到站資訊並計算總時間最短路線..."; le.innerHTML = ""; disc.style.display = "none";
