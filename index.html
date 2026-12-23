@@ -106,6 +106,13 @@
     textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
     input:focus, textarea:focus, select:focus { border-color: var(--primary); }
 
+    .input-with-clear { display: flex; align-items: center; gap: 8px; }
+    .btn-clear-input { background: #334155; color: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .btn-clear-input:active { transform: scale(0.96); }
+    .swap-row { display: flex; justify-content: center; margin: -6px 0 8px; }
+    .btn-swap { background: #0f172a; color: #93c5fd; border: 1px solid var(--border); border-radius: 999px; padding: 5px 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-swap:active { transform: scale(0.96); }
+
     .fav-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
     .fav-chip { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; border-radius: 999px; padding: 4px 10px; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 
@@ -185,6 +192,9 @@
     .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .modal-header h2 { font-size: 1.15rem; font-weight: 700; }
 
+    .pwa-guide-section { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.9rem; line-height: 1.65; }
+    .pwa-guide-section h3 { font-size: 0.98rem; color: #93c5fd; margin-bottom: 6px; }
+
     .list-item { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .list-item-main { flex: 1; min-width: 0; font-size: 0.92rem; line-height: 1.5; word-break: break-word; }
     .list-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
@@ -239,6 +249,34 @@
       <h2 style="font-size: 1.4rem; color: #fbbf24;">系統更新維護中</h2>
       <p style="font-size: 1.05rem; line-height: 1.6;">系統更新維護中，暫時無法使用，造成不便敬請見諒</p>
       <div id="maintenanceTimeText" class="maintenance-time-box"></div>
+    </div>
+  </div>
+
+  <!-- 加入主畫面（PWA）教學 Modal -->
+  <div id="pwaInstallModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>📲 加入主畫面使用體驗更好</h2>
+        <button class="btn-small" type="button" onclick="closeModal('pwaInstallModal')">關閉</button>
+      </div>
+      <p style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.55;">
+        偵測到你目前是使用一般瀏覽器開啟網頁。建議將「他哈等公車」加入主畫面，即可享有全螢幕 App 體驗與更穩定的背景到站通知！
+      </p>
+      <div class="pwa-guide-section">
+        <h3>🍎 iOS（iPhone / iPad）加入主畫面</h3>
+        1. 請使用 <strong>Safari</strong> 瀏覽器開啟此網頁。<br />
+        2. 點擊畫面下方（或上方）的 <strong>「分享」按鈕</strong>（方框向上箭頭）。<br />
+        3. 往下滑動並選擇 <strong>「加入主畫面」</strong>。<br />
+        4. 點擊右上角 <strong>「新增」</strong>，回到桌面即可直接開啟。
+      </div>
+      <div class="pwa-guide-section">
+        <h3>🤖 Android 加入主畫面捷徑（PWA）</h3>
+        1. 請使用 <strong>Chrome</strong> 瀏覽器開啟此網頁。<br />
+        2. 點擊右上角的 <strong>「⋮」選單按鈕</strong>。<br />
+        3. 選擇 <strong>「安裝應用程式」</strong> 或 <strong>「加到主畫面」</strong>。<br />
+        4. 確認安裝後，桌面就會出現專屬 App 圖示。
+      </div>
+      <button class="btn-primary" type="button" onclick="closeModal('pwaInstallModal')">我知道了，關閉</button>
     </div>
   </div>
 
@@ -542,13 +580,23 @@
             <label for="planStartInput">起點站牌</label>
             <button id="planUseGpsBtn" class="btn-small" type="button">📍 帶入最近站牌</button>
           </div>
-          <input id="planStartInput" type="text" placeholder="輸入起點站牌或按右上角定位" autocomplete="off" />
+          <div class="input-with-clear">
+            <button id="planClearStartBtn" class="btn-clear-input" type="button">清除</button>
+            <input id="planStartInput" type="text" placeholder="輸入起點站牌或按右上角定位" autocomplete="off" />
+          </div>
           <div id="planStartSuggestions" class="suggestions"></div>
+        </div>
+
+        <div class="swap-row">
+          <button id="planSwapBtn" class="btn-swap" type="button">⇅ 上下對調</button>
         </div>
 
         <div class="field">
           <label for="planEndInput">終點站牌</label>
-          <input id="planEndInput" type="text" placeholder="例如：台北車站、市政府、景美" autocomplete="off" />
+          <div class="input-with-clear">
+            <button id="planClearEndBtn" class="btn-clear-input" type="button">清除</button>
+            <input id="planEndInput" type="text" placeholder="例如：台北車站、市政府、景美" autocomplete="off" />
+          </div>
           <div id="planEndSuggestions" class="suggestions"></div>
         </div>
 
@@ -837,6 +885,32 @@
     let activeReminders = new Map();
     let pendingReminderTarget = null;
 
+    function getLaunchSource() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      const isStandalone =
+        window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches ||
+        document.referrer.startsWith('android-app://');
+
+      if (!isStandalone) return 'browser';
+      if (isIOS) return 'ios_home_screen';
+      if (isAndroid) return 'android_shortcut';
+      return 'desktop_pwa';
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("show"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+    window.addEventListener("load", () => {
+      if (!isPreviewMode && getLaunchSource() === "browser") {
+        openModal("pwaInstallModal");
+      }
+    });
+
     function getPushUserKey() {
       return encodeURIComponent(localStorage.getItem(USER_NICKNAME_KEY) || localStorage.getItem("tahaDeviceId") || "guest");
     }
@@ -938,8 +1012,6 @@
       return es;
     }
 
-    function openModal(id) { document.getElementById(id).classList.add("show"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("show"); }
     function showInfoToast(msg) {
       document.getElementById("infoToastMessage").textContent = msg;
       document.getElementById("infoToastOverlay").classList.add("show");
@@ -1124,8 +1196,22 @@
       });
     }
 
+    // 雙向去重檢查：先確認雲端是否已被 GAS 觸發刪除，若已刪除則前台不再重複跳通知
     async function checkActiveReminders() {
       if (!activeReminders.size) return;
+
+      const hasCloudReminders = Array.from(activeReminders.values()).some(
+        (r) => r.type === "board" || r.alightMode === "time"
+      );
+      let cloudReminders = null;
+      if (hasCloudReminders) {
+        try {
+          const uk = getPushUserKey();
+          const res = await fetch(`${FIREBASE_BASE}/reminders/${uk}.json`);
+          if (res.ok) cloudReminders = (await res.json()) || {};
+        } catch {}
+      }
+
       let pos = null;
       const needsGps = Array.from(activeReminders.values()).some((r) => r.type === "alight" && r.alightMode === "distance");
       const needsTpe = Array.from(activeReminders.values()).some((r) => r.city === "台北市" && (r.type === "board" || r.alightMode === "time"));
@@ -1139,11 +1225,20 @@
 
       let changed = false;
       for (const [key, rem] of Array.from(activeReminders.entries())) {
+        const isCloudType = rem.type === "board" || rem.alightMode === "time";
+        // 若成功讀取雲端且該筆提醒已消失，表示 GAS 已觸發過並推播，前台靜默移除不再跳第二次
+        if (isCloudType && cloudReminders !== null && !cloudReminders[key] && !cloudReminders[encodeURIComponent(key)]) {
+          activeReminders.delete(key);
+          changed = true;
+          removeReminderBadgeFromDOM(key);
+          continue;
+        }
+
         if (rem.type === "board") {
           const info = getCachedWaitMinutes(rem.city, rem.rid, rem.sid, rem.gb);
           if (info.isLive && info.min <= rem.threshold) {
             activeReminders.delete(key);
-            deleteReminderFromCloud(key);
+            await deleteReminderFromCloud(key);
             changed = true;
             removeReminderBadgeFromDOM(key);
             showReminderAlert("上車提醒", `公車還有${rem.threshold}分鐘到站，該準備上車囉！`);
@@ -1153,7 +1248,7 @@
             const info = getCachedWaitMinutes(rem.city, rem.rid, rem.sid, rem.gb);
             if (info.isLive && info.min <= rem.threshold) {
               activeReminders.delete(key);
-              deleteReminderFromCloud(key);
+              await deleteReminderFromCloud(key);
               changed = true;
               removeReminderBadgeFromDOM(key);
               showReminderAlert("下車提醒", `公車還有${rem.threshold}分鐘到站，準備下車囉！`);
@@ -1237,7 +1332,7 @@
       remAlightTimeWrap.style.display = "flex"; remAlightDistWrap.style.display = "none";
     });
 
-    document.getElementById("confirmSetReminderBtn").addEventListener("click", () => {
+    document.getElementById("confirmSetReminderBtn").addEventListener("click", async () => {
       if (!pendingReminderTarget) return;
       const t = pendingReminderTarget;
       let threshold = 0;
@@ -1257,7 +1352,7 @@
       };
       activeReminders.set(t.key, remData);
       saveActiveReminders();
-      syncReminderToCloud(t.key, remData);
+      await syncReminderToCloud(t.key, remData);
       closeModal("reminderModal");
       renderReminderBadgesInRouteList();
       if (currentRemType === "board") {
@@ -1290,6 +1385,25 @@
     const resultGpsTip = document.getElementById("resultGpsTip"), resultDetail = document.getElementById("resultDetail");
     const mode1FooterFeedbackBtn = document.getElementById("mode1FooterFeedbackBtn"), busKeyboard = document.getElementById("busKeyboard"), kbCloseBtn = document.getElementById("kbCloseBtn");
     const kbMoreDrawer = document.getElementById("kbMoreDrawer");
+
+    // 路線規劃：清除與上下對調按鈕
+    document.getElementById("planClearStartBtn").addEventListener("click", () => {
+      planStartInput.value = "";
+      planStartSuggestions.style.display = "none";
+      planStartInput.focus();
+    });
+    document.getElementById("planClearEndBtn").addEventListener("click", () => {
+      planEndInput.value = "";
+      planEndSuggestions.style.display = "none";
+      planEndInput.focus();
+    });
+    document.getElementById("planSwapBtn").addEventListener("click", () => {
+      const tmp = planStartInput.value;
+      planStartInput.value = planEndInput.value;
+      planEndInput.value = tmp;
+      planStartSuggestions.style.display = "none";
+      planEndSuggestions.style.display = "none";
+    });
 
     function clearMode1Result() { resultCard.className = "card result-card"; resultIcon.textContent = ""; resultTitle.textContent = ""; resultSubtitle.textContent = ""; resultGpsTip.style.display = "none"; resultGpsTip.innerHTML = ""; resultDetail.innerHTML = ""; mode1FooterFeedbackBtn.style.display = "block"; }
     function clearMode2Result() { document.getElementById("nearbyStatusCard").style.display = "none"; document.getElementById("nearbyResultList").innerHTML = ""; }
