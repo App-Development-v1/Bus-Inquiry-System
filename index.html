@@ -252,6 +252,16 @@
     </div>
   </div>
 
+  <!-- 發現新版本提醒框 -->
+  <div id="updateModal" class="alert-overlay">
+    <div class="alert-box" style="border-color: var(--primary);">
+      <div style="font-size: 2.5rem;">🚀</div>
+      <h3 style="color: #60a5fa;">發現新版本</h3>
+      <p id="updateModalMessage">系統已更新至最新版本，請點擊下方按鈕立即重整以套用新功能！</p>
+      <button id="forceUpdateBtn" class="btn-primary" type="button">立即更新</button>
+    </div>
+  </div>
+
   <!-- 加入主畫面（PWA）教學 Modal -->
   <div id="pwaInstallModal" class="modal-backdrop">
     <div class="modal-panel">
@@ -822,7 +832,20 @@
       } catch (e) {}
     }
 
-    window.tahaNotify = { send: showLocalNotification, registerToken: registerFcmToken };
+    async function ensurePushTokenExists() {
+      if (localStorage.getItem(PUSH_ENABLED_KEY) !== "1") return;
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const userKey = encodeURIComponent(localStorage.getItem("tahaBusNicknameV1") || deviceId);
+      try {
+        const res = await fetch(`${FIREBASE_BASE}/pushTokens/users/${userKey}.json`);
+        const data = res.ok ? await res.json() : null;
+        if (!data || !data.token) {
+          await registerFcmToken();
+        }
+      } catch {}
+    }
+
+    window.tahaNotify = { send: showLocalNotification, registerToken: registerFcmToken, ensureToken: ensurePushTokenExists };
 
     const pushToggle = document.getElementById("pushToggle");
     const testPushBtn = document.getElementById("testPushBtn");
@@ -832,9 +855,7 @@
       testPushBtn.style.display = enabled ? "block" : "none";
     }
     syncPushUI();
-    if (localStorage.getItem(PUSH_ENABLED_KEY) === "1" && "Notification" in window && Notification.permission === "granted") {
-      registerFcmToken();
-    }
+    ensurePushTokenExists();
 
     pushToggle.addEventListener("change", async () => {
       if (pushToggle.checked) {
@@ -864,6 +885,7 @@
   </script>
 
   <script>
+    const APP_VERSION = "v25";
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
@@ -886,6 +908,41 @@
     let refreshCountdownSec = REFRESH_INTERVAL_SEC;
     let activeReminders = new Map();
     let pendingReminderTarget = null;
+
+    // 偵測是否為最新版本（比對 Firebase /appVersion）
+    async function checkAppVersion() {
+      if (isPreviewMode) return;
+      try {
+        const r = await fetch(`${FIREBASE_BASE}/appVersion.json?t=${Date.now()}`);
+        if (!r.ok) return;
+        const latest = await r.json();
+        if (latest && String(latest).trim() !== "" && String(latest).trim() !== APP_VERSION) {
+          document.getElementById("updateModalMessage").textContent =
+            `系統已更新至最新版本（${latest}），你目前為舊版本（${APP_VERSION}）。請點擊下方按鈕立即重整以套用新功能！`;
+          document.getElementById("updateModal").classList.add("show");
+        }
+      } catch {}
+    }
+    document.getElementById("forceUpdateBtn").addEventListener("click", async () => {
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((reg) => reg.update()));
+        }
+      } catch {}
+      location.reload();
+    });
+    window.addEventListener("load", checkAppVersion);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        checkAppVersion();
+        window.tahaNotify?.ensureToken();
+      }
+    });
 
     function getLaunchSource() {
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -1537,7 +1594,7 @@
     document.getElementById("confirmLoginBtn").addEventListener("click", async () => {
       const nick = document.getElementById("nicknameInput").value.trim(); if (!nick) { alert("請輸入名字或暱稱"); return; }
       currentUserNickname = nick; localStorage.setItem(USER_NICKNAME_KEY, nick); await syncUserFavorites();
-      if (localStorage.getItem("tahaUserPushEnabled") === "1") window.tahaNotify?.registerToken();
+      await window.tahaNotify?.ensureToken();
       syncPendingAlertFromCloud();
       closeModal("loginModal");
     });
