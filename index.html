@@ -66,6 +66,11 @@
     .badge-dot { width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: none; }
     .badge-dot.show { display: inline-block; }
 
+    .view-topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .view-title-group { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .view-title-text { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .countdown-badge { font-size: 0.76rem; color: #fde68a; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 999px; padding: 2px 9px; font-weight: 700; white-space: nowrap; }
+
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); }
     .mode-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer; display: flex; align-items: center; gap: 14px; transition: border-color 0.2s, transform 0.1s; }
     .mode-card:hover { border-color: var(--primary); }
@@ -124,9 +129,6 @@
     .dir-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
     .dir-tab { flex: 1; padding: 10px 8px; font-size: 0.9rem; font-weight: 700; background: #0f172a; color: var(--muted); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; text-align: center; }
     .dir-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .route-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .countdown-badge { font-size: 0.8rem; color: #fde68a; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 999px; padding: 4px 10px; font-weight: 700; white-space: nowrap; }
 
     .stop-timeline { display: flex; flex-direction: column; gap: 6px; }
     .stop-row {
@@ -384,9 +386,12 @@
     </div>
 
     <div id="mode1View" style="display: none; flex-direction: column; gap: 14px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div class="view-topbar">
         <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
-        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">目的地站牌查詢</span>
+        <div class="view-title-group">
+          <span class="view-title-text">目的地站牌查詢</span>
+          <div class="countdown-badge refresh-countdown-badge">20 秒後更新</div>
+        </div>
       </div>
 
       <div class="card">
@@ -422,9 +427,12 @@
     </div>
 
     <div id="mode2View" style="display: none; flex-direction: column; gap: 14px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div class="view-topbar">
         <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
-        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">鄰近站點查詢</span>
+        <div class="view-title-group">
+          <span class="view-title-text">鄰近站點查詢</span>
+          <div class="countdown-badge refresh-countdown-badge">20 秒後更新</div>
+        </div>
       </div>
 
       <div class="card">
@@ -448,9 +456,12 @@
     </div>
 
     <div id="mode3View" style="display: none; flex-direction: column; gap: 14px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div class="view-topbar">
         <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
-        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">路線搜尋</span>
+        <div class="view-title-group">
+          <span class="view-title-text">路線搜尋</span>
+          <div class="countdown-badge refresh-countdown-badge">20 秒後更新</div>
+        </div>
       </div>
 
       <div class="card">
@@ -463,10 +474,7 @@
       </div>
 
       <div id="routeSearchResultCard" class="card" style="display:none;">
-        <div class="route-header-row">
-          <div id="routeSearchTitle" style="font-size:1.15rem; font-weight:800;"></div>
-          <div id="routeRefreshCountdown" class="countdown-badge">20 秒後更新</div>
-        </div>
+        <div id="routeSearchTitle" style="font-size:1.15rem; font-weight:800; margin-bottom:10px;"></div>
         <div id="routeSearchTabs" class="dir-tabs"></div>
         <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">點擊任一站牌可設定「上車提醒」或「下車提醒」</div>
         <div id="routeSearchStops" class="stop-timeline"></div>
@@ -476,9 +484,12 @@
     </div>
 
     <div id="mode4View" style="display: none; flex-direction: column; gap: 14px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div class="view-topbar">
         <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
-        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">附近站牌</span>
+        <div class="view-title-group">
+          <span class="view-title-text">附近站牌</span>
+          <div class="countdown-badge refresh-countdown-badge">20 秒後更新</div>
+        </div>
       </div>
 
       <div class="card">
@@ -493,9 +504,12 @@
     </div>
 
     <div id="mode5View" style="display: none; flex-direction: column; gap: 14px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div class="view-topbar">
         <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
-        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">路線規劃</span>
+        <div class="view-title-group">
+          <span class="view-title-text">路線規劃</span>
+          <div class="countdown-badge refresh-countdown-badge">20 秒後更新</div>
+        </div>
       </div>
 
       <div class="card">
@@ -794,7 +808,7 @@
     const REFRESH_INTERVAL_SEC = 20;
 
     let refreshCountdownSec = REFRESH_INTERVAL_SEC;
-    let activeReminders = new Map(); // key: `${city}_${rid}_${gb}_${sid}` -> { type, threshold, city, rid, gb, sid, routeDisplay, stopName, lat, lng }
+    let activeReminders = new Map();
     let pendingReminderTarget = null;
 
     function sendPushViaGas(payload) {
@@ -1007,8 +1021,9 @@
     }
 
     function updateCountdownBadge() {
-      const el = document.getElementById("routeRefreshCountdown");
-      if (el) el.textContent = `${refreshCountdownSec} 秒後更新`;
+      document.querySelectorAll(".refresh-countdown-badge").forEach((el) => {
+        el.textContent = `${refreshCountdownSec} 秒後更新`;
+      });
     }
 
     async function checkActiveReminders() {
@@ -1539,8 +1554,13 @@
         };
         await chk("去程", "0", r.destination, r.stopsGo); await chk("返程", "1", r.departure, r.stopsBack);
       }
-      if (details.length) showResult(true, "有到！可以搭", `「${label}」有經過「${rawDest}」`, tips.length ? [...new Set(tips)].join("<br>") : "", details.join(""));
-      else showResult(false, "沒到這站！", `「${label}」沒有停靠「${rawDest}」`, "", `已查詢的路線：<br>${routes.map((r) => `<div><span class="route-badge">${r.city} ${getDisplayRouteName(r.name)}</span> ${r.departure} ⇄ ${r.destination}</div>`).join("")}`);
+      if (details.length) {
+        showResult(true, "有到！可以搭", `「${label}」有經過「${rawDest}」`, tips.length ? [...new Set(tips)].join("<br>") : "", details.join(""));
+        refreshCountdownSec = REFRESH_INTERVAL_SEC;
+        updateCountdownBadge();
+      } else {
+        showResult(false, "沒到這站！", `「${label}」沒有停靠「${rawDest}」`, "", `已查詢的路線：<br>${routes.map((r) => `<div><span class="route-badge">${r.city} ${getDisplayRouteName(r.name)}</span> ${r.departure} ⇄ ${r.destination}</div>`).join("")}`);
+      }
     }
     function showResult(y, t, s, tip, d) {
       resultCard.className = `card result-card show ${y ? "yes" : "no"}`;
@@ -1589,6 +1609,8 @@
           else { sl.classList.remove("eta-live-slot"); }
         }
       }));
+      refreshCountdownSec = REFRESH_INTERVAL_SEC;
+      updateCountdownBadge();
     });
 
     async function runRouteSearch() {
@@ -1695,6 +1717,8 @@
           else { sl.classList.remove("eta-live-slot"); }
         }
       }));
+      refreshCountdownSec = REFRESH_INTERVAL_SEC;
+      updateCountdownBadge();
     });
 
     function estimateLegFare(stopsCount, totalStops, fareType) {
@@ -1724,6 +1748,8 @@
       sc.style.display = "block"; sc.textContent = "正在更新即時到站資訊並計算總時間最短路線..."; le.innerHTML = ""; disc.style.display = "none";
 
       await Promise.all([fetchEtaMap("台北市", false), fetchEtaMap("新北市", false)]);
+      refreshCountdownSec = REFRESH_INTERVAL_SEC;
+      updateCountdownBadge();
 
       const ns = normalizeText(rawStart), ne = normalizeText(rawEnd);
       const fareType = document.getElementById("fareTypeSelect").value;
