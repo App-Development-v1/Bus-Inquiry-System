@@ -295,14 +295,38 @@
         </select>
       </div>
       <div id="remAlightArea" class="field" style="display:none;">
-        <label for="remAlightDistSelect">距離該站幾公尺前提醒（需開啟定位）</label>
-        <select id="remAlightDistSelect">
-          <option value="500">500 公尺</option>
-          <option value="1000" selected>1000 公尺</option>
-          <option value="2000">2000 公尺</option>
-          <option value="3000">3000 公尺</option>
-          <option value="5000">5000 公尺</option>
-        </select>
+        <label>下車提醒依據</label>
+        <div class="dir-tabs" style="margin-bottom:4px;">
+          <button id="remAlightModeDist" class="dir-tab active" type="button">到站距離（偵測使用者）</button>
+          <button id="remAlightModeTime" class="dir-tab" type="button">到站時間（偵測公車預估）</button>
+        </div>
+        <div id="remAlightDistWrap" class="field" style="margin-bottom:0;">
+          <label for="remAlightDistSelect">距離該站幾公尺前提醒（需開啟定位）</label>
+          <select id="remAlightDistSelect">
+            <option value="500">500 公尺</option>
+            <option value="1000" selected>1000 公尺</option>
+            <option value="2000">2000 公尺</option>
+            <option value="3000">3000 公尺</option>
+            <option value="5000">5000 公尺</option>
+          </select>
+        </div>
+        <div id="remAlightTimeWrap" class="field" style="display:none; margin-bottom:0;">
+          <label for="remAlightMinSelect">公車預估幾分鐘前到站提醒</label>
+          <select id="remAlightMinSelect">
+            <option value="1">1 分鐘前</option>
+            <option value="2">2 分鐘前</option>
+            <option value="3" selected>3 分鐘前</option>
+            <option value="4">4 分鐘前</option>
+            <option value="5">5 分鐘前</option>
+            <option value="6">6 分鐘前</option>
+            <option value="7">7 分鐘前</option>
+            <option value="8">8 分鐘前</option>
+            <option value="9">9 分鐘前</option>
+            <option value="10">10 分鐘前</option>
+            <option value="12">12 分鐘前</option>
+            <option value="15">15 分鐘前</option>
+          </select>
+        </div>
       </div>
       <button id="confirmSetReminderBtn" class="btn-primary" type="button">確認設定提醒</button>
     </div>
@@ -797,6 +821,8 @@
     const HISTORY_KEY = "tahaBusHistoryV1";
     const USER_NICKNAME_KEY = "tahaBusNicknameV1";
     const SEEN_NOTICES_KEY = "tahaSeenNoticeIdsV1";
+    const ACTIVE_REMINDERS_KEY = "tahaActiveRemindersV1";
+    const PENDING_ALERT_KEY = "tahaPendingAlertV1";
     const urlParams = new URLSearchParams(location.search);
     const isPreviewMode = urlParams.get("mode") === "preview";
     const returnAdminUrl = urlParams.get("return") || "./index.html";
@@ -810,6 +836,59 @@
     let refreshCountdownSec = REFRESH_INTERVAL_SEC;
     let activeReminders = new Map();
     let pendingReminderTarget = null;
+
+    function getPushUserKey() {
+      return encodeURIComponent(localStorage.getItem(USER_NICKNAME_KEY) || localStorage.getItem("tahaDeviceId") || "guest");
+    }
+
+    async function syncReminderToCloud(key, rem) {
+      try {
+        const uk = getPushUserKey();
+        if (rem && (rem.type === "board" || rem.alightMode === "time")) {
+          await fetch(`${FIREBASE_BASE}/reminders/${uk}/${encodeURIComponent(key)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(rem)
+          });
+        } else {
+          await fetch(`${FIREBASE_BASE}/reminders/${uk}/${encodeURIComponent(key)}.json`, { method: "DELETE" });
+        }
+      } catch {}
+    }
+
+    async function deleteReminderFromCloud(key) {
+      try {
+        const uk = getPushUserKey();
+        await fetch(`${FIREBASE_BASE}/reminders/${uk}/${encodeURIComponent(key)}.json`, { method: "DELETE" });
+      } catch {}
+    }
+
+    async function syncPendingAlertFromCloud() {
+      try {
+        const uk = getPushUserKey();
+        const r = await fetch(`${FIREBASE_BASE}/pendingAlerts/${uk}.json`);
+        if (!r.ok) return;
+        const data = await r.json();
+        if (data && data.msg) {
+          showReminderAlert(data.title || "到站提醒", data.msg, false);
+        }
+      } catch {}
+    }
+
+    function loadActiveReminders() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ACTIVE_REMINDERS_KEY) || "[]");
+        activeReminders = new Map(Array.isArray(raw) ? raw : []);
+      } catch {
+        activeReminders = new Map();
+      }
+    }
+    function saveActiveReminders() {
+      try {
+        localStorage.setItem(ACTIVE_REMINDERS_KEY, JSON.stringify(Array.from(activeReminders.entries())));
+      } catch {}
+    }
+    loadActiveReminders();
 
     function sendPushViaGas(payload) {
       fetch(GAS_PUSH_URL, {
@@ -869,15 +948,34 @@
       document.getElementById("infoToastOverlay").classList.remove("show");
     });
 
-    function showReminderAlert(title, msg) {
+    function showReminderAlert(title, msg, shouldPush = true) {
+      try {
+        localStorage.setItem(PENDING_ALERT_KEY, JSON.stringify({ title, msg }));
+      } catch {}
       document.getElementById("reminderAlertTitle").textContent = title;
       document.getElementById("reminderAlertMessage").textContent = msg;
       document.getElementById("reminderAlertOverlay").classList.add("show");
-      window.tahaNotify?.send(title, msg);
+      if (shouldPush) window.tahaNotify?.send(title, msg);
     }
-    document.getElementById("reminderAlertConfirmBtn").addEventListener("click", () => {
+    document.getElementById("reminderAlertConfirmBtn").addEventListener("click", async () => {
+      localStorage.removeItem(PENDING_ALERT_KEY);
       document.getElementById("reminderAlertOverlay").classList.remove("show");
+      try {
+        const uk = getPushUserKey();
+        await fetch(`${FIREBASE_BASE}/pendingAlerts/${uk}.json`, { method: "DELETE" });
+      } catch {}
     });
+    (function restorePendingAlert() {
+      try {
+        const raw = localStorage.getItem(PENDING_ALERT_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.msg) {
+          showReminderAlert(parsed.title || "到站提醒", parsed.msg, false);
+        }
+      } catch {}
+    })();
+    syncPendingAlertFromCloud();
 
     function formatDisplayDateTime(str) {
       if (!str) return ""; const d = new Date(str); if (isNaN(d.getTime())) return String(str).replace(/:/g, "：");
@@ -1029,27 +1127,49 @@
     async function checkActiveReminders() {
       if (!activeReminders.size) return;
       let pos = null;
-      const needsGps = Array.from(activeReminders.values()).some((r) => r.type === "alight");
-      if (needsGps) {
-        try { pos = await getCurrentPositionAsync(); } catch {}
-      }
+      const needsGps = Array.from(activeReminders.values()).some((r) => r.type === "alight" && r.alightMode === "distance");
+      const needsTpe = Array.from(activeReminders.values()).some((r) => r.city === "台北市" && (r.type === "board" || r.alightMode === "time"));
+      const needsNtp = Array.from(activeReminders.values()).some((r) => r.city === "新北市" && (r.type === "board" || r.alightMode === "time"));
+
+      const tasks = [];
+      if (needsTpe) tasks.push(fetchEtaMap("台北市", true));
+      if (needsNtp) tasks.push(fetchEtaMap("新北市", true));
+      if (needsGps) tasks.push(getCurrentPositionAsync().then((p) => { pos = p; }).catch(() => {}));
+      if (tasks.length) await Promise.all(tasks);
+
+      let changed = false;
       for (const [key, rem] of Array.from(activeReminders.entries())) {
         if (rem.type === "board") {
           const info = getCachedWaitMinutes(rem.city, rem.rid, rem.sid, rem.gb);
           if (info.isLive && info.min <= rem.threshold) {
             activeReminders.delete(key);
+            deleteReminderFromCloud(key);
+            changed = true;
             removeReminderBadgeFromDOM(key);
             showReminderAlert("上車提醒", `公車還有${rem.threshold}分鐘到站，該準備上車囉！`);
           }
-        } else if (rem.type === "alight" && pos && rem.lat && rem.lng) {
-          const dist = Math.round(calcDistanceMeters(pos.lat, pos.lng, rem.lat, rem.lng));
-          if (dist <= rem.threshold) {
-            activeReminders.delete(key);
-            removeReminderBadgeFromDOM(key);
-            showReminderAlert("下車提醒", `公車還有${rem.threshold}公尺到站，準備下車囉！`);
+        } else if (rem.type === "alight") {
+          if (rem.alightMode === "time") {
+            const info = getCachedWaitMinutes(rem.city, rem.rid, rem.sid, rem.gb);
+            if (info.isLive && info.min <= rem.threshold) {
+              activeReminders.delete(key);
+              deleteReminderFromCloud(key);
+              changed = true;
+              removeReminderBadgeFromDOM(key);
+              showReminderAlert("下車提醒", `公車還有${rem.threshold}分鐘到站，準備下車囉！`);
+            }
+          } else if (pos && rem.lat && rem.lng) {
+            const dist = Math.round(calcDistanceMeters(pos.lat, pos.lng, rem.lat, rem.lng));
+            if (dist <= rem.threshold) {
+              activeReminders.delete(key);
+              changed = true;
+              removeReminderBadgeFromDOM(key);
+              showReminderAlert("下車提醒", `公車還有${rem.threshold}公尺到站，準備下車囉！`);
+            }
           }
         }
       }
+      if (changed) saveActiveReminders();
     }
 
     function removeReminderBadgeFromDOM(key) {
@@ -1074,10 +1194,10 @@
     }
 
     setInterval(() => {
-      if (document.visibilityState !== "visible") return;
       refreshCountdownSec--;
       if (refreshCountdownSec <= 0) {
         refreshCountdownSec = REFRESH_INTERVAL_SEC;
+        updateCountdownBadge();
         refreshVisibleEtas(true).then(checkActiveReminders);
       } else {
         updateCountdownBadge();
@@ -1089,7 +1209,12 @@
     const remTabAlight = document.getElementById("remTabAlight");
     const remBoardArea = document.getElementById("remBoardArea");
     const remAlightArea = document.getElementById("remAlightArea");
+    const remAlightModeDist = document.getElementById("remAlightModeDist");
+    const remAlightModeTime = document.getElementById("remAlightModeTime");
+    const remAlightDistWrap = document.getElementById("remAlightDistWrap");
+    const remAlightTimeWrap = document.getElementById("remAlightTimeWrap");
     let currentRemType = "board";
+    let currentAlightMode = "distance";
 
     remTabBoard.addEventListener("click", () => {
       currentRemType = "board";
@@ -1101,23 +1226,44 @@
       remTabAlight.classList.add("active"); remTabBoard.classList.remove("active");
       remAlightArea.style.display = "flex"; remBoardArea.style.display = "none";
     });
+    remAlightModeDist.addEventListener("click", () => {
+      currentAlightMode = "distance";
+      remAlightModeDist.classList.add("active"); remAlightModeTime.classList.remove("active");
+      remAlightDistWrap.style.display = "flex"; remAlightTimeWrap.style.display = "none";
+    });
+    remAlightModeTime.addEventListener("click", () => {
+      currentAlightMode = "time";
+      remAlightModeTime.classList.add("active"); remAlightModeDist.classList.remove("active");
+      remAlightTimeWrap.style.display = "flex"; remAlightDistWrap.style.display = "none";
+    });
 
     document.getElementById("confirmSetReminderBtn").addEventListener("click", () => {
       if (!pendingReminderTarget) return;
       const t = pendingReminderTarget;
-      const threshold = currentRemType === "board"
-        ? Number(document.getElementById("remBoardMinSelect").value)
-        : Number(document.getElementById("remAlightDistSelect").value);
+      let threshold = 0;
+      if (currentRemType === "board") {
+        threshold = Number(document.getElementById("remBoardMinSelect").value);
+      } else if (currentAlightMode === "time") {
+        threshold = Number(document.getElementById("remAlightMinSelect").value);
+      } else {
+        threshold = Number(document.getElementById("remAlightDistSelect").value);
+      }
 
-      activeReminders.set(t.key, {
+      const remData = {
         ...t,
         type: currentRemType,
+        alightMode: currentAlightMode,
         threshold
-      });
+      };
+      activeReminders.set(t.key, remData);
+      saveActiveReminders();
+      syncReminderToCloud(t.key, remData);
       closeModal("reminderModal");
       renderReminderBadgesInRouteList();
       if (currentRemType === "board") {
         showInfoToast(`到站前${threshold}分鐘上車提醒設定成功`);
+      } else if (currentAlightMode === "time") {
+        showInfoToast(`到站前${threshold}分鐘下車提醒設定成功`);
       } else {
         showInfoToast(`到站前${threshold}公尺下車提醒設定成功`);
       }
@@ -1258,6 +1404,7 @@
       const nick = document.getElementById("nicknameInput").value.trim(); if (!nick) { alert("請輸入名字或暱稱"); return; }
       currentUserNickname = nick; localStorage.setItem(USER_NICKNAME_KEY, nick); await syncUserFavorites();
       if (localStorage.getItem("tahaUserPushEnabled") === "1") window.tahaNotify?.registerToken();
+      syncPendingAlertFromCloud();
       closeModal("loginModal");
     });
     document.getElementById("logoutBtn").addEventListener("click", () => { currentUserNickname = ""; localStorage.removeItem(USER_NICKNAME_KEY); syncUserFavorites(); closeModal("loginModal"); });
@@ -1328,7 +1475,12 @@
 
     async function loadData(force = false) {
       [checkBtn, findNearbyBtn, routeSearchBtn, findAllNearbyStopsBtn, runPlanBtn, refreshBtn].forEach((b) => { b.disabled = true; });
-      if (force) { etaCache = { tpe: null, ntp: null, updatedAt: 0 }; refreshVisibleEtas(true); }
+      if (force) {
+        etaCache = { tpe: null, ntp: null, updatedAt: 0 };
+        refreshCountdownSec = REFRESH_INTERVAL_SEC;
+        updateCountdownBadge();
+        refreshVisibleEtas(true).then(checkActiveReminders);
+      }
       try {
         if (!force) {
           const cached = await readFromDB("busBundle");
@@ -1651,6 +1803,8 @@
         const key = badge.dataset.remBadgeKey;
         if (confirm("是否要解除提醒？")) {
           activeReminders.delete(key);
+          saveActiveReminders();
+          deleteReminderFromCloud(key);
           removeReminderBadgeFromDOM(key);
         }
         return;
@@ -1661,6 +1815,8 @@
       if (activeReminders.has(key)) {
         if (confirm("是否要解除提醒？")) {
           activeReminders.delete(key);
+          saveActiveReminders();
+          deleteReminderFromCloud(key);
           removeReminderBadgeFromDOM(key);
         }
         return;
