@@ -290,7 +290,7 @@
         <div class="mode-icon">🗺️</div>
         <div class="mode-info">
           <h3>路線規劃</h3>
-          <p>輸入起點與終點，規劃純公車直達或轉乘路線（含步行轉乘與預估車資）。</p>
+          <p>協助規劃到達目的地的最佳路線（僅公車＋350 公尺內步行轉乘），並支援切換「全票／學生票／優待票」進行車資推估。</p>
         </div>
       </div>
 
@@ -1461,126 +1461,251 @@
       if (!rawStart || !rawEnd) { alert("請輸入起點與終點站牌"); return; }
       planStartSuggestions.style.display = "none"; planEndSuggestions.style.display = "none";
       const sc = document.getElementById("planStatusCard"), le = document.getElementById("planResultList"), disc = document.getElementById("planFareDisclaimer");
-      sc.style.display = "block"; sc.textContent = "正在計算公車直達與轉乘路線..."; le.innerHTML = ""; disc.style.display = "none";
+      sc.style.display = "block"; sc.textContent = "正在計算不限轉乘次數的最佳公車路線..."; le.innerHTML = ""; disc.style.display = "none";
 
       const ns = normalizeText(rawStart), ne = normalizeText(rawEnd);
       const fareType = document.getElementById("fareTypeSelect").value;
-      const plans = [];
-      const seenKeys = new Set();
 
-      const startEdges = [], endRoutes = new Map();
-      for (const r of allRoutesList) {
-        const rd = getDisplayRouteName(r.name);
-        const checkDir = (dl, gb, end, stops) => {
-          const si = stops.findIndex((s) => s.normName.includes(ns));
-          const di = stops.findIndex((s) => s.normName.includes(ne));
-          if (si !== -1 && di !== -1 && di > si) {
-            const cnt = di - si;
-            const k = `D_${r.city}_${rd}_${dl}`;
-            if (!seenKeys.has(k)) {
-              seenKeys.add(k);
-              plans.push({
-                transfers: 0, totalStops: cnt, walkMeters: 0,
-                legs: [{ city: r.city, routeDisplay: rd, dirLabel: dl, endName: end || "終點", from: stops[si].name, to: stops[di].name, stopsCount: cnt, totalStops: stops.length, fare: estimateLegFare(cnt, stops.length, fareType) }]
-              });
-            }
-          }
-          if (si !== -1) startEdges.push({ r, rd, dl, gb, end: end || "終點", stops, si });
-          if (di !== -1) {
-            for (let i = 0; i < di; i++) {
-              const s = stops[i];
-              if (!endRoutes.has(s.name)) endRoutes.set(s.name, []);
-              endRoutes.get(s.name).push({ r, rd, dl, gb, end: end || "終點", stops, boardIdx: i, destIdx: di, destStop: stops[di] });
-            }
-          }
-        };
-        checkDir("去程", "0", r.destination, r.stopsGo);
-        checkDir("返程", "1", r.departure, r.stopsBack);
-      }
-
-      if (plans.length < 3) {
-        for (const se of startEdges) {
-          for (let i = se.si + 1; i < se.stops.length; i++) {
-            const midStop = se.stops[i];
-            const directMatches = endRoutes.get(midStop.name);
-            if (directMatches) {
-              for (const er of directMatches) {
-                if (er.rd === se.rd && er.r.city === se.r.city) continue;
-                const c1 = i - se.si, c2 = er.destIdx - er.boardIdx;
-                const k = `T1_${se.rd}_${midStop.name}_${er.rd}`;
-                if (!seenKeys.has(k)) {
-                  seenKeys.add(k);
-                  plans.push({
-                    transfers: 1, totalStops: c1 + c2, walkMeters: 0,
-                    legs: [
-                      { city: se.r.city, routeDisplay: se.rd, dirLabel: se.dl, endName: se.end, from: se.stops[se.si].name, to: midStop.name, stopsCount: c1, totalStops: se.stops.length, fare: estimateLegFare(c1, se.stops.length, fareType) },
-                      { city: er.r.city, routeDisplay: er.rd, dirLabel: er.dl, endName: er.end, from: midStop.name, to: er.destStop.name, stopsCount: c2, totalStops: er.stops.length, fare: estimateLegFare(c2, er.stops.length, fareType) }
-                    ]
-                  });
-                }
-                if (plans.length >= 40) break;
-              }
-            }
-            if (plans.length >= 40) break;
-          }
-          if (plans.length >= 40) break;
-        }
-      }
-
-      if (plans.length < 3) {
-        for (const se of startEdges.slice(0, 15)) {
-          for (let i = se.si + 1; i < se.stops.length; i++) {
-            const midStop = se.stops[i];
-            if (!midStop.lat || !midStop.lng) continue;
-            for (const [endBoardName, erList] of endRoutes.entries()) {
-              if (endBoardName === midStop.name) continue;
-              const coord = stopCoordMap.get(endBoardName); if (!coord) continue;
-              const dist = Math.round(calcDistanceMeters(midStop.lat, midStop.lng, coord.lat, coord.lng));
-              if (dist <= WALK_TRANSFER_RADIUS_M) {
-                const er = erList[0];
-                if (er.rd === se.rd && er.r.city === se.r.city) continue;
-                const c1 = i - se.si, c2 = er.destIdx - er.boardIdx;
-                const walkEst = Math.round(dist * 1.25), walkMin = Math.max(1, Math.round(walkEst / 75));
-                const k = `TW_${se.rd}_${midStop.name}_${endBoardName}_${er.rd}`;
-                if (!seenKeys.has(k)) {
-                  seenKeys.add(k);
-                  plans.push({
-                    transfers: 1, totalStops: c1 + c2, walkMeters: walkEst, walkMin,
-                    legs: [
-                      { city: se.r.city, routeDisplay: se.rd, dirLabel: se.dl, endName: se.end, from: se.stops[se.si].name, to: midStop.name, stopsCount: c1, totalStops: se.stops.length, fare: estimateLegFare(c1, se.stops.length, fareType) },
-                      { walk: true, from: midStop.name, to: endBoardName, dist: walkEst, min: walkMin },
-                      { city: er.r.city, routeDisplay: er.rd, dirLabel: er.dl, endName: er.end, from: endBoardName, to: er.destStop.name, stopsCount: c2, totalStops: er.stops.length, fare: estimateLegFare(c2, er.stops.length, fareType) }
-                    ]
-                  });
-                }
-                if (plans.length >= 25) break;
-              }
-            }
-            if (plans.length >= 25) break;
-          }
-          if (plans.length >= 25) break;
-        }
-      }
-
-      plans.sort((a, b) => (a.transfers * 10 + a.totalStops + a.walkMeters / 100) - (b.transfers * 10 + b.totalStops + b.walkMeters / 100));
-      const topPlans = plans.slice(0, 5);
-      if (!topPlans.length) {
-        sc.textContent = `暫時找不到從「${rawStart}」到「${rawEnd}」的直達或一次轉乘公車路線，建議確認站名是否正確。`;
+      const startStops = stopNameList.filter((n) => normalizeText(n).includes(ns));
+      const endStopsSet = new Set(stopNameList.filter((n) => normalizeText(n).includes(ne)));
+      if (!startStops.length || !endStopsSet.size) {
+        sc.textContent = `資料庫中找不到符合的站牌名稱（起點「${rawStart}」或終點「${rawEnd}」），請確認站名是否正確。`;
         return;
       }
 
-      sc.innerHTML = `已為你規劃 <strong>${topPlans.length}</strong> 條從「<strong>${escapeHtml(rawStart)}</strong>」到「<strong>${escapeHtml(rawEnd)}</strong>」的建議路線：`;
-      disc.style.display = "block";
-      le.innerHTML = topPlans.map((p, idx) => {
-        const totalFare = p.legs.reduce((sum, l) => sum + (l.fare ? l.fare.amount : 0), 0);
-        const tag = p.transfers === 0 ? "直達" : (p.walkMeters > 0 ? `轉乘 1 次（含步行 ${p.walkMeters}m）` : "同站轉乘 1 次");
-        const legsHtml = p.legs.map((l) => {
-          if (l.walk) return `<div class="plan-walk">🚶 步行約 ${l.dist} 公尺（約 ${l.min} 分鐘）前往「<strong>${escapeHtml(l.to)}</strong>」</div>`;
-          const fbNote = l.fare.isFallback ? `<div style="font-size:0.75rem;color:#fde68a;margin-top:2px;">⚠️ 尚未建立緩衝區資料，此段金額為依站數比例粗估，僅供參考</div>` : "";
-          return `<div class="plan-leg"><div><span class="route-badge">${l.city} ${escapeHtml(l.routeDisplay)}</span> ${l.dirLabel}（往 ${escapeHtml(l.endName)}）</div><div style="margin-top:3px;"><strong>${escapeHtml(l.from)}</strong> → <strong>${escapeHtml(l.to)}</strong>（${l.stopsCount} 站，推估 ${l.fare.amount} 元）</div>${fbNote}</div>`;
+      const adj = new Map();
+      function addEdge(from, edge) {
+        if (!adj.has(from)) adj.set(from, []);
+        adj.get(from).push(edge);
+      }
+
+      for (const r of allRoutesList) {
+        const rd = getDisplayRouteName(r.name);
+        const addDirEdges = (dl, end, stops) => {
+          for (let i = 0; i < stops.length - 1; i++) {
+            const from = stops[i].name, to = stops[i + 1].name;
+            if (from === to) continue;
+            addEdge(from, {
+              type: "bus", from, to,
+              city: r.city, routeDisplay: rd, dirLabel: dl, endName: end || "終點",
+              totalStops: stops.length
+            });
+          }
+        };
+        addDirEdges("去程", r.destination, r.stopsGo);
+        addDirEdges("返程", r.departure, r.stopsBack);
+      }
+
+      const gridSize = 0.004;
+      const grid = new Map();
+      for (const [name, c] of stopCoordMap.entries()) {
+        const gx = Math.floor(c.lat / gridSize), gy = Math.floor(c.lng / gridSize);
+        const gk = `${gx}_${gy}`;
+        if (!grid.has(gk)) grid.set(gk, []);
+        grid.get(gk).push({ name, lat: c.lat, lng: c.lng });
+      }
+
+      const walkCache = new Map();
+      function getWalkEdges(stopName) {
+        if (walkCache.has(stopName)) return walkCache.get(stopName);
+        const res = [];
+        const c = stopCoordMap.get(stopName);
+        if (c) {
+          const gx = Math.floor(c.lat / gridSize), gy = Math.floor(c.lng / gridSize);
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              const bucket = grid.get(`${gx + dx}_${gy + dy}`);
+              if (!bucket) continue;
+              for (const other of bucket) {
+                if (other.name === stopName) continue;
+                const dist = Math.round(calcDistanceMeters(c.lat, c.lng, other.lat, other.lng));
+                if (dist <= WALK_TRANSFER_RADIUS_M) {
+                  const walkEst = Math.round(dist * 1.25);
+                  res.push({
+                    type: "walk", from: stopName, to: other.name,
+                    dist: walkEst, min: Math.max(1, Math.round(walkEst / 75))
+                  });
+                }
+              }
+            }
+          }
+        }
+        walkCache.set(stopName, res);
+        return res;
+      }
+
+      class MinHeap {
+        constructor() { this.a = []; }
+        push(item) {
+          this.a.push(item);
+          let i = this.a.length - 1;
+          while (i > 0) {
+            const p = (i - 1) >> 1;
+            if (this.a[p].cost <= this.a[i].cost) break;
+            [this.a[p], this.a[i]] = [this.a[i], this.a[p]];
+            i = p;
+          }
+        }
+        pop() {
+          if (!this.a.length) return null;
+          const top = this.a[0];
+          const last = this.a.pop();
+          if (this.a.length) {
+            this.a[0] = last;
+            let i = 0;
+            while (true) {
+              let l = i * 2 + 1, r = i * 2 + 2, s = i;
+              if (l < this.a.length && this.a[l].cost < this.a[s].cost) s = l;
+              if (r < this.a.length && this.a[r].cost < this.a[s].cost) s = r;
+              if (s === i) break;
+              [this.a[i], this.a[s]] = [this.a[s], this.a[i]];
+              i = s;
+            }
+          }
+          return top;
+        }
+        get size() { return this.a.length; }
+      }
+
+      function findBestPath(penalizedRoutes) {
+        const heap = new MinHeap();
+        const bestCost = new Map();
+        const prevMap = new Map();
+
+        for (const s of startStops) {
+          const sk = `${s}|START`;
+          bestCost.set(sk, 0);
+          heap.push({ stop: s, routeKey: "START", cost: 0 });
+        }
+
+        let targetState = null;
+        let iterations = 0;
+        const maxIterations = 80000;
+
+        while (heap.size > 0 && iterations++ < maxIterations) {
+          const cur = heap.pop();
+          const ck = `${cur.stop}|${cur.routeKey}`;
+          if (cur.cost > (bestCost.get(ck) ?? Infinity)) continue;
+          if (endStopsSet.has(cur.stop)) {
+            targetState = ck;
+            break;
+          }
+
+          const busEdges = adj.get(cur.stop) || [];
+          for (const e of busEdges) {
+            const rKey = `${e.city}_${e.routeDisplay}_${e.dirLabel}`;
+            const isTransfer = cur.routeKey !== "START" && cur.routeKey !== rKey;
+            const penalty = penalizedRoutes.has(rKey) ? 18 : 0;
+            const stepCost = 1 + (isTransfer ? 8 : 0) + penalty;
+            const nextCost = cur.cost + stepCost;
+            const nk = `${e.to}|${rKey}`;
+            if (nextCost < (bestCost.get(nk) ?? Infinity)) {
+              bestCost.set(nk, nextCost);
+              prevMap.set(nk, { prevKey: ck, edge: e });
+              heap.push({ stop: e.to, routeKey: rKey, cost: nextCost });
+            }
+          }
+
+          const walkEdges = getWalkEdges(cur.stop);
+          for (const w of walkEdges) {
+            if (cur.routeKey === "WALK") continue;
+            const walkCost = (w.dist / 100) * 3.5 + 1.5;
+            const nextCost = cur.cost + walkCost;
+            const nk = `${w.to}|WALK`;
+            if (nextCost < (bestCost.get(nk) ?? Infinity)) {
+              bestCost.set(nk, nextCost);
+              prevMap.set(nk, { prevKey: ck, edge: w });
+              heap.push({ stop: w.to, routeKey: "WALK", cost: nextCost });
+            }
+          }
+        }
+
+        if (!targetState) return null;
+
+        const rawEdges = [];
+        let k = targetState;
+        while (prevMap.has(k)) {
+          const info = prevMap.get(k);
+          rawEdges.push(info.edge);
+          k = info.prevKey;
+        }
+        rawEdges.reverse();
+
+        const legs = [];
+        let totalStops = 0, walkMeters = 0, busLegsCount = 0;
+        const usedRouteKeys = new Set();
+
+        for (const e of rawEdges) {
+          if (e.type === "walk") {
+            walkMeters += e.dist;
+            legs.push({ walk: true, from: e.from, to: e.to, dist: e.dist, min: e.min });
+          } else {
+            totalStops += 1;
+            usedRouteKeys.add(`${e.city}_${e.routeDisplay}_${e.dirLabel}`);
+            const last = legs[legs.length - 1];
+            if (last && !last.walk && last.city === e.city && last.routeDisplay === e.routeDisplay && last.dirLabel === e.dirLabel) {
+              last.to = e.to;
+              last.stopsCount += 1;
+            } else {
+              busLegsCount += 1;
+              legs.push({
+                city: e.city, routeDisplay: e.routeDisplay, dirLabel: e.dirLabel,
+                endName: e.endName, from: e.from, to: e.to, stopsCount: 1, totalStops: e.totalStops
+              });
+            }
+          }
+        }
+
+        legs.forEach((l) => {
+          if (!l.walk) l.fare = estimateLegFare(l.stopsCount, l.totalStops, fareType);
+        });
+
+        const signature = legs.map((l) => l.walk ? `W:${l.from}->${l.to}` : `B:${l.routeDisplay}:${l.from}->${l.to}`).join("|");
+        return {
+          signature,
+          usedRouteKeys,
+          transfers: Math.max(0, busLegsCount - 1),
+          totalStops,
+          walkMeters,
+          legs
+        };
+      }
+
+      setTimeout(() => {
+        const plans = [];
+        const seenSignatures = new Set();
+        const penalized = new Set();
+
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const p = findBestPath(penalized);
+          if (!p) break;
+          if (!seenSignatures.has(p.signature)) {
+            seenSignatures.add(p.signature);
+            plans.push(p);
+          }
+          for (const rk of p.usedRouteKeys) penalized.add(rk);
+        }
+
+        if (!plans.length) {
+          sc.textContent = `暫時找不到從「${rawStart}」到「${rawEnd}」的公車（含步行轉乘）路線，建議確認站名是否正確。`;
+          return;
+        }
+
+        sc.innerHTML = `已為你規劃 <strong>${plans.length}</strong> 條從「<strong>${escapeHtml(rawStart)}</strong>」到「<strong>${escapeHtml(rawEnd)}</strong>」的建議路線（不限轉乘次數，含步行轉乘）：`;
+        disc.style.display = "block";
+        le.innerHTML = plans.map((p, idx) => {
+          const totalFare = p.legs.reduce((sum, l) => sum + (l.fare ? l.fare.amount : 0), 0);
+          const tag = p.transfers === 0
+            ? (p.walkMeters > 0 ? `直達（含步行 ${p.walkMeters}m）` : "直達")
+            : (p.walkMeters > 0 ? `轉乘 ${p.transfers} 次（含步行 ${p.walkMeters}m）` : `同站轉乘 ${p.transfers} 次`);
+          const legsHtml = p.legs.map((l) => {
+            if (l.walk) return `<div class="plan-walk">🚶 步行約 ${l.dist} 公尺（約 ${l.min} 分鐘）前往「<strong>${escapeHtml(l.to)}</strong>」</div>`;
+            const fbNote = l.fare.isFallback ? `<div style="font-size:0.75rem;color:#fde68a;margin-top:2px;">⚠️ 尚未建立緩衝區資料，此段金額為依站數比例粗估，僅供參考</div>` : "";
+            return `<div class="plan-leg"><div><span class="route-badge">${l.city} ${escapeHtml(l.routeDisplay)}</span> ${l.dirLabel}（往 ${escapeHtml(l.endName)}）</div><div style="margin-top:3px;"><strong>${escapeHtml(l.from)}</strong> → <strong>${escapeHtml(l.to)}</strong>（${l.stopsCount} 站，推估 ${l.fare.amount} 元）</div>${fbNote}</div>`;
+          }).join("");
+          return `<div class="plan-card"><div class="plan-header"><div><strong>方案 ${idx + 1}</strong> <span class="dir-badge">${tag}</span></div><div style="font-size:0.9rem;font-weight:800;color:#38bdf8;">共 ${p.totalStops} 站・推估 ${totalFare} 元</div></div>${legsHtml}</div>`;
         }).join("");
-        return `<div class="plan-card"><div class="plan-header"><div><strong>方案 ${idx + 1}</strong> <span class="dir-badge">${tag}</span></div><div style="font-size:0.9rem;font-weight:800;color:#38bdf8;">共 ${p.totalStops} 站・推估 ${totalFare} 元</div></div>${legsHtml}</div>`;
-      }).join("");
+      }, 20);
     });
 
     checkBtn.addEventListener("click", runCheck);
