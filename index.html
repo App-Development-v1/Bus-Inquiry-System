@@ -125,14 +125,21 @@
     .dir-tab { flex: 1; padding: 10px 8px; font-size: 0.9rem; font-weight: 700; background: #0f172a; color: var(--muted); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; text-align: center; }
     .dir-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    .route-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .countdown-badge { font-size: 0.8rem; color: #fde68a; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 999px; padding: 4px 10px; font-weight: 700; white-space: nowrap; }
+
     .stop-timeline { display: flex; flex-direction: column; gap: 6px; }
     .stop-row {
       background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
     }
+    .stop-row:hover { border-color: var(--primary); }
     .stop-row.nearest { border-color: var(--warning); background: rgba(245, 158, 11, 0.1); }
     .stop-seq { font-size: 0.8rem; font-weight: 800; color: var(--muted); min-width: 24px; }
-    .stop-name { font-size: 0.96rem; font-weight: 700; flex: 1; }
+    .stop-name { font-size: 0.96rem; font-weight: 700; flex: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .reminder-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .reminder-tag.board { background: rgba(59, 130, 246, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.55); }
+    .reminder-tag.alight { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.55); }
 
     .plan-card { background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .plan-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
@@ -184,6 +191,12 @@
     .stat-box strong { display: block; color: #93c5fd; margin-bottom: 6px; }
     .preview-img { max-width: 100%; max-height: 200px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); }
 
+    .alert-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); z-index: 1200; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .alert-overlay.show { display: flex; }
+    .alert-box { width: 100%; max-width: 400px; background: var(--card); border: 2px solid var(--warning); border-radius: 18px; padding: 24px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); display: flex; flex-direction: column; gap: 14px; }
+    .alert-box h3 { font-size: 1.25rem; font-weight: 800; color: #fbbf24; }
+    .alert-box p { font-size: 1.02rem; line-height: 1.6; color: #f8fafc; }
+
     .maintenance-overlay { position: fixed; inset: 0; background: #0f172a; z-index: 999; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     .maintenance-overlay.show { display: flex; }
     .maintenance-box { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--warning); border-radius: 18px; padding: 28px 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -224,6 +237,72 @@
       <h2 style="font-size: 1.4rem; color: #fbbf24;">系統更新維護中</h2>
       <p style="font-size: 1.05rem; line-height: 1.6;">系統更新維護中，暫時無法使用，造成不便敬請見諒</p>
       <div id="maintenanceTimeText" class="maintenance-time-box"></div>
+    </div>
+  </div>
+
+  <!-- 內建持續提醒訊息框（需手動按「了解，謝謝提醒」） -->
+  <div id="reminderAlertOverlay" class="alert-overlay">
+    <div class="alert-box">
+      <div style="font-size: 2.6rem;">🔔</div>
+      <h3 id="reminderAlertTitle">到站提醒</h3>
+      <p id="reminderAlertMessage"></p>
+      <button id="reminderAlertConfirmBtn" class="btn-primary" type="button">了解，謝謝提醒</button>
+    </div>
+  </div>
+
+  <!-- 內建通用提示框（如：設定成功提示） -->
+  <div id="infoToastOverlay" class="alert-overlay">
+    <div class="alert-box" style="border-color: var(--success);">
+      <div style="font-size: 2.4rem;">✅</div>
+      <p id="infoToastMessage"></p>
+      <button id="infoToastCloseBtn" class="btn-primary" type="button" style="background: var(--success);">確定</button>
+    </div>
+  </div>
+
+  <!-- 設定上車/下車提醒 Modal -->
+  <div id="reminderModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>🔔 設定到站提醒</h2>
+        <button class="btn-small" type="button" onclick="closeModal('reminderModal')">關閉</button>
+      </div>
+      <div id="reminderTargetInfo" style="font-size:0.95rem; font-weight:700; color:#93c5fd;"></div>
+      <div class="dir-tabs">
+        <button id="remTabBoard" class="dir-tab active" type="button">上車提醒</button>
+        <button id="remTabAlight" class="dir-tab" type="button">下車提醒</button>
+      </div>
+      <div id="remBoardArea" class="field">
+        <label for="remBoardMinSelect">到站前幾分鐘提醒</label>
+        <select id="remBoardMinSelect">
+          <option value="5">5 分鐘前</option>
+          <option value="6">6 分鐘前</option>
+          <option value="7">7 分鐘前</option>
+          <option value="8">8 分鐘前</option>
+          <option value="9">9 分鐘前</option>
+          <option value="10" selected>10 分鐘前</option>
+          <option value="11">11 分鐘前</option>
+          <option value="12">12 分鐘前</option>
+          <option value="13">13 分鐘前</option>
+          <option value="14">14 分鐘前</option>
+          <option value="15">15 分鐘前</option>
+          <option value="16">16 分鐘前</option>
+          <option value="17">17 分鐘前</option>
+          <option value="18">18 分鐘前</option>
+          <option value="19">19 分鐘前</option>
+          <option value="20">20 分鐘前</option>
+        </select>
+      </div>
+      <div id="remAlightArea" class="field" style="display:none;">
+        <label for="remAlightDistSelect">距離該站幾公尺前提醒（需開啟定位）</label>
+        <select id="remAlightDistSelect">
+          <option value="500">500 公尺</option>
+          <option value="1000" selected>1000 公尺</option>
+          <option value="2000">2000 公尺</option>
+          <option value="3000">3000 公尺</option>
+          <option value="5000">5000 公尺</option>
+        </select>
+      </div>
+      <button id="confirmSetReminderBtn" class="btn-primary" type="button">確認設定提醒</button>
     </div>
   </div>
 
@@ -384,8 +463,12 @@
       </div>
 
       <div id="routeSearchResultCard" class="card" style="display:none;">
-        <div id="routeSearchTitle" style="font-size:1.15rem; font-weight:800; margin-bottom:10px;"></div>
+        <div class="route-header-row">
+          <div id="routeSearchTitle" style="font-size:1.15rem; font-weight:800;"></div>
+          <div id="routeRefreshCountdown" class="countdown-badge">20 秒後更新</div>
+        </div>
         <div id="routeSearchTabs" class="dir-tabs"></div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">點擊任一站牌可設定「上車提醒」或「下車提醒」</div>
         <div id="routeSearchStops" class="stop-timeline"></div>
       </div>
 
@@ -708,6 +791,11 @@
     const WALK_TRANSFER_RADIUS_M = 350;
     const AVG_MIN_PER_STOP = 2.2;
     const DEFAULT_WAIT_MIN = 6;
+    const REFRESH_INTERVAL_SEC = 20;
+
+    let refreshCountdownSec = REFRESH_INTERVAL_SEC;
+    let activeReminders = new Map(); // key: `${city}_${rid}_${gb}_${sid}` -> { type, threshold, city, rid, gb, sid, routeDisplay, stopName, lat, lng }
+    let pendingReminderTarget = null;
 
     function sendPushViaGas(payload) {
       fetch(GAS_PUSH_URL, {
@@ -759,6 +847,24 @@
 
     function openModal(id) { document.getElementById(id).classList.add("show"); }
     function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+    function showInfoToast(msg) {
+      document.getElementById("infoToastMessage").textContent = msg;
+      document.getElementById("infoToastOverlay").classList.add("show");
+    }
+    document.getElementById("infoToastCloseBtn").addEventListener("click", () => {
+      document.getElementById("infoToastOverlay").classList.remove("show");
+    });
+
+    function showReminderAlert(title, msg) {
+      document.getElementById("reminderAlertTitle").textContent = title;
+      document.getElementById("reminderAlertMessage").textContent = msg;
+      document.getElementById("reminderAlertOverlay").classList.add("show");
+      window.tahaNotify?.send(title, msg);
+    }
+    document.getElementById("reminderAlertConfirmBtn").addEventListener("click", () => {
+      document.getElementById("reminderAlertOverlay").classList.remove("show");
+    });
+
     function formatDisplayDateTime(str) {
       if (!str) return ""; const d = new Date(str); if (isNaN(d.getTime())) return String(str).replace(/:/g, "：");
       const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}：${p(d.getMinutes())}`;
@@ -896,11 +1002,112 @@
         const html = await getEtaHtml(slot.dataset.city, slot.dataset.rid, slot.dataset.sid, slot.dataset.goback, force);
         slot.innerHTML = html;
       }
+      refreshCountdownSec = REFRESH_INTERVAL_SEC;
+      updateCountdownBadge();
+    }
+
+    function updateCountdownBadge() {
+      const el = document.getElementById("routeRefreshCountdown");
+      if (el) el.textContent = `${refreshCountdownSec} 秒後更新`;
+    }
+
+    async function checkActiveReminders() {
+      if (!activeReminders.size) return;
+      let pos = null;
+      const needsGps = Array.from(activeReminders.values()).some((r) => r.type === "alight");
+      if (needsGps) {
+        try { pos = await getCurrentPositionAsync(); } catch {}
+      }
+      for (const [key, rem] of Array.from(activeReminders.entries())) {
+        if (rem.type === "board") {
+          const info = getCachedWaitMinutes(rem.city, rem.rid, rem.sid, rem.gb);
+          if (info.isLive && info.min <= rem.threshold) {
+            activeReminders.delete(key);
+            removeReminderBadgeFromDOM(key);
+            showReminderAlert("上車提醒", `公車還有${rem.threshold}分鐘到站，該準備上車囉！`);
+          }
+        } else if (rem.type === "alight" && pos && rem.lat && rem.lng) {
+          const dist = Math.round(calcDistanceMeters(pos.lat, pos.lng, rem.lat, rem.lng));
+          if (dist <= rem.threshold) {
+            activeReminders.delete(key);
+            removeReminderBadgeFromDOM(key);
+            showReminderAlert("下車提醒", `公車還有${rem.threshold}公尺到站，準備下車囉！`);
+          }
+        }
+      }
+    }
+
+    function removeReminderBadgeFromDOM(key) {
+      const el = document.querySelector(`[data-rem-badge-key="${key}"]`);
+      if (el) el.remove();
+    }
+
+    function renderReminderBadgesInRouteList() {
+      document.querySelectorAll(".stop-row[data-rem-key]").forEach((row) => {
+        const key = row.dataset.remKey;
+        const old = row.querySelector(".reminder-tag");
+        if (old) old.remove();
+        const rem = activeReminders.get(key);
+        if (rem) {
+          const tag = document.createElement("span");
+          tag.className = `reminder-tag ${rem.type}`;
+          tag.dataset.remBadgeKey = key;
+          tag.textContent = rem.type === "board" ? "上車提醒" : "下車提醒";
+          row.querySelector(".stop-name")?.appendChild(tag);
+        }
+      });
     }
 
     setInterval(() => {
-      if (document.visibilityState === "visible") refreshVisibleEtas(true);
-    }, 20000);
+      if (document.visibilityState !== "visible") return;
+      refreshCountdownSec--;
+      if (refreshCountdownSec <= 0) {
+        refreshCountdownSec = REFRESH_INTERVAL_SEC;
+        refreshVisibleEtas(true).then(checkActiveReminders);
+      } else {
+        updateCountdownBadge();
+      }
+    }, 1000);
+
+    // 提醒設定 Modal 事件
+    const remTabBoard = document.getElementById("remTabBoard");
+    const remTabAlight = document.getElementById("remTabAlight");
+    const remBoardArea = document.getElementById("remBoardArea");
+    const remAlightArea = document.getElementById("remAlightArea");
+    let currentRemType = "board";
+
+    remTabBoard.addEventListener("click", () => {
+      currentRemType = "board";
+      remTabBoard.classList.add("active"); remTabAlight.classList.remove("active");
+      remBoardArea.style.display = "flex"; remAlightArea.style.display = "none";
+    });
+    remTabAlight.addEventListener("click", () => {
+      currentRemType = "alight";
+      remTabAlight.classList.add("active"); remTabBoard.classList.remove("active");
+      remAlightArea.style.display = "flex"; remBoardArea.style.display = "none";
+    });
+
+    document.getElementById("confirmSetReminderBtn").addEventListener("click", () => {
+      if (!pendingReminderTarget) return;
+      const t = pendingReminderTarget;
+      const threshold = currentRemType === "board"
+        ? Number(document.getElementById("remBoardMinSelect").value)
+        : Number(document.getElementById("remAlightDistSelect").value);
+
+      activeReminders.set(t.key, {
+        ...t,
+        type: currentRemType,
+        threshold
+      });
+      closeModal("reminderModal");
+      renderReminderBadgesInRouteList();
+      if (currentRemType === "board") {
+        showInfoToast(`到站前${threshold}分鐘上車提醒設定成功`);
+      } else {
+        showInfoToast(`到站前${threshold}公尺下車提醒設定成功`);
+      }
+      checkActiveReminders();
+    });
 
     let routeMap = new Map(), allRoutesList = [], routeDisplayList = [], stopNameSet = new Set(), stopNameList = [], stopCoordMap = new Map();
     let lastQueryInfo = { dest: "", route: "" }, feedbackImgBase64 = "";
@@ -1402,8 +1609,10 @@
         const nearest = pos ? findNearestStopInList(stops, pos.lat, pos.lng) : null;
         list.innerHTML = stops.map((s, i) => {
           const isNearest = nearest && nearest.index === i;
-          return `<div class="stop-row ${isNearest ? "nearest" : ""}"><div class="stop-seq">${i + 1}</div><div class="stop-name">${escapeHtml(s.name)}${isNearest ? ` <span class="dir-badge">離你最近 ${nearest.dist}m</span>` : ""}</div><div class="eta-live-slot" data-city="${r.city}" data-rid="${r.id}" data-sid="${s.id}" data-goback="${gb}" style="min-width:68px;text-align:right;">...</div></div>`;
+          const remKey = `${r.city}_${r.id}_${gb}_${s.id}`;
+          return `<div class="stop-row ${isNearest ? "nearest" : ""}" data-rem-key="${remKey}" data-city="${r.city}" data-rid="${r.id}" data-gb="${gb}" data-sid="${s.id}" data-route-display="${escapeHtml(rd)}" data-stop-name="${escapeHtml(s.name)}" data-lat="${s.lat}" data-lng="${s.lng}"><div class="stop-seq">${i + 1}</div><div class="stop-name">${escapeHtml(s.name)}${isNearest ? ` <span class="dir-badge">離你最近 ${nearest.dist}m</span>` : ""}</div><div class="eta-live-slot" data-city="${r.city}" data-rid="${r.id}" data-sid="${s.id}" data-goback="${gb}" style="min-width:68px;text-align:right;">...</div></div>`;
         }).join("");
+        renderReminderBadgesInRouteList();
         refreshVisibleEtas(true);
       }
 
@@ -1412,6 +1621,42 @@
       renderDirection("0");
     }
     routeSearchBtn.addEventListener("click", runRouteSearch);
+
+    document.getElementById("routeSearchStops").addEventListener("click", (e) => {
+      const badge = e.target.closest(".reminder-tag");
+      if (badge) {
+        e.stopPropagation();
+        const key = badge.dataset.remBadgeKey;
+        if (confirm("是否要解除提醒？")) {
+          activeReminders.delete(key);
+          removeReminderBadgeFromDOM(key);
+        }
+        return;
+      }
+      const row = e.target.closest(".stop-row");
+      if (!row) return;
+      const key = row.dataset.remKey;
+      if (activeReminders.has(key)) {
+        if (confirm("是否要解除提醒？")) {
+          activeReminders.delete(key);
+          removeReminderBadgeFromDOM(key);
+        }
+        return;
+      }
+      pendingReminderTarget = {
+        key,
+        city: row.dataset.city,
+        rid: row.dataset.rid,
+        gb: row.dataset.gb,
+        sid: row.dataset.sid,
+        routeDisplay: row.dataset.routeDisplay,
+        stopName: row.dataset.stopName,
+        lat: parseFloat(row.dataset.lat) || 0,
+        lng: parseFloat(row.dataset.lng) || 0
+      };
+      document.getElementById("reminderTargetInfo").textContent = `${pendingReminderTarget.routeDisplay} — ${pendingReminderTarget.stopName}`;
+      openModal("reminderModal");
+    });
 
     findAllNearbyStopsBtn.addEventListener("click", async () => {
       const sc = document.getElementById("allNearbyStatusCard"), le = document.getElementById("allNearbyResultList");
