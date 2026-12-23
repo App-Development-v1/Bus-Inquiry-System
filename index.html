@@ -136,6 +136,7 @@
 
     .plan-card { background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .plan-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
+    .plan-time-range { font-size: 0.86rem; color: #cbd5e1; font-weight: 600; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px; }
     .plan-leg { background: #1e293b; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; line-height: 1.55; }
     .plan-walk { background: rgba(245, 158, 11, 0.12); border-left: 3px solid var(--warning); border-radius: 8px; padding: 8px 10px; font-size: 0.84rem; color: #fde68a; }
     .fare-note { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
@@ -445,7 +446,7 @@
       <div id="planStatusCard" class="card" style="display:none; font-size:0.9rem; color:#cbd5e1; line-height:1.5;"></div>
       <div id="planResultList" style="display: flex; flex-direction: column; gap: 12px;"></div>
       <div id="planFareDisclaimer" class="fare-note" style="display:none;">
-        <strong>車資推估提醒：</strong>以下車資金額係依路線公告段數與緩衝區規則<strong>推估，僅供參考</strong>；實際扣款請以刷卡機顯示為準（尚未計入雙北轉乘優惠、1200 定期票或各類專案折扣）。
+        <strong>車資與時間推估提醒：</strong>以下車資金額係依路線公告段數與緩衝區規則<strong>推估，僅供參考</strong>；實際扣款請以刷卡機顯示為準（尚未計入雙北轉乘優惠、1200 定期票或各類專案折扣）。預估時間係依即時到站資料、預設班距、平均行車速度與步行距離估算，實際時間視路況而定。
       </div>
 
       <button class="btn-secondary" data-open-feedback="路線規劃" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
@@ -705,6 +706,8 @@
 
     const FARE_RATES = { adult: 15, student: 12, concession: 8 };
     const WALK_TRANSFER_RADIUS_M = 350;
+    const AVG_MIN_PER_STOP = 2.2;
+    const DEFAULT_WAIT_MIN = 6;
 
     function sendPushViaGas(payload) {
       fetch(GAS_PUSH_URL, {
@@ -759,6 +762,10 @@
     function formatDisplayDateTime(str) {
       if (!str) return ""; const d = new Date(str); if (isNaN(d.getTime())) return String(str).replace(/:/g, "：");
       const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}：${p(d.getMinutes())}`;
+    }
+    function formatTimeHHMM(date) {
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(date.getHours())}:${p(date.getMinutes())}`;
     }
     function getCurrentDateTimeLocalValue() {
       const d = new Date(), p = (n) => String(n).padStart(2, "0");
@@ -857,6 +864,14 @@
         } catch { return null; }
       }
       return null;
+    }
+
+    function getCachedWaitMinutes(city, rid, sid, gb) {
+      const map = city === "台北市" ? etaCache.tpe : etaCache.ntp;
+      if (!map || !rid || !sid) return { min: DEFAULT_WAIT_MIN, isLive: false };
+      const est = map.has(`${rid}_${sid}_${gb}`) ? map.get(`${rid}_${sid}_${gb}`) : map.get(`${rid}_${sid}`);
+      if (est === undefined || est === null || isNaN(est) || est < 0) return { min: DEFAULT_WAIT_MIN, isLive: false };
+      return { min: Math.max(1, Math.ceil(est / 60)), isLive: true };
     }
 
     async function getEtaHtml(city, rid, sid, gb, force = false) {
@@ -1456,12 +1471,14 @@
       } catch { alert("無法取得定位，請確認已開啟定位權限。"); }
     });
 
-    runPlanBtn.addEventListener("click", () => {
+    runPlanBtn.addEventListener("click", async () => {
       const rawStart = planStartInput.value.trim(), rawEnd = planEndInput.value.trim();
       if (!rawStart || !rawEnd) { alert("請輸入起點與終點站牌"); return; }
       planStartSuggestions.style.display = "none"; planEndSuggestions.style.display = "none";
       const sc = document.getElementById("planStatusCard"), le = document.getElementById("planResultList"), disc = document.getElementById("planFareDisclaimer");
-      sc.style.display = "block"; sc.textContent = "正在計算不限轉乘次數的最佳公車路線..."; le.innerHTML = ""; disc.style.display = "none";
+      sc.style.display = "block"; sc.textContent = "正在更新即時到站資訊並計算總時間最短路線..."; le.innerHTML = ""; disc.style.display = "none";
+
+      await Promise.all([fetchEtaMap("台北市", false), fetchEtaMap("新北市", false)]);
 
       const ns = normalizeText(rawStart), ne = normalizeText(rawEnd);
       const fareType = document.getElementById("fareTypeSelect").value;
@@ -1481,19 +1498,20 @@
 
       for (const r of allRoutesList) {
         const rd = getDisplayRouteName(r.name);
-        const addDirEdges = (dl, end, stops) => {
+        const addDirEdges = (dl, gb, end, stops) => {
           for (let i = 0; i < stops.length - 1; i++) {
             const from = stops[i].name, to = stops[i + 1].name;
             if (from === to) continue;
             addEdge(from, {
-              type: "bus", from, to,
-              city: r.city, routeDisplay: rd, dirLabel: dl, endName: end || "終點",
+              type: "bus", from, to, fromStopId: stops[i].id,
+              city: r.city, routeId: r.id, goBack: gb,
+              routeDisplay: rd, dirLabel: dl, endName: end || "終點",
               totalStops: stops.length
             });
           }
         };
-        addDirEdges("去程", r.destination, r.stopsGo);
-        addDirEdges("返程", r.departure, r.stopsBack);
+        addDirEdges("去程", "0", r.destination, r.stopsGo);
+        addDirEdges("返程", "1", r.departure, r.stopsBack);
       }
 
       const gridSize = 0.004;
@@ -1580,7 +1598,7 @@
 
         let targetState = null;
         let iterations = 0;
-        const maxIterations = 80000;
+        const maxIterations = 90000;
 
         while (heap.size > 0 && iterations++ < maxIterations) {
           const cur = heap.pop();
@@ -1594,9 +1612,10 @@
           const busEdges = adj.get(cur.stop) || [];
           for (const e of busEdges) {
             const rKey = `${e.city}_${e.routeDisplay}_${e.dirLabel}`;
-            const isTransfer = cur.routeKey !== "START" && cur.routeKey !== rKey;
-            const penalty = penalizedRoutes.has(rKey) ? 18 : 0;
-            const stepCost = 1 + (isTransfer ? 8 : 0) + penalty;
+            const isBoarding = cur.routeKey === "START" || cur.routeKey === "WALK" || cur.routeKey !== rKey;
+            const waitMin = isBoarding ? getCachedWaitMinutes(e.city, e.routeId, e.fromStopId, e.goBack).min : 0;
+            const penalty = penalizedRoutes.has(rKey) ? 25 : 0;
+            const stepCost = AVG_MIN_PER_STOP + waitMin + penalty;
             const nextCost = cur.cost + stepCost;
             const nk = `${e.to}|${rKey}`;
             if (nextCost < (bestCost.get(nk) ?? Infinity)) {
@@ -1609,8 +1628,7 @@
           const walkEdges = getWalkEdges(cur.stop);
           for (const w of walkEdges) {
             if (cur.routeKey === "WALK") continue;
-            const walkCost = (w.dist / 100) * 3.5 + 1.5;
-            const nextCost = cur.cost + walkCost;
+            const nextCost = cur.cost + w.min;
             const nk = `${w.to}|WALK`;
             if (nextCost < (bestCost.get(nk) ?? Infinity)) {
               bestCost.set(nk, nextCost);
@@ -1633,11 +1651,13 @@
 
         const legs = [];
         let totalStops = 0, walkMeters = 0, busLegsCount = 0;
+        let totalWaitMin = 0, totalRideMin = 0, totalWalkMin = 0;
         const usedRouteKeys = new Set();
 
         for (const e of rawEdges) {
           if (e.type === "walk") {
             walkMeters += e.dist;
+            totalWalkMin += e.min;
             legs.push({ walk: true, from: e.from, to: e.to, dist: e.dist, min: e.min });
           } else {
             totalStops += 1;
@@ -1648,18 +1668,26 @@
               last.stopsCount += 1;
             } else {
               busLegsCount += 1;
+              const waitInfo = getCachedWaitMinutes(e.city, e.routeId, e.fromStopId, e.goBack);
+              totalWaitMin += waitInfo.min;
               legs.push({
                 city: e.city, routeDisplay: e.routeDisplay, dirLabel: e.dirLabel,
-                endName: e.endName, from: e.from, to: e.to, stopsCount: 1, totalStops: e.totalStops
+                endName: e.endName, from: e.from, to: e.to, stopsCount: 1, totalStops: e.totalStops,
+                waitMin: waitInfo.min, waitIsLive: waitInfo.isLive
               });
             }
           }
         }
 
         legs.forEach((l) => {
-          if (!l.walk) l.fare = estimateLegFare(l.stopsCount, l.totalStops, fareType);
+          if (!l.walk) {
+            l.rideMin = Math.max(1, Math.round(l.stopsCount * AVG_MIN_PER_STOP));
+            totalRideMin += l.rideMin;
+            l.fare = estimateLegFare(l.stopsCount, l.totalStops, fareType);
+          }
         });
 
+        const totalTimeMin = Math.max(1, Math.round(totalWaitMin + totalRideMin + totalWalkMin));
         const signature = legs.map((l) => l.walk ? `W:${l.from}->${l.to}` : `B:${l.routeDisplay}:${l.from}->${l.to}`).join("|");
         return {
           signature,
@@ -1667,6 +1695,10 @@
           transfers: Math.max(0, busLegsCount - 1),
           totalStops,
           walkMeters,
+          totalTimeMin,
+          totalWaitMin,
+          totalRideMin,
+          totalWalkMin,
           legs
         };
       }
@@ -1686,24 +1718,33 @@
           for (const rk of p.usedRouteKeys) penalized.add(rk);
         }
 
+        plans.sort((a, b) => a.totalTimeMin - b.totalTimeMin);
+
         if (!plans.length) {
           sc.textContent = `暫時找不到從「${rawStart}」到「${rawEnd}」的公車（含步行轉乘）路線，建議確認站名是否正確。`;
           return;
         }
 
-        sc.innerHTML = `已為你規劃 <strong>${plans.length}</strong> 條從「<strong>${escapeHtml(rawStart)}</strong>」到「<strong>${escapeHtml(rawEnd)}</strong>」的建議路線（不限轉乘次數，含步行轉乘）：`;
+        const now = new Date();
+        sc.innerHTML = `已為你依<strong>總時間最短</strong>排序規劃 <strong>${plans.length}</strong> 條路線：`;
         disc.style.display = "block";
         le.innerHTML = plans.map((p, idx) => {
           const totalFare = p.legs.reduce((sum, l) => sum + (l.fare ? l.fare.amount : 0), 0);
           const tag = p.transfers === 0
-            ? (p.walkMeters > 0 ? `直達（含步行 ${p.walkMeters}m）` : "直達")
-            : (p.walkMeters > 0 ? `轉乘 ${p.transfers} 次（含步行 ${p.walkMeters}m）` : `同站轉乘 ${p.transfers} 次`);
+            ? (p.walkMeters > 0 ? `直達（步行轉乘約 ${p.walkMeters} 公尺）` : "直達")
+            : (p.walkMeters > 0 ? `步行轉乘（約 ${p.walkMeters} 公尺）` : "同站轉乘");
+          const startStr = formatTimeHHMM(now);
+          const arriveDate = new Date(now.getTime() + p.totalTimeMin * 60000);
+          const arriveStr = formatTimeHHMM(arriveDate);
+
           const legsHtml = p.legs.map((l) => {
             if (l.walk) return `<div class="plan-walk">🚶 步行約 ${l.dist} 公尺（約 ${l.min} 分鐘）前往「<strong>${escapeHtml(l.to)}</strong>」</div>`;
             const fbNote = l.fare.isFallback ? `<div style="font-size:0.75rem;color:#fde68a;margin-top:2px;">⚠️ 尚未建立緩衝區資料，此段金額為依站數比例粗估，僅供參考</div>` : "";
-            return `<div class="plan-leg"><div><span class="route-badge">${l.city} ${escapeHtml(l.routeDisplay)}</span> ${l.dirLabel}（往 ${escapeHtml(l.endName)}）</div><div style="margin-top:3px;"><strong>${escapeHtml(l.from)}</strong> → <strong>${escapeHtml(l.to)}</strong>（${l.stopsCount} 站，推估 ${l.fare.amount} 元）</div>${fbNote}</div>`;
+            const waitLabel = l.waitIsLive ? `即時等車約 ${l.waitMin} 分` : `班距估等 ${l.waitMin} 分`;
+            return `<div class="plan-leg"><div><span class="route-badge">${l.city} ${escapeHtml(l.routeDisplay)}</span> ${l.dirLabel}（往 ${escapeHtml(l.endName)}）</div><div style="margin-top:3px;"><strong>${escapeHtml(l.from)}</strong> → <strong>${escapeHtml(l.to)}</strong>（${l.stopsCount} 站，約 ${l.rideMin} 分＋${waitLabel}・推估 ${l.fare.amount} 元）</div>${fbNote}</div>`;
           }).join("");
-          return `<div class="plan-card"><div class="plan-header"><div><strong>方案 ${idx + 1}</strong> <span class="dir-badge">${tag}</span></div><div style="font-size:0.9rem;font-weight:800;color:#38bdf8;">共 ${p.totalStops} 站・推估 ${totalFare} 元</div></div>${legsHtml}</div>`;
+
+          return `<div class="plan-card"><div class="plan-header"><div><strong>方案 ${idx + 1}</strong> <span class="dir-badge">${tag}</span></div><div style="font-size:0.9rem;font-weight:800;color:#38bdf8;">約 ${p.totalTimeMin} 分・推估 ${totalFare} 元</div></div><div class="plan-time-range">🕒 預估時間：${startStr} ～ ${arriveStr}（共 ${p.totalStops} 站）</div>${legsHtml}</div>`;
         }).join("");
       }, 20);
     });
