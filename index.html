@@ -571,6 +571,7 @@
     const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
     const USER_NICKNAME_KEY = "tahaBusNicknameV1";
+    const SEEN_NOTICES_KEY = "tahaSeenNoticeIdsV1";
     const urlParams = new URLSearchParams(location.search);
     const isPreviewMode = urlParams.get("mode") === "preview";
     const returnAdminUrl = urlParams.get("return") || "./admin.html";
@@ -817,24 +818,41 @@
       listEl.innerHTML = items.map((n, idx) => `<div class="list-item"><div class="list-item-main">${buildExpandableNoticeHtml(n.content, `user-${idx}`)}<div class="list-meta">${escapeHtml(formatDisplayDateTime(n.timeRaw || n.time) || n.time || "")}</div></div></div>`).join("");
     }
 
+    function getSeenNoticeIds() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SEEN_NOTICES_KEY) || "[]");
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        return new Set();
+      }
+    }
+    function markNoticesAsSeen(ids) {
+      const seen = getSeenNoticeIds();
+      ids.forEach((id) => seen.add(id));
+      localStorage.setItem(SEEN_NOTICES_KEY, JSON.stringify(Array.from(seen)));
+      document.getElementById("noticeDot").classList.remove("show");
+    }
+    function updateNoticeDot(data) {
+      if (!data) {
+        document.getElementById("noticeDot").classList.remove("show");
+        return;
+      }
+      const ids = Object.keys(data);
+      if (document.getElementById("noticeModal").classList.contains("show")) {
+        markNoticesAsSeen(ids);
+        return;
+      }
+      const seen = getSeenNoticeIds();
+      const hasUnread = ids.some((id) => !seen.has(id));
+      document.getElementById("noticeDot").classList.toggle("show", hasUnread);
+    }
+
     if (!isPreviewMode) { fbGet("maintenance").then(applyMaintenanceState).catch(() => {}); fbListen("maintenance", applyMaintenanceState); }
 
-    let knownNoticeIds = null;
-    fbGet("notices").then((data) => {
-      knownNoticeIds = new Set(data ? Object.keys(data) : []);
-      if (knownNoticeIds.size > 0) document.getElementById("noticeDot").classList.add("show");
-    }).catch(() => {});
+    fbGet("notices").then(updateNoticeDot).catch(() => {});
     fbListen("notices", (data) => {
       if (document.getElementById("noticeModal").classList.contains("show")) renderUserNotices(data);
-      if (data) {
-        const ids = Object.keys(data);
-        if (knownNoticeIds) {
-          for (const id of ids) {
-            if (!knownNoticeIds.has(id)) { document.getElementById("noticeDot").classList.add("show"); break; }
-          }
-        }
-        knownNoticeIds = new Set(ids);
-      }
+      updateNoticeDot(data);
     });
 
     fbListen("feedbacks", () => {
@@ -1069,7 +1087,13 @@
     document.getElementById("openNoticeBtn").addEventListener("click", async () => {
       document.getElementById("noticeDot").classList.remove("show"); openModal("noticeModal");
       const listEl = document.getElementById("userNoticeList"); listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">載入中...</div>`;
-      try { renderUserNotices(await fbGet("notices")); } catch { listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`; }
+      try {
+        const data = await fbGet("notices");
+        renderUserNotices(data);
+        if (data) markNoticesAsSeen(Object.keys(data));
+      } catch {
+        listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`;
+      }
     });
 
     const feedbackText = document.getElementById("feedbackText"), feedbackCount = document.getElementById("feedbackCount");
