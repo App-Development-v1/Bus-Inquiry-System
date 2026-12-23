@@ -97,9 +97,9 @@
     .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; position: relative; }
     .field:last-child { margin-bottom: 0; }
     label { font-size: 0.92rem; font-weight: 600; color: #cbd5e1; }
-    input[type="text"], textarea { width: 100%; padding: 12px 14px; font-size: 1rem; border-radius: 12px; border: 1px solid var(--border); background: #0f172a; color: var(--text); outline: none; transition: border-color 0.2s; }
+    input[type="text"], textarea, select { width: 100%; padding: 12px 14px; font-size: 1rem; border-radius: 12px; border: 1px solid var(--border); background: #0f172a; color: var(--text); outline: none; transition: border-color 0.2s; }
     textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
-    input:focus, textarea:focus { border-color: var(--primary); }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
 
     .fav-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
     .fav-chip { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; border-radius: 999px; padding: 4px 10px; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
@@ -120,6 +120,25 @@
     .btn-primary:disabled { background: #475569; cursor: not-allowed; }
     .btn-secondary { width: 100%; padding: 11px; font-size: 0.95rem; font-weight: 600; color: #e2e8f0; background: #334155; border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; }
     .btn-danger { width: 100%; padding: 12px; font-size: 0.95rem; font-weight: 700; color: #fff; background: #dc2626; border: none; border-radius: 10px; cursor: pointer; }
+
+    .dir-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .dir-tab { flex: 1; padding: 10px 8px; font-size: 0.9rem; font-weight: 700; background: #0f172a; color: var(--muted); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; text-align: center; }
+    .dir-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .stop-timeline { display: flex; flex-direction: column; gap: 6px; }
+    .stop-row {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .stop-row.nearest { border-color: var(--warning); background: rgba(245, 158, 11, 0.1); }
+    .stop-seq { font-size: 0.8rem; font-weight: 800; color: var(--muted); min-width: 24px; }
+    .stop-name { font-size: 0.96rem; font-weight: 700; flex: 1; }
+
+    .plan-card { background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .plan-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
+    .plan-leg { background: #1e293b; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; line-height: 1.55; }
+    .plan-walk { background: rgba(245, 158, 11, 0.12); border-left: 3px solid var(--warning); border-radius: 8px; padding: 8px 10px; font-size: 0.84rem; color: #fde68a; }
+    .fare-note { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
 
     .notice-body.collapsed { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .notice-expand-btn { background: none; border: none; color: #60a5fa; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 4px 0 0; display: inline-block; }
@@ -251,6 +270,30 @@
         </div>
       </div>
 
+      <div class="mode-card" id="goMode3Btn">
+        <div class="mode-icon">🚌</div>
+        <div class="mode-info">
+          <h3>路線搜尋</h3>
+          <p>輸入公車號碼，切換去程與返程，完整檢視沿途站牌與即時到站時間。</p>
+        </div>
+      </div>
+
+      <div class="mode-card" id="goMode4Btn">
+        <div class="mode-icon">📌</div>
+        <div class="mode-info">
+          <h3>附近站牌</h3>
+          <p>免輸入目的地，一鍵定位找出離你最近的 5 個站牌與所有行經公車路線。</p>
+        </div>
+      </div>
+
+      <div class="mode-card" id="goMode5Btn">
+        <div class="mode-icon">🗺️</div>
+        <div class="mode-info">
+          <h3>路線規劃</h3>
+          <p>輸入起點與終點，規劃純公車直達或轉乘路線（含步行轉乘與預估車資）。</p>
+        </div>
+      </div>
+
       <div class="card hint-box">
         <strong>小提醒：</strong><br />
         • 點上方「👤 登入同步」輸入暱稱即可跨裝置收藏常用目的地與回報問題。<br />
@@ -263,7 +306,7 @@
     <div id="mode1View" style="display: none; flex-direction: column; gap: 14px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
-        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">模式一：目的地站牌查詢</span>
+        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">目的地站牌查詢</span>
       </div>
 
       <div class="card">
@@ -295,13 +338,13 @@
         <button id="openFeedbackBtn" class="btn-secondary" data-open-feedback="模式一查詢結果" type="button">💬 回報錯誤 / 提供建議</button>
       </div>
 
-      <button id="mode1FooterFeedbackBtn" class="btn-secondary" data-open-feedback="模式一：目的地站牌查詢" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
+      <button id="mode1FooterFeedbackBtn" class="btn-secondary" data-open-feedback="目的地站牌查詢" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
     </div>
 
     <div id="mode2View" style="display: none; flex-direction: column; gap: 14px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
-        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">模式二：鄰近站點查詢</span>
+        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">鄰近站點查詢</span>
       </div>
 
       <div class="card">
@@ -321,7 +364,91 @@
       <div id="nearbyStatusCard" class="card" style="display:none; font-size:0.9rem; color:#cbd5e1; line-height:1.5;"></div>
       <div id="nearbyResultList" style="display: flex; flex-direction: column; gap: 10px;"></div>
 
-      <button class="btn-secondary" data-open-feedback="模式二：鄰近站點查詢" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
+      <button class="btn-secondary" data-open-feedback="鄰近站點查詢" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
+    </div>
+
+    <div id="mode3View" style="display: none; flex-direction: column; gap: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
+        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">路線搜尋</span>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="routeSearchInput">公車號碼</label>
+          <input id="routeSearchInput" type="text" placeholder="例如：307、棕11、236、幹線" autocomplete="off" />
+          <div id="routeSearchSuggestions" class="suggestions"></div>
+        </div>
+        <button id="routeSearchBtn" class="btn-primary" type="button" disabled>搜尋路線站序</button>
+      </div>
+
+      <div id="routeSearchResultCard" class="card" style="display:none;">
+        <div id="routeSearchTitle" style="font-size:1.15rem; font-weight:800; margin-bottom:10px;"></div>
+        <div id="routeSearchTabs" class="dir-tabs"></div>
+        <div id="routeSearchStops" class="stop-timeline"></div>
+      </div>
+
+      <button class="btn-secondary" data-open-feedback="路線搜尋" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
+    </div>
+
+    <div id="mode4View" style="display: none; flex-direction: column; gap: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
+        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">附近站牌</span>
+      </div>
+
+      <div class="card">
+        <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.5; margin-bottom:12px;">點擊下方按鈕取得目前位置，系統將自動找出離你最近的 5 個站牌，並列出所有行經的公車路線與即時到站時間。</p>
+        <button id="findAllNearbyStopsBtn" class="btn-primary" type="button" disabled>📌 定位並搜尋附近 5 個站牌</button>
+      </div>
+
+      <div id="allNearbyStatusCard" class="card" style="display:none; font-size:0.9rem; color:#cbd5e1; line-height:1.5;"></div>
+      <div id="allNearbyResultList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+
+      <button class="btn-secondary" data-open-feedback="附近站牌" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
+    </div>
+
+    <div id="mode5View" style="display: none; flex-direction: column; gap: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
+        <span style="font-size: 0.88rem; color: var(--muted); font-weight: 600;">路線規劃</span>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label for="planStartInput">起點站牌</label>
+            <button id="planUseGpsBtn" class="btn-small" type="button">📍 帶入最近站牌</button>
+          </div>
+          <input id="planStartInput" type="text" placeholder="輸入起點站牌或按右上角定位" autocomplete="off" />
+          <div id="planStartSuggestions" class="suggestions"></div>
+        </div>
+
+        <div class="field">
+          <label for="planEndInput">終點站牌</label>
+          <input id="planEndInput" type="text" placeholder="例如：台北車站、市政府、景美" autocomplete="off" />
+          <div id="planEndSuggestions" class="suggestions"></div>
+        </div>
+
+        <div class="field">
+          <label for="fareTypeSelect">票種（用於推估車資）</label>
+          <select id="fareTypeSelect">
+            <option value="adult">全票（15 元／段）</option>
+            <option value="student">學生票（12 元／段）</option>
+            <option value="concession">優待票（8 元／段）</option>
+          </select>
+        </div>
+
+        <button id="runPlanBtn" class="btn-primary" type="button" disabled>🗺️ 開始規劃路線</button>
+      </div>
+
+      <div id="planStatusCard" class="card" style="display:none; font-size:0.9rem; color:#cbd5e1; line-height:1.5;"></div>
+      <div id="planResultList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+      <div id="planFareDisclaimer" class="fare-note" style="display:none;">
+        <strong>車資推估提醒：</strong>以下車資金額係依路線公告段數與緩衝區規則<strong>推估，僅供參考</strong>；實際扣款請以刷卡機顯示為準（尚未計入雙北轉乘優惠、1200 定期票或各類專案折扣）。
+      </div>
+
+      <button class="btn-secondary" data-open-feedback="路線規劃" type="button" style="margin-top: 0;">💬 回報錯誤 / 提供建議</button>
     </div>
   </div>
 
@@ -574,7 +701,10 @@
     const SEEN_NOTICES_KEY = "tahaSeenNoticeIdsV1";
     const urlParams = new URLSearchParams(location.search);
     const isPreviewMode = urlParams.get("mode") === "preview";
-    const returnAdminUrl = urlParams.get("return") || "./admin.html";
+    const returnAdminUrl = urlParams.get("return") || "./index.html";
+
+    const FARE_RATES = { adult: 15, student: 12, concession: 8 };
+    const WALK_TRANSFER_RADIUS_M = 350;
 
     function sendPushViaGas(payload) {
       fetch(GAS_PUSH_URL, {
@@ -732,18 +862,16 @@
     async function getEtaHtml(city, rid, sid, gb, force = false) {
       if (!rid || !sid) return "";
       const map = await fetchEtaMap(city, force);
-      if (!map) return `<div class="eta-text inactive">🕒 目前暫無即時到站資料</div>`;
+      if (!map) return `<div class="eta-text inactive">🕒 暫無資料</div>`;
       const est = map.has(`${rid}_${sid}_${gb}`) ? map.get(`${rid}_${sid}_${gb}`) : map.get(`${rid}_${sid}`);
-      if (est === undefined || est === null || isNaN(est) || est === -99) {
-        return `<div class="eta-text inactive">🕒 目前暫無即時到站資料</div>`;
-      }
-      if (est === -1) return `<div class="eta-text inactive">🕒 尚未發車</div>`;
-      if (est === -2) return `<div class="eta-text inactive">🕒 交管不停靠</div>`;
-      if (est === -3) return `<div class="eta-text inactive">🕒 末班車已過</div>`;
-      if (est === -4) return `<div class="eta-text inactive">🕒 今日未營運</div>`;
-      if (est < 0) return `<div class="eta-text inactive">🕒 目前無發車資訊</div>`;
-      if (est <= 60) return `<div class="eta-text arriving">🕒 最近班次進站中</div>`;
-      return `<div class="eta-text">🕒 最近班次預估還有 ${Math.ceil(est / 60)} 分鐘到站</div>`;
+      if (est === undefined || est === null || isNaN(est) || est === -99) return `<div class="eta-text inactive">🕒 暫無資料</div>`;
+      if (est === -1) return `<div class="eta-text inactive">尚未發車</div>`;
+      if (est === -2) return `<div class="eta-text inactive">交管不停靠</div>`;
+      if (est === -3) return `<div class="eta-text inactive">末班車已過</div>`;
+      if (est === -4) return `<div class="eta-text inactive">今日未營運</div>`;
+      if (est < 0) return `<div class="eta-text inactive">無發車資訊</div>`;
+      if (est <= 60) return `<div class="eta-text arriving">進站中</div>`;
+      return `<div class="eta-text">約 ${Math.ceil(est / 60)} 分</div>`;
     }
 
     async function refreshVisibleEtas(force = false) {
@@ -756,20 +884,24 @@
     }
 
     setInterval(() => {
-      if (document.visibilityState === "visible") {
-        refreshVisibleEtas(true);
-      }
+      if (document.visibilityState === "visible") refreshVisibleEtas(true);
     }, 20000);
 
-    let routeMap = new Map(), allRoutesList = [], routeDisplayList = [], stopNameSet = new Set(), stopNameList = [];
+    let routeMap = new Map(), allRoutesList = [], routeDisplayList = [], stopNameSet = new Set(), stopNameList = [], stopCoordMap = new Map();
     let lastQueryInfo = { dest: "", route: "" }, feedbackImgBase64 = "";
     let currentUserNickname = localStorage.getItem(USER_NICKNAME_KEY) || "", userFavorites = [];
+    let activeKeyboardInput = null;
 
     const statusDot = document.getElementById("statusDot"), statusText = document.getElementById("statusText"), refreshBtn = document.getElementById("refreshBtn");
     const destInput = document.getElementById("destInput"), destSuggestions = document.getElementById("destSuggestions");
     const routeInput = document.getElementById("routeInput"), routeSuggestions = document.getElementById("routeSuggestions");
     const checkBtn = document.getElementById("checkBtn"), nearbyDestInput = document.getElementById("nearbyDestInput");
     const nearbyDestSuggestions = document.getElementById("nearbyDestSuggestions"), findNearbyBtn = document.getElementById("findNearbyBtn");
+    const routeSearchInput = document.getElementById("routeSearchInput"), routeSearchSuggestions = document.getElementById("routeSearchSuggestions"), routeSearchBtn = document.getElementById("routeSearchBtn");
+    const findAllNearbyStopsBtn = document.getElementById("findAllNearbyStopsBtn");
+    const planStartInput = document.getElementById("planStartInput"), planStartSuggestions = document.getElementById("planStartSuggestions");
+    const planEndInput = document.getElementById("planEndInput"), planEndSuggestions = document.getElementById("planEndSuggestions");
+    const runPlanBtn = document.getElementById("runPlanBtn");
     const resultCard = document.getElementById("resultCard"), resultIcon = document.getElementById("resultIcon");
     const resultTitle = document.getElementById("resultTitle"), resultSubtitle = document.getElementById("resultSubtitle");
     const resultGpsTip = document.getElementById("resultGpsTip"), resultDetail = document.getElementById("resultDetail");
@@ -780,19 +912,29 @@
     function clearMode2Result() { document.getElementById("nearbyStatusCard").style.display = "none"; document.getElementById("nearbyResultList").innerHTML = ""; }
 
     function switchView(v) {
+      hideKeyboard();
       if (v === "home") {
-        destInput.value = ""; routeInput.value = ""; nearbyDestInput.value = "";
-        destSuggestions.style.display = "none"; routeSuggestions.style.display = "none"; nearbyDestSuggestions.style.display = "none";
-        hideKeyboard(); clearMode1Result(); clearMode2Result();
+        destInput.value = ""; routeInput.value = ""; nearbyDestInput.value = ""; routeSearchInput.value = "";
+        destSuggestions.style.display = "none"; routeSuggestions.style.display = "none"; nearbyDestSuggestions.style.display = "none"; routeSearchSuggestions.style.display = "none";
+        clearMode1Result(); clearMode2Result();
+        document.getElementById("routeSearchResultCard").style.display = "none";
+        document.getElementById("allNearbyStatusCard").style.display = "none";
+        document.getElementById("allNearbyResultList").innerHTML = "";
+        document.getElementById("planStatusCard").style.display = "none";
+        document.getElementById("planResultList").innerHTML = "";
+        document.getElementById("planFareDisclaimer").style.display = "none";
       }
-      document.getElementById("homeView").style.display = v === "home" ? "flex" : "none";
-      document.getElementById("mode1View").style.display = v === "mode1" ? "flex" : "none";
-      document.getElementById("mode2View").style.display = v === "mode2" ? "flex" : "none";
+      ["homeView", "mode1View", "mode2View", "mode3View", "mode4View", "mode5View"].forEach((id) => {
+        document.getElementById(id).style.display = id === `${v}View` ? "flex" : "none";
+      });
       window.scrollTo(0, 0);
     }
 
     document.getElementById("goMode1Btn").addEventListener("click", () => switchView("mode1"));
     document.getElementById("goMode2Btn").addEventListener("click", () => switchView("mode2"));
+    document.getElementById("goMode3Btn").addEventListener("click", () => switchView("mode3"));
+    document.getElementById("goMode4Btn").addEventListener("click", () => switchView("mode4"));
+    document.getElementById("goMode5Btn").addEventListener("click", () => switchView("mode5"));
 
     function applyMaintenanceState(maint) {
       if (isPreviewMode) return;
@@ -819,45 +961,25 @@
     }
 
     function getSeenNoticeIds() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(SEEN_NOTICES_KEY) || "[]");
-        return new Set(Array.isArray(parsed) ? parsed : []);
-      } catch {
-        return new Set();
-      }
+      try { const parsed = JSON.parse(localStorage.getItem(SEEN_NOTICES_KEY) || "[]"); return new Set(Array.isArray(parsed) ? parsed : []); } catch { return new Set(); }
     }
     function markNoticesAsSeen(ids) {
-      const seen = getSeenNoticeIds();
-      ids.forEach((id) => seen.add(id));
+      const seen = getSeenNoticeIds(); ids.forEach((id) => seen.add(id));
       localStorage.setItem(SEEN_NOTICES_KEY, JSON.stringify(Array.from(seen)));
       document.getElementById("noticeDot").classList.remove("show");
     }
     function updateNoticeDot(data) {
-      if (!data) {
-        document.getElementById("noticeDot").classList.remove("show");
-        return;
-      }
+      if (!data) { document.getElementById("noticeDot").classList.remove("show"); return; }
       const ids = Object.keys(data);
-      if (document.getElementById("noticeModal").classList.contains("show")) {
-        markNoticesAsSeen(ids);
-        return;
-      }
+      if (document.getElementById("noticeModal").classList.contains("show")) { markNoticesAsSeen(ids); return; }
       const seen = getSeenNoticeIds();
-      const hasUnread = ids.some((id) => !seen.has(id));
-      document.getElementById("noticeDot").classList.toggle("show", hasUnread);
+      document.getElementById("noticeDot").classList.toggle("show", ids.some((id) => !seen.has(id)));
     }
 
     if (!isPreviewMode) { fbGet("maintenance").then(applyMaintenanceState).catch(() => {}); fbListen("maintenance", applyMaintenanceState); }
-
     fbGet("notices").then(updateNoticeDot).catch(() => {});
-    fbListen("notices", (data) => {
-      if (document.getElementById("noticeModal").classList.contains("show")) renderUserNotices(data);
-      updateNoticeDot(data);
-    });
-
-    fbListen("feedbacks", () => {
-      if (document.getElementById("feedbackModal").classList.contains("show")) loadUserFeedbackHistory();
-    });
+    fbListen("notices", (data) => { if (document.getElementById("noticeModal").classList.contains("show")) renderUserNotices(data); updateNoticeDot(data); });
+    fbListen("feedbacks", () => { if (document.getElementById("feedbackModal").classList.contains("show")) loadUserFeedbackHistory(); });
 
     const loginStatusBtn = document.getElementById("loginStatusBtn");
     async function syncUserFavorites() {
@@ -906,37 +1028,48 @@
 
     const isMobileOrTablet = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
     function applyInputMode() {
-      if (isMobileOrTablet()) { routeInput.setAttribute("readonly", "readonly"); routeInput.setAttribute("inputmode", "none"); }
-      else { routeInput.removeAttribute("readonly"); routeInput.removeAttribute("inputmode"); hideKeyboard(); }
+      [routeInput, routeSearchInput].forEach((el) => {
+        if (isMobileOrTablet()) { el.setAttribute("readonly", "readonly"); el.setAttribute("inputmode", "none"); }
+        else { el.removeAttribute("readonly"); el.removeAttribute("inputmode"); }
+      });
+      if (!isMobileOrTablet()) hideKeyboard();
     }
-    function showKeyboard() {
+    function showKeyboardFor(targetInput, sugUpdater) {
       if (!isMobileOrTablet()) return;
+      activeKeyboardInput = { el: targetInput, update: sugUpdater };
       busKeyboard.classList.add("show"); document.body.classList.add("kb-open");
-      destSuggestions.style.display = "none"; updateRouteSuggestions();
-      setTimeout(() => { routeInput.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+      destSuggestions.style.display = "none"; sugUpdater();
+      setTimeout(() => { targetInput.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
     }
     function hideKeyboard() {
       busKeyboard.classList.remove("show");
       document.body.classList.remove("kb-open");
       kbMoreDrawer.classList.remove("show");
+      activeKeyboardInput = null;
     }
     window.addEventListener("resize", applyInputMode); applyInputMode();
     function setStatus(type, msg) { statusDot.className = "status-dot"; if (type === "ready") statusDot.classList.add("ready"); if (type === "error") statusDot.classList.add("error"); statusText.textContent = msg; }
 
     function buildIndex(rawBundle) {
-      routeMap = new Map(); allRoutesList = []; stopNameSet = new Set();
+      routeMap = new Map(); allRoutesList = []; stopNameSet = new Set(); stopCoordMap = new Map();
       const proc = (city, rj, sj) => {
         const routes = rj?.BusInfo || rj?.busInfo || [], stops = sj?.BusInfo || sj?.busInfo || [], byId = new Map();
         for (const r of routes) {
           const rid = String(r.Id ?? r.routeId ?? r.id ?? ""), rn = r.nameZh || r.routeName || r.name || "";
           if (!rid || !rn) continue;
-          byId.set(rid, { city, id: rid, name: rn, normName: normalizeText(rn), departure: r.departureZh || "", destination: r.destinationZh || "", stopsGo: [], stopsBack: [] });
+          byId.set(rid, {
+            city, id: rid, name: rn, normName: normalizeText(rn),
+            departure: r.departureZh || "", destination: r.destinationZh || "",
+            ticketDesc: r.ticketPriceDescriptionZh || "",
+            stopsGo: [], stopsBack: []
+          });
         }
         for (const s of stops) {
           const o = byId.get(String(s.routeId ?? s.RouteID ?? "")); if (!o) continue;
           const sn = (s.nameZh || s.StopName || "").trim(), sid = String(s.Id ?? s.stopId ?? s.StopID ?? s.id ?? ""); if (!sn) continue;
           stopNameSet.add(sn);
           const lat = parseFloat(s.latitude ?? s.Lat ?? s.lat ?? 0), lng = parseFloat(s.longitude ?? s.Lon ?? s.lng ?? s.lon ?? 0);
+          if (lat && lng && !stopCoordMap.has(sn)) stopCoordMap.set(sn, { lat, lng });
           const e = { id: sid, name: sn, normName: normalizeText(sn), seq: Number(s.seqNo ?? s.StopSequence ?? 0), lat: isNaN(lat) ? 0 : lat, lng: isNaN(lng) ? 0 : lng };
           if (String(s.goBack ?? s.Direction ?? "0") === "1") o.stopsBack.push(e); else o.stopsGo.push(e);
         }
@@ -957,18 +1090,15 @@
     }
 
     async function loadData(force = false) {
-      checkBtn.disabled = true; findNearbyBtn.disabled = true; refreshBtn.disabled = true;
-      if (force) {
-        etaCache = { tpe: null, ntp: null, updatedAt: 0 };
-        refreshVisibleEtas(true);
-      }
+      [checkBtn, findNearbyBtn, routeSearchBtn, findAllNearbyStopsBtn, runPlanBtn, refreshBtn].forEach((b) => { b.disabled = true; });
+      if (force) { etaCache = { tpe: null, ntp: null, updatedAt: 0 }; refreshVisibleEtas(true); }
       try {
         if (!force) {
           const cached = await readFromDB("busBundle");
           if (cached && cached.data && cached.updatedAt) {
             setStatus("loading", "載入本機離線快取..."); buildIndex(cached.data);
             setStatus("ready", `資料就緒（快取：${new Date(cached.updatedAt).toLocaleDateString("zh-TW")}）`);
-            checkBtn.disabled = false; findNearbyBtn.disabled = false; refreshBtn.disabled = false; return;
+            [checkBtn, findNearbyBtn, routeSearchBtn, findAllNearbyStopsBtn, runPlanBtn, refreshBtn].forEach((b) => { b.disabled = false; }); return;
           }
         }
         setStatus("loading", "正在從雲端中繼下載資料...");
@@ -983,9 +1113,12 @@
           bundle = { tpeRoute, tpeStop, ntpRoute, ntpStop };
         }
         await saveToDB("busBundle", { data: bundle, updatedAt: Date.now() }); buildIndex(bundle);
-        setStatus("ready", `已更新（來源：${src}）`); checkBtn.disabled = false; findNearbyBtn.disabled = false;
+        setStatus("ready", `已更新（來源：${src}）`);
+        [checkBtn, findNearbyBtn, routeSearchBtn, findAllNearbyStopsBtn, runPlanBtn].forEach((b) => { b.disabled = false; });
       } catch { setStatus("error", "下載失敗，請確認網路或請管理員同步中繼"); } finally { refreshBtn.disabled = false; }
     }
+
+    function setActiveItem(c, idx) { c.querySelectorAll(".suggestion-item").forEach((el, i) => { el.classList.toggle("active", i === idx); if (i === idx) el.scrollIntoView({ block: "nearest" }); }); }
 
     function bindStopAutocomplete(inputEl, sugEl, onClear) {
       let activeIdx = -1;
@@ -1010,61 +1143,57 @@
     }
     bindStopAutocomplete(destInput, destSuggestions, clearMode1Result);
     bindStopAutocomplete(nearbyDestInput, nearbyDestSuggestions, clearMode2Result);
+    bindStopAutocomplete(planStartInput, planStartSuggestions, null);
+    bindStopAutocomplete(planEndInput, planEndSuggestions, null);
 
-    let routeActiveIndex = -1;
-    function updateRouteSuggestions() {
-      if (!routeInput.value.trim()) clearMode1Result();
-      const q = normalizeText(routeInput.value); routeActiveIndex = -1;
-      if (!q || !routeDisplayList.length) { routeSuggestions.style.display = "none"; return; }
-      const s = [], i = []; for (const x of routeDisplayList) { if (x.searchKeys.some((k) => k.startsWith(q))) s.push(x); else if (x.searchKeys.some((k) => k.includes(q))) i.push(x); }
-      const m = [...s, ...i].slice(0, 30); if (!m.length) { routeSuggestions.style.display = "none"; return; }
-      routeSuggestions.innerHTML = m.map((x) => `<div class="suggestion-item">${escapeHtml(x.displayName)}</div>`).join("");
-      routeSuggestions.style.display = "block"; routeSuggestions.scrollTop = 0;
+    function bindRouteAutocomplete(inputEl, sugEl, onEnter) {
+      let activeIdx = -1;
+      function update() {
+        const q = normalizeText(inputEl.value); activeIdx = -1;
+        if (!q || !routeDisplayList.length) { sugEl.style.display = "none"; return; }
+        const s = [], i = []; for (const x of routeDisplayList) { if (x.searchKeys.some((k) => k.startsWith(q))) s.push(x); else if (x.searchKeys.some((k) => k.includes(q))) i.push(x); }
+        const m = [...s, ...i].slice(0, 30); if (!m.length) { sugEl.style.display = "none"; return; }
+        sugEl.innerHTML = m.map((x) => `<div class="suggestion-item">${escapeHtml(x.displayName)}</div>`).join("");
+        sugEl.style.display = "block"; sugEl.scrollTop = 0;
+      }
+      inputEl.addEventListener("input", () => { if (!inputEl.value.trim() && inputEl === routeInput) clearMode1Result(); update(); });
+      inputEl.addEventListener("focus", () => { if (isMobileOrTablet()) showKeyboardFor(inputEl, update); else if (inputEl.value.trim()) update(); });
+      inputEl.addEventListener("click", () => { if (isMobileOrTablet()) showKeyboardFor(inputEl, update); });
+      inputEl.addEventListener("keydown", (e) => {
+        if (isImeComposing(e)) return;
+        const items = sugEl.querySelectorAll(".suggestion-item"), vis = sugEl.style.display === "block" && items.length > 0;
+        if (e.key === "ArrowDown" && vis) { e.preventDefault(); activeIdx = (activeIdx + 1) % items.length; setActiveItem(sugEl, activeIdx); }
+        else if (e.key === "ArrowUp" && vis) { e.preventDefault(); activeIdx = activeIdx <= 0 ? items.length - 1 : activeIdx - 1; setActiveItem(sugEl, activeIdx); }
+        else if (e.key === "Enter") { e.preventDefault(); if (vis && activeIdx >= 0) { inputEl.value = items[activeIdx].textContent; sugEl.style.display = "none"; activeIdx = -1; } else onEnter(); }
+      });
+      sugEl.addEventListener("click", (e) => { if (e.target.classList.contains("suggestion-item")) { inputEl.value = e.target.textContent; sugEl.style.display = "none"; hideKeyboard(); } });
+      return update;
     }
-    function setActiveItem(c, idx) { c.querySelectorAll(".suggestion-item").forEach((el, i) => { el.classList.toggle("active", i === idx); if (i === idx) el.scrollIntoView({ block: "nearest" }); }); }
-    routeInput.addEventListener("input", updateRouteSuggestions);
-    routeInput.addEventListener("focus", () => { if (isMobileOrTablet()) showKeyboard(); else if (routeInput.value.trim()) updateRouteSuggestions(); });
-    routeInput.addEventListener("click", () => { if (isMobileOrTablet()) showKeyboard(); });
-    routeInput.addEventListener("keydown", (e) => {
-      if (isImeComposing(e)) return;
-      const items = routeSuggestions.querySelectorAll(".suggestion-item"), vis = routeSuggestions.style.display === "block" && items.length > 0;
-      if (e.key === "ArrowDown" && vis) { e.preventDefault(); routeActiveIndex = (routeActiveIndex + 1) % items.length; setActiveItem(routeSuggestions, routeActiveIndex); }
-      else if (e.key === "ArrowUp" && vis) { e.preventDefault(); routeActiveIndex = routeActiveIndex <= 0 ? items.length - 1 : routeActiveIndex - 1; setActiveItem(routeSuggestions, routeActiveIndex); }
-      else if (e.key === "Enter") { e.preventDefault(); if (vis && routeActiveIndex >= 0) { routeInput.value = items[routeActiveIndex].textContent; routeSuggestions.style.display = "none"; routeActiveIndex = -1; } else runCheck(); }
-    });
-    routeSuggestions.addEventListener("click", (e) => { if (e.target.classList.contains("suggestion-item")) { routeInput.value = e.target.textContent; routeSuggestions.style.display = "none"; hideKeyboard(); } });
+    bindRouteAutocomplete(routeInput, routeSuggestions, runCheck);
+    bindRouteAutocomplete(routeSearchInput, routeSearchSuggestions, runRouteSearch);
 
     const ROUTE_PREFIXES = ["紅", "藍", "綠", "棕", "橘", "小", "幹線", "F", "跳蛙", "夜間", "貓空", "R", "T", "專車", "內科", "南軟", "先導", "市民", "懷恩", "掃墓", "通勤", "花季"];
     const PREFIX_REGEX = new RegExp(`^(${ROUTE_PREFIXES.join("|")})`, "i");
 
     busKeyboard.addEventListener("click", (e) => {
-      const b = e.target.closest(".kb-btn"); if (!b) return;
+      const b = e.target.closest(".kb-btn"); if (!b || !activeKeyboardInput) return;
+      const target = activeKeyboardInput.el, update = activeKeyboardInput.update;
       const prefix = b.dataset.prefix, v = b.dataset.val, a = b.dataset.action;
       if (prefix) {
-        const cur = routeInput.value;
-        if (PREFIX_REGEX.test(cur)) {
-          routeInput.value = cur.replace(PREFIX_REGEX, prefix);
-        } else {
-          routeInput.value = prefix + cur;
-        }
-        updateRouteSuggestions();
-      } else if (v) {
-        routeInput.value += v;
-        updateRouteSuggestions();
-      } else if (a === "back") {
-        routeInput.value = routeInput.value.slice(0, -1);
-        updateRouteSuggestions();
-      } else if (a === "clear") {
-        routeInput.value = "";
-        updateRouteSuggestions();
-      } else if (a === "more") {
-        kbMoreDrawer.classList.toggle("show");
-      } else if (a === "search") {
-        hideKeyboard(); routeSuggestions.style.display = "none"; runCheck();
+        const cur = target.value;
+        target.value = PREFIX_REGEX.test(cur) ? cur.replace(PREFIX_REGEX, prefix) : prefix + cur;
+        update();
+      } else if (v) { target.value += v; update(); }
+      else if (a === "back") { target.value = target.value.slice(0, -1); update(); }
+      else if (a === "clear") { target.value = ""; update(); }
+      else if (a === "more") { kbMoreDrawer.classList.toggle("show"); }
+      else if (a === "search") {
+        hideKeyboard(); routeSuggestions.style.display = "none"; routeSearchSuggestions.style.display = "none";
+        if (target === routeInput) runCheck(); else runRouteSearch();
       }
     });
-    kbCloseBtn.addEventListener("click", () => { hideKeyboard(); routeSuggestions.style.display = "none"; });
-    document.addEventListener("click", (e) => { if (!e.target.closest(".field") && !e.target.closest("#busKeyboard")) { destSuggestions.style.display = "none"; routeSuggestions.style.display = "none"; nearbyDestSuggestions.style.display = "none"; hideKeyboard(); } });
+    kbCloseBtn.addEventListener("click", () => { hideKeyboard(); routeSuggestions.style.display = "none"; routeSearchSuggestions.style.display = "none"; });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".field") && !e.target.closest("#busKeyboard")) { [destSuggestions, routeSuggestions, nearbyDestSuggestions, routeSearchSuggestions, planStartSuggestions, planEndSuggestions].forEach((s) => { s.style.display = "none"; }); hideKeyboard(); } });
 
     function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; } }
     function saveHistory(l) { localStorage.setItem(HISTORY_KEY, JSON.stringify(l)); }
@@ -1087,13 +1216,8 @@
     document.getElementById("openNoticeBtn").addEventListener("click", async () => {
       document.getElementById("noticeDot").classList.remove("show"); openModal("noticeModal");
       const listEl = document.getElementById("userNoticeList"); listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">載入中...</div>`;
-      try {
-        const data = await fbGet("notices");
-        renderUserNotices(data);
-        if (data) markNoticesAsSeen(Object.keys(data));
-      } catch {
-        listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`;
-      }
+      try { const data = await fbGet("notices"); renderUserNotices(data); if (data) markNoticesAsSeen(Object.keys(data)); }
+      catch { listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`; }
     });
 
     const feedbackText = document.getElementById("feedbackText"), feedbackCount = document.getElementById("feedbackCount");
@@ -1101,56 +1225,35 @@
 
     function buildThreadHtml(f) {
       const items = [];
-      if (f.reply) {
-        items.push(`<div class="reply-box"><strong style="color:#60a5fa;">管理員回覆：</strong><br>${escapeHtml(f.reply).replace(/\n/g, "<br>")}<div class="list-meta">${escapeHtml(f.replyTime || "")}</div></div>`);
-      }
-      if (f.replies) {
-        Object.values(f.replies)
-          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
-          .forEach((m) => {
-            const isAdmin = m.sender === "admin";
-            items.push(`<div class="reply-box ${isAdmin ? "" : "user-reply"}"><strong style="color:${isAdmin ? "#60a5fa" : "#34d399"};">${isAdmin ? "管理員接著回覆：" : `${escapeHtml(m.user || "你")}接著回覆：`}</strong><br>${escapeHtml(m.text || "").replace(/\n/g, "<br>")}<div class="list-meta">${escapeHtml(m.timeText || "")}</div></div>`);
-          });
-      }
+      if (f.reply) items.push(`<div class="reply-box"><strong style="color:#60a5fa;">管理員回覆：</strong><br>${escapeHtml(f.reply).replace(/\n/g, "<br>")}<div class="list-meta">${escapeHtml(f.replyTime || "")}</div></div>`);
+      if (f.replies) Object.values(f.replies).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).forEach((m) => {
+        const isAdmin = m.sender === "admin";
+        items.push(`<div class="reply-box ${isAdmin ? "" : "user-reply"}"><strong style="color:${isAdmin ? "#60a5fa" : "#34d399"};">${isAdmin ? "管理員接著回覆：" : `${escapeHtml(m.user || "你")}接著回覆：`}</strong><br>${escapeHtml(m.text || "").replace(/\n/g, "<br>")}<div class="list-meta">${escapeHtml(m.timeText || "")}</div></div>`);
+      });
       return items.join("");
     }
-
     async function loadUserFeedbackHistory() {
       if (!currentUserNickname) return; userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">載入中...</div>`;
       try {
         const d = await fbGet("feedbacks");
         const my = d ? Object.entries(d).map(([id, v]) => ({ id, ...v })).filter((i) => i.user === currentUserNickname).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
         userFeedbackHistoryList.innerHTML = my.length ? my.map((f) => {
-          const threadHtml = buildThreadHtml(f);
           const hasAnyAdminReply = !!f.reply || (f.replies && Object.values(f.replies).some((m) => m.sender === "admin"));
-          const followUpBox = hasAnyAdminReply ? `
-            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
-              <textarea id="user-followup-${f.id}" placeholder="接著回覆管理員..." style="min-height:60px;font-size:0.88rem;"></textarea>
-              <button class="btn-small" data-send-user-followup="${f.id}" type="button" style="align-self:flex-start;">接著回覆</button>
-            </div>
-          ` : "";
-          return `<div class="list-item"><div class="list-item-main"><div><strong>${escapeHtml(f.route || "-")}</strong> → ${escapeHtml(f.dest || "-")}</div><div style="margin-top:3px;">${escapeHtml(f.text || "（附圖回報）").replace(/\n/g, "<br>")}</div><div class="list-meta">${escapeHtml(f.timeText || "")}</div>${threadHtml || `<div class="list-meta" style="color:#fbbf24;">尚未回覆</div>`}${followUpBox}</div></div>`;
+          const followUpBox = hasAnyAdminReply ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;"><textarea id="user-followup-${f.id}" placeholder="接著回覆管理員..." style="min-height:60px;font-size:0.88rem;"></textarea><button class="btn-small" data-send-user-followup="${f.id}" type="button" style="align-self:flex-start;">接著回覆</button></div>` : "";
+          return `<div class="list-item"><div class="list-item-main"><div><strong>${escapeHtml(f.route || "-")}</strong> → ${escapeHtml(f.dest || "-")}</div><div style="margin-top:3px;">${escapeHtml(f.text || "（附圖回報）").replace(/\n/g, "<br>")}</div><div class="list-meta">${escapeHtml(f.timeText || "")}</div>${buildThreadHtml(f) || `<div class="list-meta" style="color:#fbbf24;">尚未回覆</div>`}${followUpBox}</div></div>`;
         }).join("") : `<div style="color:var(--muted);font-size:0.86rem;">目前尚無回報紀錄</div>`;
       } catch { userFeedbackHistoryList.innerHTML = `<div style="color:#f87171;font-size:0.86rem;">讀取回報紀錄失敗</div>`; }
     }
-
     userFeedbackHistoryList.addEventListener("click", async (e) => {
-      const fid = e.target.dataset.sendUserFollowup;
-      if (!fid) return;
-      const input = document.getElementById(`user-followup-${fid}`);
-      const text = input.value.trim();
-      if (!text) { alert("請輸入接著回覆的內容"); return; }
+      const fid = e.target.dataset.sendUserFollowup; if (!fid) return;
+      const text = document.getElementById(`user-followup-${fid}`).value.trim(); if (!text) { alert("請輸入接著回覆的內容"); return; }
       e.target.disabled = true;
       try {
-        await fbPost(`feedbacks/${fid}/replies`, {
-          sender: "user", user: currentUserNickname, text: text.slice(0, 500),
-          timeText: formatDisplayDateTime(getCurrentDateTimeLocalValue()), createdAt: Date.now()
-        });
+        await fbPost(`feedbacks/${fid}/replies`, { sender: "user", user: currentUserNickname, text: text.slice(0, 500), timeText: formatDisplayDateTime(getCurrentDateTimeLocalValue()), createdAt: Date.now() });
         sendPushViaGas({ target: "admins", title: `用戶接著回覆（${currentUserNickname}）`, body: text.slice(0, 120) });
         loadUserFeedbackHistory();
       } catch { alert("送出失敗，請確認網路連線。"); } finally { e.target.disabled = false; }
     });
-
     function openFeedbackModalForSource(src) {
       if (!currentUserNickname) { alert("請先輸入暱稱登入後再進行回報！"); openLoginModal(); return; }
       if (src !== "模式一查詢結果") lastQueryInfo = { dest: src, route: "一般回報" };
@@ -1260,14 +1363,223 @@
         const p = document.getElementById(h.dataset.toggleStop);
         const isOpen = p.classList.toggle("open");
         for (const sl of p.querySelectorAll(".eta-slot")) {
-          if (isOpen) {
-            sl.classList.add("eta-live-slot");
-            sl.innerHTML = await getEtaHtml(sl.dataset.city, sl.dataset.rid, sl.dataset.sid, sl.dataset.goback, true);
-          } else {
-            sl.classList.remove("eta-live-slot");
-          }
+          if (isOpen) { sl.classList.add("eta-live-slot"); sl.innerHTML = await getEtaHtml(sl.dataset.city, sl.dataset.rid, sl.dataset.sid, sl.dataset.goback, true); }
+          else { sl.classList.remove("eta-live-slot"); }
         }
       }));
+    });
+
+    async function runRouteSearch() {
+      const raw = routeSearchInput.value.trim(); if (!raw) { alert("請先輸入公車號碼"); return; }
+      routeSearchSuggestions.style.display = "none"; hideKeyboard();
+      const nr = normalizeText(raw);
+      const routes = routeMap.get(resolveCanonicalRouteNorm(nr)) || routeMap.get(nr);
+      const card = document.getElementById("routeSearchResultCard"), title = document.getElementById("routeSearchTitle"), tabs = document.getElementById("routeSearchTabs"), list = document.getElementById("routeSearchStops");
+      if (!routes?.length) { card.style.display = "block"; title.textContent = `找不到「${raw}」路線`; tabs.innerHTML = ""; list.innerHTML = ""; return; }
+      const r = routes[0], rd = getDisplayRouteName(r.name);
+      card.style.display = "block";
+      title.innerHTML = `<span class="route-badge">${r.city}</span> ${escapeHtml(rd)}`;
+      let pos = null; try { pos = await getCurrentPositionAsync(); } catch {}
+
+      async function renderDirection(gb) {
+        const stops = gb === "0" ? r.stopsGo : r.stopsBack;
+        tabs.querySelectorAll(".dir-tab").forEach((t) => t.classList.toggle("active", t.dataset.gb === gb));
+        const nearest = pos ? findNearestStopInList(stops, pos.lat, pos.lng) : null;
+        list.innerHTML = stops.map((s, i) => {
+          const isNearest = nearest && nearest.index === i;
+          return `<div class="stop-row ${isNearest ? "nearest" : ""}"><div class="stop-seq">${i + 1}</div><div class="stop-name">${escapeHtml(s.name)}${isNearest ? ` <span class="dir-badge">離你最近 ${nearest.dist}m</span>` : ""}</div><div class="eta-live-slot" data-city="${r.city}" data-rid="${r.id}" data-sid="${s.id}" data-goback="${gb}" style="min-width:68px;text-align:right;">...</div></div>`;
+        }).join("");
+        refreshVisibleEtas(true);
+      }
+
+      tabs.innerHTML = `<button class="dir-tab active" data-gb="0" type="button">往 ${escapeHtml(r.destination || "去程終點")}</button><button class="dir-tab" data-gb="1" type="button">往 ${escapeHtml(r.departure || "返程終點")}</button>`;
+      tabs.querySelectorAll(".dir-tab").forEach((btn) => btn.addEventListener("click", () => renderDirection(btn.dataset.gb)));
+      renderDirection("0");
+    }
+    routeSearchBtn.addEventListener("click", runRouteSearch);
+
+    findAllNearbyStopsBtn.addEventListener("click", async () => {
+      const sc = document.getElementById("allNearbyStatusCard"), le = document.getElementById("allNearbyResultList");
+      sc.style.display = "block"; sc.textContent = "正在取得你的 GPS 位置並搜尋附近站牌..."; le.innerHTML = "";
+      let pos; try { pos = await getCurrentPositionAsync(); } catch { sc.textContent = "無法取得定位，請確認已開啟瀏覽器定位權限後再試一次。"; return; }
+      const sm = new Map();
+      for (const r of allRoutesList) {
+        const rd = getDisplayRouteName(r.name);
+        const scan = (dl, gb, end, stops) => {
+          for (const s of stops) {
+            if (!s.lat || !s.lng) continue;
+            const d = Math.round(calcDistanceMeters(pos.lat, pos.lng, s.lat, s.lng));
+            if (d > 1500) continue;
+            if (!sm.has(s.name)) sm.set(s.name, { name: s.name, dist: d, routes: new Map() });
+            const e = sm.get(s.name); if (d < e.dist) e.dist = d;
+            const k = `${r.city}_${rd}_${dl}`;
+            if (!e.routes.has(k)) e.routes.set(k, { city: r.city, routeId: r.id, stopId: s.id, goBack: gb, routeDisplay: rd, dirLabel: dl, endName: end || "終點" });
+          }
+        };
+        scan("去程", "0", r.destination, r.stopsGo); scan("返程", "1", r.departure, r.stopsBack);
+      }
+      const top5 = Array.from(sm.values()).sort((a, b) => a.dist - b.dist).slice(0, 5);
+      if (!top5.length) { sc.textContent = "附近 1.5 公里內找不到雙北公車站牌。"; return; }
+      sc.innerHTML = `已找到離你最近的 <strong>${top5.length}</strong> 個站牌（點擊可展開所有行經公車）：`;
+      le.innerHTML = top5.map((st, idx) => {
+        const ra = Array.from(st.routes.values()).sort((a, b) => a.routeDisplay.localeCompare(b.routeDisplay, "zh-Hant", { numeric: true }));
+        const rh = ra.map((rt) => `<div class="nearby-route-row"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><span class="route-badge">${rt.city} ${escapeHtml(rt.routeDisplay)}</span> ${rt.dirLabel}（往 ${escapeHtml(rt.endName)}）</div><div class="eta-slot" data-city="${rt.city}" data-rid="${rt.routeId}" data-sid="${rt.stopId}" data-goback="${rt.goBack}"></div></div></div>`).join("");
+        return `<div class="nearby-stop-card"><div class="nearby-stop-header" data-toggle-all-stop="all-nearby-routes-${idx}"><div><div style="font-weight:700;font-size:1.02rem;">${idx + 1}. ${escapeHtml(st.name)}</div><div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">距離約 ${st.dist} 公尺</div></div><div style="text-align:right;white-space:nowrap;"><div style="color:#34d399;font-weight:800;font-size:1rem;">${ra.length} 條路線</div><div style="font-size:0.75rem;color:var(--muted);">點擊展開 ▾</div></div></div><div id="all-nearby-routes-${idx}" class="nearby-stop-routes">${rh}</div></div>`;
+      }).join("");
+      le.querySelectorAll("[data-toggle-all-stop]").forEach((h) => h.addEventListener("click", async () => {
+        const p = document.getElementById(h.dataset.toggleAllStop);
+        const isOpen = p.classList.toggle("open");
+        for (const sl of p.querySelectorAll(".eta-slot")) {
+          if (isOpen) { sl.classList.add("eta-live-slot"); sl.innerHTML = await getEtaHtml(sl.dataset.city, sl.dataset.rid, sl.dataset.sid, sl.dataset.goback, true); }
+          else { sl.classList.remove("eta-live-slot"); }
+        }
+      }));
+    });
+
+    function estimateLegFare(stopsCount, totalStops, fareType) {
+      const rate = FARE_RATES[fareType] || 15;
+      const ratio = totalStops > 0 ? stopsCount / totalStops : 0;
+      const segs = ratio > 0.65 ? 2 : 1;
+      return { amount: segs * rate, segments: segs, isFallback: segs > 1 };
+    }
+
+    document.getElementById("planUseGpsBtn").addEventListener("click", async () => {
+      try {
+        const pos = await getCurrentPositionAsync();
+        let best = null, bestDist = Infinity;
+        for (const [name, coord] of stopCoordMap.entries()) {
+          const d = calcDistanceMeters(pos.lat, pos.lng, coord.lat, coord.lng);
+          if (d < bestDist) { bestDist = d; best = name; }
+        }
+        if (best) planStartInput.value = best;
+      } catch { alert("無法取得定位，請確認已開啟定位權限。"); }
+    });
+
+    runPlanBtn.addEventListener("click", () => {
+      const rawStart = planStartInput.value.trim(), rawEnd = planEndInput.value.trim();
+      if (!rawStart || !rawEnd) { alert("請輸入起點與終點站牌"); return; }
+      planStartSuggestions.style.display = "none"; planEndSuggestions.style.display = "none";
+      const sc = document.getElementById("planStatusCard"), le = document.getElementById("planResultList"), disc = document.getElementById("planFareDisclaimer");
+      sc.style.display = "block"; sc.textContent = "正在計算公車直達與轉乘路線..."; le.innerHTML = ""; disc.style.display = "none";
+
+      const ns = normalizeText(rawStart), ne = normalizeText(rawEnd);
+      const fareType = document.getElementById("fareTypeSelect").value;
+      const plans = [];
+      const seenKeys = new Set();
+
+      const startEdges = [], endRoutes = new Map();
+      for (const r of allRoutesList) {
+        const rd = getDisplayRouteName(r.name);
+        const checkDir = (dl, gb, end, stops) => {
+          const si = stops.findIndex((s) => s.normName.includes(ns));
+          const di = stops.findIndex((s) => s.normName.includes(ne));
+          if (si !== -1 && di !== -1 && di > si) {
+            const cnt = di - si;
+            const k = `D_${r.city}_${rd}_${dl}`;
+            if (!seenKeys.has(k)) {
+              seenKeys.add(k);
+              plans.push({
+                transfers: 0, totalStops: cnt, walkMeters: 0,
+                legs: [{ city: r.city, routeDisplay: rd, dirLabel: dl, endName: end || "終點", from: stops[si].name, to: stops[di].name, stopsCount: cnt, totalStops: stops.length, fare: estimateLegFare(cnt, stops.length, fareType) }]
+              });
+            }
+          }
+          if (si !== -1) startEdges.push({ r, rd, dl, gb, end: end || "終點", stops, si });
+          if (di !== -1) {
+            for (let i = 0; i < di; i++) {
+              const s = stops[i];
+              if (!endRoutes.has(s.name)) endRoutes.set(s.name, []);
+              endRoutes.get(s.name).push({ r, rd, dl, gb, end: end || "終點", stops, boardIdx: i, destIdx: di, destStop: stops[di] });
+            }
+          }
+        };
+        checkDir("去程", "0", r.destination, r.stopsGo);
+        checkDir("返程", "1", r.departure, r.stopsBack);
+      }
+
+      if (plans.length < 3) {
+        for (const se of startEdges) {
+          for (let i = se.si + 1; i < se.stops.length; i++) {
+            const midStop = se.stops[i];
+            const directMatches = endRoutes.get(midStop.name);
+            if (directMatches) {
+              for (const er of directMatches) {
+                if (er.rd === se.rd && er.r.city === se.r.city) continue;
+                const c1 = i - se.si, c2 = er.destIdx - er.boardIdx;
+                const k = `T1_${se.rd}_${midStop.name}_${er.rd}`;
+                if (!seenKeys.has(k)) {
+                  seenKeys.add(k);
+                  plans.push({
+                    transfers: 1, totalStops: c1 + c2, walkMeters: 0,
+                    legs: [
+                      { city: se.r.city, routeDisplay: se.rd, dirLabel: se.dl, endName: se.end, from: se.stops[se.si].name, to: midStop.name, stopsCount: c1, totalStops: se.stops.length, fare: estimateLegFare(c1, se.stops.length, fareType) },
+                      { city: er.r.city, routeDisplay: er.rd, dirLabel: er.dl, endName: er.end, from: midStop.name, to: er.destStop.name, stopsCount: c2, totalStops: er.stops.length, fare: estimateLegFare(c2, er.stops.length, fareType) }
+                    ]
+                  });
+                }
+                if (plans.length >= 40) break;
+              }
+            }
+            if (plans.length >= 40) break;
+          }
+          if (plans.length >= 40) break;
+        }
+      }
+
+      if (plans.length < 3) {
+        for (const se of startEdges.slice(0, 15)) {
+          for (let i = se.si + 1; i < se.stops.length; i++) {
+            const midStop = se.stops[i];
+            if (!midStop.lat || !midStop.lng) continue;
+            for (const [endBoardName, erList] of endRoutes.entries()) {
+              if (endBoardName === midStop.name) continue;
+              const coord = stopCoordMap.get(endBoardName); if (!coord) continue;
+              const dist = Math.round(calcDistanceMeters(midStop.lat, midStop.lng, coord.lat, coord.lng));
+              if (dist <= WALK_TRANSFER_RADIUS_M) {
+                const er = erList[0];
+                if (er.rd === se.rd && er.r.city === se.r.city) continue;
+                const c1 = i - se.si, c2 = er.destIdx - er.boardIdx;
+                const walkEst = Math.round(dist * 1.25), walkMin = Math.max(1, Math.round(walkEst / 75));
+                const k = `TW_${se.rd}_${midStop.name}_${endBoardName}_${er.rd}`;
+                if (!seenKeys.has(k)) {
+                  seenKeys.add(k);
+                  plans.push({
+                    transfers: 1, totalStops: c1 + c2, walkMeters: walkEst, walkMin,
+                    legs: [
+                      { city: se.r.city, routeDisplay: se.rd, dirLabel: se.dl, endName: se.end, from: se.stops[se.si].name, to: midStop.name, stopsCount: c1, totalStops: se.stops.length, fare: estimateLegFare(c1, se.stops.length, fareType) },
+                      { walk: true, from: midStop.name, to: endBoardName, dist: walkEst, min: walkMin },
+                      { city: er.r.city, routeDisplay: er.rd, dirLabel: er.dl, endName: er.end, from: endBoardName, to: er.destStop.name, stopsCount: c2, totalStops: er.stops.length, fare: estimateLegFare(c2, er.stops.length, fareType) }
+                    ]
+                  });
+                }
+                if (plans.length >= 25) break;
+              }
+            }
+            if (plans.length >= 25) break;
+          }
+          if (plans.length >= 25) break;
+        }
+      }
+
+      plans.sort((a, b) => (a.transfers * 10 + a.totalStops + a.walkMeters / 100) - (b.transfers * 10 + b.totalStops + b.walkMeters / 100));
+      const topPlans = plans.slice(0, 5);
+      if (!topPlans.length) {
+        sc.textContent = `暫時找不到從「${rawStart}」到「${rawEnd}」的直達或一次轉乘公車路線，建議確認站名是否正確。`;
+        return;
+      }
+
+      sc.innerHTML = `已為你規劃 <strong>${topPlans.length}</strong> 條從「<strong>${escapeHtml(rawStart)}</strong>」到「<strong>${escapeHtml(rawEnd)}</strong>」的建議路線：`;
+      disc.style.display = "block";
+      le.innerHTML = topPlans.map((p, idx) => {
+        const totalFare = p.legs.reduce((sum, l) => sum + (l.fare ? l.fare.amount : 0), 0);
+        const tag = p.transfers === 0 ? "直達" : (p.walkMeters > 0 ? `轉乘 1 次（含步行 ${p.walkMeters}m）` : "同站轉乘 1 次");
+        const legsHtml = p.legs.map((l) => {
+          if (l.walk) return `<div class="plan-walk">🚶 步行約 ${l.dist} 公尺（約 ${l.min} 分鐘）前往「<strong>${escapeHtml(l.to)}</strong>」</div>`;
+          const fbNote = l.fare.isFallback ? `<div style="font-size:0.75rem;color:#fde68a;margin-top:2px;">⚠️ 尚未建立緩衝區資料，此段金額為依站數比例粗估，僅供參考</div>` : "";
+          return `<div class="plan-leg"><div><span class="route-badge">${l.city} ${escapeHtml(l.routeDisplay)}</span> ${l.dirLabel}（往 ${escapeHtml(l.endName)}）</div><div style="margin-top:3px;"><strong>${escapeHtml(l.from)}</strong> → <strong>${escapeHtml(l.to)}</strong>（${l.stopsCount} 站，推估 ${l.fare.amount} 元）</div>${fbNote}</div>`;
+        }).join("");
+        return `<div class="plan-card"><div class="plan-header"><div><strong>方案 ${idx + 1}</strong> <span class="dir-badge">${tag}</span></div><div style="font-size:0.9rem;font-weight:800;color:#38bdf8;">共 ${p.totalStops} 站・推估 ${totalFare} 元</div></div>${legsHtml}</div>`;
+      }).join("");
     });
 
     checkBtn.addEventListener("click", runCheck);
