@@ -154,6 +154,10 @@
     .plan-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
     .plan-time-range { font-size: 0.86rem; color: #cbd5e1; font-weight: 600; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px; }
     .plan-leg { background: #1e293b; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; line-height: 1.55; }
+    .plan-leg-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .plan-eta-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); white-space: nowrap; }
+    .plan-eta-pill.arriving { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.45); }
+    .plan-eta-pill.inactive { background: rgba(148, 163, 184, 0.12); color: #94a3b8; border-color: rgba(148, 163, 184, 0.3); }
     .plan-walk { background: rgba(245, 158, 11, 0.12); border-left: 3px solid var(--warning); border-radius: 8px; padding: 8px 10px; font-size: 0.84rem; color: #fde68a; }
     .fare-note { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
 
@@ -444,7 +448,7 @@
         <div class="mode-icon">🗺️</div>
         <div class="mode-info">
           <h3>路線規劃</h3>
-          <p>協助規劃到達目的地的最佳路線（僅公車＋350 公尺內步行轉乘），並支援切換「全票／學生票／優待票」進行車資推估。</p>
+          <p>協助規劃到達目的地的最佳路線（直達優先、含 350 公尺內步行轉乘），並支援切換「全票／學生票／優待票」進行車資推估。</p>
         </div>
       </div>
 
@@ -887,7 +891,7 @@
   </script>
 
   <script>
-    const APP_VERSION = "v26";
+    const APP_VERSION = "v27";
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
@@ -1191,7 +1195,7 @@
 
     let etaCache = { tpe: null, ntp: null, updatedAt: 0 };
     async function fetchEtaMap(city, force = false) {
-      if (!navigator.onLine) return null; // 離線時不抓取動態到站時間，避免卡頓等待逾時
+      if (!navigator.onLine) return null;
       const now = Date.now();
       if (!force && etaCache.updatedAt && (now - etaCache.updatedAt) < 18000) {
         if (city === "台北市" && etaCache.tpe) return etaCache.tpe;
@@ -1230,6 +1234,21 @@
       const est = map.has(`${rid}_${sid}_${gb}`) ? map.get(`${rid}_${sid}_${gb}`) : map.get(`${rid}_${sid}`);
       if (est === undefined || est === null || isNaN(est) || est < 0) return { min: DEFAULT_WAIT_MIN, isLive: false };
       return { min: Math.max(1, Math.ceil(est / 60)), isLive: true };
+    }
+
+    function getCachedEtaStatus(city, rid, sid, gb) {
+      if (!navigator.onLine) return null;
+      const map = city === "台北市" ? etaCache.tpe : etaCache.ntp;
+      if (!map || !rid || !sid) return { label: "暫無資料", cls: "inactive" };
+      const est = map.has(`${rid}_${sid}_${gb}`) ? map.get(`${rid}_${sid}_${gb}`) : map.get(`${rid}_${sid}`);
+      if (est === undefined || est === null || isNaN(est) || est === -99) return { label: "暫無資料", cls: "inactive" };
+      if (est === -1) return { label: "尚未發車", cls: "inactive" };
+      if (est === -2) return { label: "交管不停靠", cls: "inactive" };
+      if (est === -3) return { label: "末班車已過", cls: "inactive" };
+      if (est === -4) return { label: "今日未營運", cls: "inactive" };
+      if (est < 0) return { label: "無發車資訊", cls: "inactive" };
+      if (est <= 60) return { label: "進站中", cls: "arriving" };
+      return { label: `約 ${Math.ceil(est / 60)} 分`, cls: "" };
     }
 
     async function getEtaHtml(city, rid, sid, gb, force = false) {
@@ -1732,7 +1751,6 @@
       }
     }
 
-    // 監聽網路狀態切換，即時更新狀態列與倒數文字
     window.addEventListener("offline", () => {
       updateCountdownBadge();
       if (allRoutesList.length > 0) setStatus("ready", "離線模式（僅使用本機靜態站牌與路線資料）");
@@ -2162,8 +2180,8 @@
       const sc = document.getElementById("planStatusCard"), le = document.getElementById("planResultList"), disc = document.getElementById("planFareDisclaimer");
       sc.style.display = "block";
       sc.textContent = navigator.onLine
-        ? "正在更新即時到站資訊並計算總時間最短路線..."
-        : "離線模式：正在依本機靜態站牌與預設班距計算路線...";
+        ? "正在更新即時到站資訊並規劃路線（直達優先）..."
+        : "離線模式：正在依本機靜態站牌規劃路線（直達優先）...";
       le.innerHTML = ""; disc.style.display = "none";
 
       if (navigator.onLine) {
@@ -2277,7 +2295,7 @@
         get size() { return this.a.length; }
       }
 
-      function findBestPath(penalizedRoutes) {
+      function findBestPath(penalizedRoutes, directOnly = false) {
         const heap = new MinHeap();
         const bestCost = new Map();
         const prevMap = new Map();
@@ -2296,7 +2314,7 @@
           const cur = heap.pop();
           const ck = `${cur.stop}|${cur.routeKey}`;
           if (cur.cost > (bestCost.get(ck) ?? Infinity)) continue;
-          if (endStopsSet.has(cur.stop)) {
+          if (endStopsSet.has(cur.stop) && (!directOnly || cur.routeKey !== "START")) {
             targetState = ck;
             break;
           }
@@ -2304,6 +2322,7 @@
           const busEdges = adj.get(cur.stop) || [];
           for (const e of busEdges) {
             const rKey = `${e.city}_${e.routeDisplay}_${e.dirLabel}`;
+            if (directOnly && cur.routeKey !== "START" && cur.routeKey !== rKey) continue;
             const isBoarding = cur.routeKey === "START" || cur.routeKey === "WALK" || cur.routeKey !== rKey;
             const waitMin = isBoarding ? getCachedWaitMinutes(e.city, e.routeId, e.fromStopId, e.goBack).min : 0;
             const penalty = penalizedRoutes.has(rKey) ? 25 : 0;
@@ -2317,15 +2336,17 @@
             }
           }
 
-          const walkEdges = getWalkEdges(cur.stop);
-          for (const w of walkEdges) {
-            if (cur.routeKey === "WALK") continue;
-            const nextCost = cur.cost + w.min;
-            const nk = `${w.to}|WALK`;
-            if (nextCost < (bestCost.get(nk) ?? Infinity)) {
-              bestCost.set(nk, nextCost);
-              prevMap.set(nk, { prevKey: ck, edge: w });
-              heap.push({ stop: w.to, routeKey: "WALK", cost: nextCost });
+          if (!directOnly) {
+            const walkEdges = getWalkEdges(cur.stop);
+            for (const w of walkEdges) {
+              if (cur.routeKey === "WALK") continue;
+              const nextCost = cur.cost + w.min;
+              const nk = `${w.to}|WALK`;
+              if (nextCost < (bestCost.get(nk) ?? Infinity)) {
+                bestCost.set(nk, nextCost);
+                prevMap.set(nk, { prevKey: ck, edge: w });
+                heap.push({ stop: w.to, routeKey: "WALK", cost: nextCost });
+              }
             }
           }
         }
@@ -2363,7 +2384,8 @@
               const waitInfo = getCachedWaitMinutes(e.city, e.routeId, e.fromStopId, e.goBack);
               totalWaitMin += waitInfo.min;
               legs.push({
-                city: e.city, routeDisplay: e.routeDisplay, dirLabel: e.dirLabel,
+                city: e.city, routeId: e.routeId, fromStopId: e.fromStopId, goBack: e.goBack,
+                routeDisplay: e.routeDisplay, dirLabel: e.dirLabel,
                 endName: e.endName, from: e.from, to: e.to, stopsCount: 1, totalStops: e.totalStops,
                 waitMin: waitInfo.min, waitIsLive: waitInfo.isLive
               });
@@ -2398,19 +2420,38 @@
       setTimeout(() => {
         const plans = [];
         const seenSignatures = new Set();
-        const penalized = new Set();
+        const penalizedDirect = new Set();
 
-        for (let attempt = 0; attempt < 5; attempt++) {
-          const p = findBestPath(penalized);
+        // 1. 先找出所有起點站牌可「直達」的方案（最多 3 條）
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const p = findBestPath(penalizedDirect, true);
           if (!p) break;
           if (!seenSignatures.has(p.signature)) {
             seenSignatures.add(p.signature);
             plans.push(p);
           }
-          for (const rk of p.usedRouteKeys) penalized.add(rk);
+          for (const rk of p.usedRouteKeys) penalizedDirect.add(rk);
         }
 
-        plans.sort((a, b) => a.totalTimeMin - b.totalTimeMin);
+        // 2. 再補上最快路線（含轉乘／步行轉乘）作為備選
+        const penalizedAny = new Set(penalizedDirect);
+        for (let attempt = 0; attempt < 5 && plans.length < 5; attempt++) {
+          const p = findBestPath(penalizedAny, false);
+          if (!p) break;
+          if (!seenSignatures.has(p.signature)) {
+            seenSignatures.add(p.signature);
+            plans.push(p);
+          }
+          for (const rk of p.usedRouteKeys) penalizedAny.add(rk);
+        }
+
+        // 排序規則：有直達（0 次轉乘且無步行）優先排在前面，同級之間依總時間最短排序
+        plans.sort((a, b) => {
+          const aDirect = (a.transfers === 0 && a.walkMeters === 0) ? 0 : 1;
+          const bDirect = (b.transfers === 0 && b.walkMeters === 0) ? 0 : 1;
+          if (aDirect !== bDirect) return aDirect - bDirect;
+          return a.totalTimeMin - b.totalTimeMin;
+        });
 
         if (!plans.length) {
           sc.textContent = `暫時找不到從「${rawStart}」到「${rawEnd}」的公車（含步行轉乘）路線，建議確認站名是否正確。`;
@@ -2418,12 +2459,15 @@
         }
 
         const now = new Date();
-        sc.innerHTML = `已為你依<strong>總時間最短</strong>排序規劃 <strong>${plans.length}</strong> 條路線：`;
+        const hasDirect = plans.some((p) => p.transfers === 0 && p.walkMeters === 0);
+        sc.innerHTML = hasDirect
+          ? `已為你依<strong>直達優先＋總時間最短</strong>排序規劃 <strong>${plans.length}</strong> 條路線：`
+          : `已為你依<strong>總時間最短</strong>排序規劃 <strong>${plans.length}</strong> 條路線：`;
         disc.style.display = "block";
         le.innerHTML = plans.map((p, idx) => {
           const totalFare = p.legs.reduce((sum, l) => sum + (l.fare ? l.fare.amount : 0), 0);
           const tag = p.transfers === 0
-            ? (p.walkMeters > 0 ? `直達（步行轉乘約 ${p.walkMeters} 公尺）` : "直達")
+            ? (p.walkMeters > 0 ? `直達（步行約 ${p.walkMeters} 公尺）` : "直達")
             : (p.walkMeters > 0 ? `步行轉乘（約 ${p.walkMeters} 公尺）` : "同站轉乘");
           const startStr = formatTimeHHMM(now);
           const arriveDate = new Date(now.getTime() + p.totalTimeMin * 60000);
@@ -2433,7 +2477,11 @@
             if (l.walk) return `<div class="plan-walk">🚶 步行約 ${l.dist} 公尺（約 ${l.min} 分鐘）前往「<strong>${escapeHtml(l.to)}</strong>」</div>`;
             const fbNote = l.fare.isFallback ? `<div style="font-size:0.75rem;color:#fde68a;margin-top:2px;">⚠️ 尚未建立緩衝區資料，此段金額為依站數比例粗估，僅供參考</div>` : "";
             const waitLabel = l.waitIsLive ? `即時等車約 ${l.waitMin} 分` : `班距估等 ${l.waitMin} 分`;
-            return `<div class="plan-leg"><div><span class="route-badge">${l.city} ${escapeHtml(l.routeDisplay)}</span> ${l.dirLabel}（往 ${escapeHtml(l.endName)}）</div><div style="margin-top:3px;"><strong>${escapeHtml(l.from)}</strong> → <strong>${escapeHtml(l.to)}</strong>（${l.stopsCount} 站，約 ${l.rideMin} 分＋${waitLabel}・推估 ${l.fare.amount} 元）</div>${fbNote}</div>`;
+            const etaStatus = getCachedEtaStatus(l.city, l.routeId, l.fromStopId, l.goBack);
+            const etaPill = etaStatus
+              ? `<span class="plan-eta-pill ${etaStatus.cls}">${escapeHtml(l.from)}：${etaStatus.label}</span>`
+              : "";
+            return `<div class="plan-leg"><div class="plan-leg-top"><div><span class="route-badge">${l.city} ${escapeHtml(l.routeDisplay)}</span> ${l.dirLabel}（往 ${escapeHtml(l.endName)}）</div>${etaPill}</div><div style="margin-top:3px;"><strong>${escapeHtml(l.from)}</strong> → <strong>${escapeHtml(l.to)}</strong>（${l.stopsCount} 站，約 ${l.rideMin} 分＋${waitLabel}・推估 ${l.fare.amount} 元）</div>${fbNote}</div>`;
           }).join("");
 
           return `<div class="plan-card"><div class="plan-header"><div><strong>方案 ${idx + 1}</strong> <span class="dir-badge">${tag}</span></div><div style="font-size:0.9rem;font-weight:800;color:#38bdf8;">約 ${p.totalTimeMin} 分・推估 ${totalFare} 元</div></div><div class="plan-time-range">🕒 預估時間：${startStr} ～ ${arriveStr}（共 ${p.totalStops} 站）</div>${legsHtml}</div>`;
