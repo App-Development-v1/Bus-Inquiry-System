@@ -816,6 +816,7 @@
     }
 
     async function registerFcmToken() {
+      if (!navigator.onLine) return;
       try {
         if (!fbApp || !(await isSupported())) return;
         const messaging = getMessaging(fbApp);
@@ -833,6 +834,7 @@
     }
 
     async function ensurePushTokenExists() {
+      if (!navigator.onLine) return;
       if (localStorage.getItem(PUSH_ENABLED_KEY) !== "1") return;
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       const userKey = encodeURIComponent(localStorage.getItem("tahaBusNicknameV1") || deviceId);
@@ -885,7 +887,7 @@
   </script>
 
   <script>
-    const APP_VERSION = "v25";
+    const APP_VERSION = "v26";
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
@@ -911,7 +913,7 @@
 
     // 偵測是否為最新版本（比對 Firebase /appVersion）
     async function checkAppVersion() {
-      if (isPreviewMode) return;
+      if (isPreviewMode || !navigator.onLine) return;
       try {
         const r = await fetch(`${FIREBASE_BASE}/appVersion.json?t=${Date.now()}`);
         if (!r.ok) return;
@@ -975,6 +977,7 @@
     }
 
     async function syncReminderToCloud(key, rem) {
+      if (!navigator.onLine) return;
       try {
         const uk = getPushUserKey();
         if (rem && (rem.type === "board" || rem.alightMode === "time")) {
@@ -990,6 +993,7 @@
     }
 
     async function deleteReminderFromCloud(key) {
+      if (!navigator.onLine) return;
       try {
         const uk = getPushUserKey();
         await fetch(`${FIREBASE_BASE}/reminders/${uk}/${encodeURIComponent(key)}.json`, { method: "DELETE" });
@@ -997,6 +1001,7 @@
     }
 
     async function syncPendingAlertFromCloud() {
+      if (!navigator.onLine) return;
       try {
         const uk = getPushUserKey();
         const r = await fetch(`${FIREBASE_BASE}/pendingAlerts/${uk}.json`);
@@ -1024,6 +1029,7 @@
     loadActiveReminders();
 
     function sendPushViaGas(payload) {
+      if (!navigator.onLine) return;
       fetch(GAS_PUSH_URL, {
         method: "POST",
         mode: "no-cors",
@@ -1064,7 +1070,7 @@
     async function fbPost(path, data) { const r = await fetch(`${FIREBASE_BASE}/${path}.json`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) throw new Error(`POST ${r.status}`); return r.json(); }
     async function fbPut(path, data) { const r = await fetch(`${FIREBASE_BASE}/${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) throw new Error(`PUT ${r.status}`); return r.json(); }
     function fbListen(path, onUpdate) {
-      if (!window.EventSource) return null;
+      if (!window.EventSource || !navigator.onLine) return null;
       const es = new EventSource(`${FIREBASE_BASE}/${path}.json`);
       const h = () => { fbGet(path).then((d) => onUpdate(d)).catch(() => {}); };
       es.addEventListener("put", h); es.addEventListener("patch", h);
@@ -1091,6 +1097,7 @@
     document.getElementById("reminderAlertConfirmBtn").addEventListener("click", async () => {
       localStorage.removeItem(PENDING_ALERT_KEY);
       document.getElementById("reminderAlertOverlay").classList.remove("show");
+      if (!navigator.onLine) return;
       try {
         const uk = getPushUserKey();
         await fetch(`${FIREBASE_BASE}/pendingAlerts/${uk}.json`, { method: "DELETE" });
@@ -1184,6 +1191,7 @@
 
     let etaCache = { tpe: null, ntp: null, updatedAt: 0 };
     async function fetchEtaMap(city, force = false) {
+      if (!navigator.onLine) return null; // 離線時不抓取動態到站時間，避免卡頓等待逾時
       const now = Date.now();
       if (!force && etaCache.updatedAt && (now - etaCache.updatedAt) < 18000) {
         if (city === "台北市" && etaCache.tpe) return etaCache.tpe;
@@ -1216,6 +1224,7 @@
     }
 
     function getCachedWaitMinutes(city, rid, sid, gb) {
+      if (!navigator.onLine) return { min: DEFAULT_WAIT_MIN, isLive: false };
       const map = city === "台北市" ? etaCache.tpe : etaCache.ntp;
       if (!map || !rid || !sid) return { min: DEFAULT_WAIT_MIN, isLive: false };
       const est = map.has(`${rid}_${sid}_${gb}`) ? map.get(`${rid}_${sid}_${gb}`) : map.get(`${rid}_${sid}`);
@@ -1225,6 +1234,7 @@
 
     async function getEtaHtml(city, rid, sid, gb, force = false) {
       if (!rid || !sid) return "";
+      if (!navigator.onLine) return `<div class="eta-text inactive">📴 離線模式（僅靜態資料）</div>`;
       const map = await fetchEtaMap(city, force);
       if (!map) return `<div class="eta-text inactive">🕒 暫無資料</div>`;
       const est = map.has(`${rid}_${sid}_${gb}`) ? map.get(`${rid}_${sid}_${gb}`) : map.get(`${rid}_${sid}`);
@@ -1251,13 +1261,13 @@
 
     function updateCountdownBadge() {
       document.querySelectorAll(".refresh-countdown-badge").forEach((el) => {
-        el.textContent = `${refreshCountdownSec} 秒後更新`;
+        el.textContent = navigator.onLine ? `${refreshCountdownSec} 秒後更新` : "離線模式";
       });
     }
 
     // 雙向去重檢查：先確認雲端是否已被 GAS 觸發刪除，若已刪除則前台不再重複跳通知
     async function checkActiveReminders() {
-      if (!activeReminders.size) return;
+      if (!activeReminders.size || !navigator.onLine) return;
 
       const hasCloudReminders = Array.from(activeReminders.values()).some(
         (r) => r.type === "board" || r.alightMode === "time"
@@ -1347,6 +1357,10 @@
     }
 
     setInterval(() => {
+      if (!navigator.onLine) {
+        updateCountdownBadge();
+        return;
+      }
       refreshCountdownSec--;
       if (refreshCountdownSec <= 0) {
         refreshCountdownSec = REFRESH_INTERVAL_SEC;
@@ -1550,10 +1564,12 @@
       document.getElementById("noticeDot").classList.toggle("show", ids.some((id) => !seen.has(id)));
     }
 
-    if (!isPreviewMode) { fbGet("maintenance").then(applyMaintenanceState).catch(() => {}); fbListen("maintenance", applyMaintenanceState); }
-    fbGet("notices").then(updateNoticeDot).catch(() => {});
-    fbListen("notices", (data) => { if (document.getElementById("noticeModal").classList.contains("show")) renderUserNotices(data); updateNoticeDot(data); });
-    fbListen("feedbacks", () => { if (document.getElementById("feedbackModal").classList.contains("show")) loadUserFeedbackHistory(); });
+    if (!isPreviewMode && navigator.onLine) { fbGet("maintenance").then(applyMaintenanceState).catch(() => {}); fbListen("maintenance", applyMaintenanceState); }
+    if (navigator.onLine) {
+      fbGet("notices").then(updateNoticeDot).catch(() => {});
+      fbListen("notices", (data) => { if (document.getElementById("noticeModal").classList.contains("show")) renderUserNotices(data); updateNoticeDot(data); });
+      fbListen("feedbacks", () => { if (document.getElementById("feedbackModal").classList.contains("show")) loadUserFeedbackHistory(); });
+    }
 
     const loginStatusBtn = document.getElementById("loginStatusBtn");
     async function syncUserFavorites() {
@@ -1564,10 +1580,11 @@
       }
       loginStatusBtn.textContent = `👤 ${currentUserNickname}`; loginStatusBtn.classList.add("logged-in");
       document.getElementById("favAddMode1Btn").style.display = "inline-block"; document.getElementById("favAddMode2Btn").style.display = "inline-block";
+      if (!navigator.onLine) return;
       try { const d = await fbGet(`users/${encodeURIComponent(currentUserNickname)}/favorites`); userFavorites = Array.isArray(d) ? d : (d ? Object.values(d) : []); } catch { userFavorites = []; }
       renderFavoriteBars(); renderModalFavList();
     }
-    async function saveUserFavoritesToCloud() { if (!currentUserNickname) return; await fbPut(`users/${encodeURIComponent(currentUserNickname)}/favorites`, userFavorites); renderFavoriteBars(); renderModalFavList(); }
+    async function saveUserFavoritesToCloud() { if (!currentUserNickname || !navigator.onLine) return; await fbPut(`users/${encodeURIComponent(currentUserNickname)}/favorites`, userFavorites); renderFavoriteBars(); renderModalFavList(); }
     function renderFavoriteBars() { const h = userFavorites.map((f) => `<button class="fav-chip" data-fav-select="${escapeHtml(f)}" type="button">★ ${escapeHtml(f)}</button>`).join(""); document.getElementById("favBarMode1").innerHTML = h; document.getElementById("favBarMode2").innerHTML = h; }
     function renderModalFavList() {
       const el = document.getElementById("modalFavList");
@@ -1665,6 +1682,13 @@
     }
 
     async function loadData(force = false) {
+      if (force && !navigator.onLine) {
+        if (allRoutesList.length > 0) {
+          setStatus("ready", "離線模式（使用本機靜態資料，無動態到站時間）");
+          showInfoToast("目前沒有網路連線，已繼續使用本機離線資料（不包含即時到站時間）。");
+          return;
+        }
+      }
       [checkBtn, findNearbyBtn, routeSearchBtn, findAllNearbyStopsBtn, runPlanBtn, refreshBtn].forEach((b) => { b.disabled = true; });
       if (force) {
         etaCache = { tpe: null, ntp: null, updatedAt: 0 };
@@ -1673,13 +1697,19 @@
         refreshVisibleEtas(true).then(checkActiveReminders);
       }
       try {
-        if (!force) {
+        if (!force || !navigator.onLine) {
           const cached = await readFromDB("busBundle");
           if (cached && cached.data && cached.updatedAt) {
             setStatus("loading", "載入本機離線快取..."); buildIndex(cached.data);
-            setStatus("ready", `資料就緒（快取：${new Date(cached.updatedAt).toLocaleDateString("zh-TW")}）`);
-            [checkBtn, findNearbyBtn, routeSearchBtn, findAllNearbyStopsBtn, runPlanBtn, refreshBtn].forEach((b) => { b.disabled = false; }); return;
+            const dateStr = new Date(cached.updatedAt).toLocaleDateString("zh-TW");
+            setStatus("ready", navigator.onLine ? `資料就緒（快取：${dateStr}）` : `離線模式（靜態快取：${dateStr}）`);
+            [checkBtn, findNearbyBtn, routeSearchBtn, findAllNearbyStopsBtn, runPlanBtn, refreshBtn].forEach((b) => { b.disabled = false; });
+            return;
           }
+        }
+        if (!navigator.onLine) {
+          setStatus("error", "目前無網路且無本機離線資料，請先連線一次下載");
+          return;
         }
         setStatus("loading", "正在從雲端中繼下載資料...");
         let bundle = null, src = "雲端中繼";
@@ -1695,8 +1725,24 @@
         await saveToDB("busBundle", { data: bundle, updatedAt: Date.now() }); buildIndex(bundle);
         setStatus("ready", `已更新（來源：${src}）`);
         [checkBtn, findNearbyBtn, routeSearchBtn, findAllNearbyStopsBtn, runPlanBtn].forEach((b) => { b.disabled = false; });
-      } catch { setStatus("error", "下載失敗，請確認網路或請管理員同步中繼"); } finally { refreshBtn.disabled = false; }
+      } catch {
+        setStatus("error", "下載失敗，請確認網路或請管理員同步中繼");
+      } finally {
+        refreshBtn.disabled = false;
+      }
     }
+
+    // 監聽網路狀態切換，即時更新狀態列與倒數文字
+    window.addEventListener("offline", () => {
+      updateCountdownBadge();
+      if (allRoutesList.length > 0) setStatus("ready", "離線模式（僅使用本機靜態站牌與路線資料）");
+    });
+    window.addEventListener("online", () => {
+      updateCountdownBadge();
+      if (allRoutesList.length > 0) setStatus("ready", "已恢復連線，動態到站時間將於背景更新");
+      checkAppVersion();
+      window.tahaNotify?.ensureToken();
+    });
 
     function setActiveItem(c, idx) { c.querySelectorAll(".suggestion-item").forEach((el, i) => { el.classList.toggle("active", i === idx); if (i === idx) el.scrollIntoView({ block: "nearest" }); }); }
 
@@ -1807,7 +1853,12 @@
 
     document.getElementById("openNoticeBtn").addEventListener("click", async () => {
       document.getElementById("noticeDot").classList.remove("show"); openModal("noticeModal");
-      const listEl = document.getElementById("userNoticeList"); listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">載入中...</div>`;
+      const listEl = document.getElementById("userNoticeList");
+      if (!navigator.onLine) {
+        listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">目前無網路，暫無法讀取最新通知。</div>`;
+        return;
+      }
+      listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">載入中...</div>`;
       try { const data = await fbGet("notices"); renderUserNotices(data); if (data) markNoticesAsSeen(Object.keys(data)); }
       catch { listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`; }
     });
@@ -1825,7 +1876,7 @@
       return items.join("");
     }
     async function loadUserFeedbackHistory() {
-      if (!currentUserNickname) return; userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">載入中...</div>`;
+      if (!currentUserNickname || !navigator.onLine) return; userFeedbackHistoryList.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">載入中...</div>`;
       try {
         const d = await fbGet("feedbacks");
         const my = d ? Object.entries(d).map(([id, v]) => ({ id, ...v })).filter((i) => i.user === currentUserNickname).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
@@ -1861,6 +1912,7 @@
     });
     document.getElementById("submitFeedbackBtn").addEventListener("click", async () => {
       if (!currentUserNickname) { alert("請先登入後再送出回報！"); closeModal("feedbackModal"); openLoginModal(); return; }
+      if (!navigator.onLine) { alert("目前無網路連線，無法送出回報。"); return; }
       const t = feedbackText.value.trim(); if (!t && !feedbackImgBase64) { alert("請至少輸入文字敘述或上傳一張圖片"); return; }
       const b = document.getElementById("submitFeedbackBtn"); b.disabled = true; b.textContent = "送出中...";
       try {
@@ -2108,9 +2160,15 @@
       savePlanInputs();
       planStartSuggestions.style.display = "none"; planEndSuggestions.style.display = "none";
       const sc = document.getElementById("planStatusCard"), le = document.getElementById("planResultList"), disc = document.getElementById("planFareDisclaimer");
-      sc.style.display = "block"; sc.textContent = "正在更新即時到站資訊並計算總時間最短路線..."; le.innerHTML = ""; disc.style.display = "none";
+      sc.style.display = "block";
+      sc.textContent = navigator.onLine
+        ? "正在更新即時到站資訊並計算總時間最短路線..."
+        : "離線模式：正在依本機靜態站牌與預設班距計算路線...";
+      le.innerHTML = ""; disc.style.display = "none";
 
-      await Promise.all([fetchEtaMap("台北市", false), fetchEtaMap("新北市", false)]);
+      if (navigator.onLine) {
+        await Promise.all([fetchEtaMap("台北市", false), fetchEtaMap("新北市", false)]);
+      }
       refreshCountdownSec = REFRESH_INTERVAL_SEC;
       updateCountdownBadge();
 
