@@ -66,7 +66,7 @@
     .badge-dot { width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: none; }
     .badge-dot.show { display: inline-block; }
 
-    .view-topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .view-topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .view-title-group { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .view-title-text { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
     .countdown-badge { font-size: 0.76rem; color: #fde68a; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 999px; padding: 2px 9px; font-weight: 700; white-space: nowrap; }
@@ -119,12 +119,41 @@
     .suggestions {
       position: absolute; top: 100%; left: 0; right: 0;
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px; margin-top: 4px;
-      max-height: 170px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      max-height: 220px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       z-index: 60; display: none; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
     }
     .suggestion-item { padding: 12px 16px; font-size: 1rem; border-bottom: 1px solid #1e293b; cursor: pointer; }
     .suggestion-item:last-child { border-bottom: none; }
     .suggestion-item:hover, .suggestion-item.active { background: #2563eb; color: #ffffff; }
+
+    /* 路線搜尋歷史紀錄樣式（模仿台北等公車） */
+    .route-hist-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; font-size: 0.82rem; color: var(--muted);
+      border-bottom: 1px solid #1e293b; background: #0b1120;
+      position: sticky; top: 0; z-index: 2;
+    }
+    .route-hist-clear-btn {
+      background: none; border: none; color: #94a3b8; font-size: 0.82rem;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .route-hist-clear-btn:hover { color: #f87171; }
+    .route-hist-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 14px; border-bottom: 1px solid #1e293b; cursor: pointer;
+    }
+    .route-hist-item:last-child { border-bottom: none; }
+    .route-hist-item:hover { background: rgba(59, 130, 246, 0.14); }
+    .route-hist-main { flex: 1; min-width: 0; }
+    .route-hist-name { font-size: 1.05rem; font-weight: 800; color: #60a5fa; line-height: 1.3; }
+    .route-hist-sub { font-size: 0.82rem; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .route-hist-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .route-hist-city { font-size: 0.74rem; color: #94a3b8; }
+    .route-hist-del-btn {
+      background: transparent; border: 1px solid #475569; color: #cbd5e1;
+      border-radius: 6px; padding: 2px 7px; font-size: 0.78rem; line-height: 1.2; cursor: pointer;
+    }
+    .route-hist-del-btn:hover { border-color: #ef4444; color: #f87171; }
 
     .btn-primary { width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 700; color: #fff; background: var(--primary); border: none; border-radius: 12px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -395,7 +424,6 @@
       <p>快速查公車、找最近站牌，避免搭反方向</p>
       <div class="top-actions">
         <button id="loginStatusBtn" class="chip-btn" type="button">👤 登入同步</button>
-        <button id="openHistoryBtn" class="chip-btn" type="button">🕘 歷史與統計</button>
         <button id="openNoticeBtn" class="chip-btn" type="button">
           🔔 通知
           <span id="noticeDot" class="badge-dot"></span>
@@ -464,6 +492,7 @@
     <div id="mode1View" style="display: none; flex-direction: column; gap: 14px;">
       <div class="view-topbar">
         <button class="chip-btn" type="button" onclick="switchView('home')">← 返回首頁</button>
+        <button id="openHistoryBtn" class="chip-btn" type="button">🕘 歷史與統計</button>
         <div class="view-title-group">
           <span class="view-title-text">目的地站牌查詢</span>
           <div class="countdown-badge refresh-countdown-badge">20 秒後更新</div>
@@ -891,10 +920,11 @@
   </script>
 
   <script>
-    const APP_VERSION = "v27";
+    const APP_VERSION = "v28";
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
+    const ROUTE_SEARCH_HISTORY_KEY = "tahaRouteSearchHistoryV1";
     const USER_NICKNAME_KEY = "tahaBusNicknameV1";
     const SEEN_NOTICES_KEY = "tahaSeenNoticeIdsV1";
     const ACTIVE_REMINDERS_KEY = "tahaActiveRemindersV1";
@@ -1802,19 +1832,76 @@
     bindStopAutocomplete(planStartInput, planStartSuggestions, null, savePlanInputs);
     bindStopAutocomplete(planEndInput, planEndSuggestions, null, savePlanInputs);
 
-    function bindRouteAutocomplete(inputEl, sugEl, onEnter) {
+    // 路線搜尋歷史紀錄（模仿台北等公車）
+    function getRouteSearchHistory() {
+      try {
+        const list = JSON.parse(localStorage.getItem(ROUTE_SEARCH_HISTORY_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
+    }
+    function saveRouteSearchHistory(list) {
+      localStorage.setItem(ROUTE_SEARCH_HISTORY_KEY, JSON.stringify(list));
+    }
+    function addRouteSearchHistory(routeDisplay, departure, destination, city) {
+      const list = getRouteSearchHistory().filter((item) => item.routeDisplay !== routeDisplay);
+      list.unshift({
+        routeDisplay,
+        sub: (departure || destination) ? `${departure || "起點"} - ${destination || "終點"}` : "",
+        city: city ? city.replace(/市$/, "") : ""
+      });
+      saveRouteSearchHistory(list.slice(0, 20));
+    }
+    function renderRouteSearchHistoryDropdown() {
+      const list = getRouteSearchHistory();
+      if (!list.length) {
+        routeSearchSuggestions.style.display = "none";
+        return;
+      }
+      const header = `<div class="route-hist-header"><span>歷史紀錄</span><button type="button" class="route-hist-clear-btn" data-clear-route-hist="1">🗑 清除歷史紀錄</button></div>`;
+      const rows = list.map((item) =>
+        `<div class="route-hist-item" data-pick-route-hist="${escapeHtml(item.routeDisplay)}">
+          <div class="route-hist-main">
+            <div class="route-hist-name">${escapeHtml(item.routeDisplay)}</div>
+            ${item.sub ? `<div class="route-hist-sub">${escapeHtml(item.sub)}</div>` : ""}
+          </div>
+          <div class="route-hist-right">
+            <button type="button" class="route-hist-del-btn" data-del-route-hist="${escapeHtml(item.routeDisplay)}" title="刪除此筆">✕</button>
+            ${item.city ? `<span class="route-hist-city">${escapeHtml(item.city)}</span>` : ""}
+          </div>
+        </div>`
+      ).join("");
+      routeSearchSuggestions.innerHTML = header + rows;
+      routeSearchSuggestions.style.display = "block";
+      routeSearchSuggestions.scrollTop = 0;
+    }
+
+    function bindRouteAutocomplete(inputEl, sugEl, onEnter, enableHistoryDropdown = false) {
       let activeIdx = -1;
       function update() {
         const q = normalizeText(inputEl.value); activeIdx = -1;
-        if (!q || !routeDisplayList.length) { sugEl.style.display = "none"; return; }
+        if (!q) {
+          if (enableHistoryDropdown) {
+            renderRouteSearchHistoryDropdown();
+          } else {
+            sugEl.style.display = "none";
+          }
+          return;
+        }
+        if (!routeDisplayList.length) { sugEl.style.display = "none"; return; }
         const s = [], i = []; for (const x of routeDisplayList) { if (x.searchKeys.some((k) => k.startsWith(q))) s.push(x); else if (x.searchKeys.some((k) => k.includes(q))) i.push(x); }
         const m = [...s, ...i].slice(0, 30); if (!m.length) { sugEl.style.display = "none"; return; }
         sugEl.innerHTML = m.map((x) => `<div class="suggestion-item">${escapeHtml(x.displayName)}</div>`).join("");
         sugEl.style.display = "block"; sugEl.scrollTop = 0;
       }
       inputEl.addEventListener("input", () => { if (!inputEl.value.trim() && inputEl === routeInput) clearMode1Result(); update(); });
-      inputEl.addEventListener("focus", () => { if (isMobileOrTablet()) showKeyboardFor(inputEl, update); else if (inputEl.value.trim()) update(); });
-      inputEl.addEventListener("click", () => { if (isMobileOrTablet()) showKeyboardFor(inputEl, update); });
+      inputEl.addEventListener("focus", () => {
+        if (isMobileOrTablet()) showKeyboardFor(inputEl, update);
+        else update();
+      });
+      inputEl.addEventListener("click", () => {
+        if (isMobileOrTablet()) showKeyboardFor(inputEl, update);
+        else if (!inputEl.value.trim() && enableHistoryDropdown) renderRouteSearchHistoryDropdown();
+      });
       inputEl.addEventListener("keydown", (e) => {
         if (isImeComposing(e)) return;
         const items = sugEl.querySelectorAll(".suggestion-item"), vis = sugEl.style.display === "block" && items.length > 0;
@@ -1822,11 +1909,44 @@
         else if (e.key === "ArrowUp" && vis) { e.preventDefault(); activeIdx = activeIdx <= 0 ? items.length - 1 : activeIdx - 1; setActiveItem(sugEl, activeIdx); }
         else if (e.key === "Enter") { e.preventDefault(); if (vis && activeIdx >= 0) { inputEl.value = items[activeIdx].textContent; sugEl.style.display = "none"; activeIdx = -1; } else onEnter(); }
       });
-      sugEl.addEventListener("click", (e) => { if (e.target.classList.contains("suggestion-item")) { inputEl.value = e.target.textContent; sugEl.style.display = "none"; hideKeyboard(); } });
+      sugEl.addEventListener("click", (e) => {
+        if (enableHistoryDropdown) {
+          const clearBtn = e.target.closest("[data-clear-route-hist]");
+          if (clearBtn) {
+            e.stopPropagation();
+            if (confirm("確定要清除全部路線搜尋歷史紀錄嗎？")) {
+              saveRouteSearchHistory([]);
+              routeSearchSuggestions.style.display = "none";
+            }
+            return;
+          }
+          const delBtn = e.target.closest("[data-del-route-hist]");
+          if (delBtn) {
+            e.stopPropagation();
+            const targetName = delBtn.dataset.delRouteHist;
+            saveRouteSearchHistory(getRouteSearchHistory().filter((item) => item.routeDisplay !== targetName));
+            renderRouteSearchHistoryDropdown();
+            return;
+          }
+          const histRow = e.target.closest("[data-pick-route-hist]");
+          if (histRow) {
+            inputEl.value = histRow.dataset.pickRouteHist;
+            sugEl.style.display = "none";
+            hideKeyboard();
+            onEnter();
+            return;
+          }
+        }
+        if (e.target.classList.contains("suggestion-item")) {
+          inputEl.value = e.target.textContent;
+          sugEl.style.display = "none";
+          hideKeyboard();
+        }
+      });
       return update;
     }
-    bindRouteAutocomplete(routeInput, routeSuggestions, runCheck);
-    bindRouteAutocomplete(routeSearchInput, routeSearchSuggestions, runRouteSearch);
+    bindRouteAutocomplete(routeInput, routeSuggestions, runCheck, false);
+    bindRouteAutocomplete(routeSearchInput, routeSearchSuggestions, runRouteSearch, true);
 
     const ROUTE_PREFIXES = ["紅", "藍", "綠", "棕", "橘", "小", "幹線", "F", "跳蛙", "夜間", "貓空", "R", "T", "專車", "內科", "南軟", "先導", "市民", "懷恩", "掃墓", "通勤", "花季"];
     const PREFIX_REGEX = new RegExp(`^(${ROUTE_PREFIXES.join("|")})`, "i");
@@ -2046,6 +2166,7 @@
       const card = document.getElementById("routeSearchResultCard"), title = document.getElementById("routeSearchTitle"), tabs = document.getElementById("routeSearchTabs"), list = document.getElementById("routeSearchStops");
       if (!routes?.length) { card.style.display = "block"; title.textContent = `找不到「${raw}」路線`; tabs.innerHTML = ""; list.innerHTML = ""; return; }
       const r = routes[0], rd = getDisplayRouteName(r.name);
+      addRouteSearchHistory(rd, r.departure, r.destination, r.city);
       card.style.display = "block";
       title.innerHTML = `<span class="route-badge">${r.city}</span> ${escapeHtml(rd)}`;
       let pos = null; try { pos = await getCurrentPositionAsync(); } catch {}
@@ -2422,7 +2543,6 @@
         const seenSignatures = new Set();
         const penalizedDirect = new Set();
 
-        // 1. 先找出所有起點站牌可「直達」的方案（最多 3 條）
         for (let attempt = 0; attempt < 3; attempt++) {
           const p = findBestPath(penalizedDirect, true);
           if (!p) break;
@@ -2433,7 +2553,6 @@
           for (const rk of p.usedRouteKeys) penalizedDirect.add(rk);
         }
 
-        // 2. 再補上最快路線（含轉乘／步行轉乘）作為備選
         const penalizedAny = new Set(penalizedDirect);
         for (let attempt = 0; attempt < 5 && plans.length < 5; attempt++) {
           const p = findBestPath(penalizedAny, false);
@@ -2445,7 +2564,6 @@
           for (const rk of p.usedRouteKeys) penalizedAny.add(rk);
         }
 
-        // 排序規則：有直達（0 次轉乘且無步行）優先排在前面，同級之間依總時間最短排序
         plans.sort((a, b) => {
           const aDirect = (a.transfers === 0 && a.walkMeters === 0) ? 0 : 1;
           const bDirect = (b.transfers === 0 && b.walkMeters === 0) ? 0 : 1;
