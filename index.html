@@ -11,8 +11,20 @@
   <meta name="theme-color" content="#0f172a" />
   <title>他哈等公車</title>
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "他哈等公車",
+    "alternateName": ["Taha Bus"],
+    "url": "https://app-development-v1.github.io/Bus-Inquiry-System/"
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="48x48" href="/Bus-Inquiry-System/icon_bus.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/Bus-Inquiry-System/icon_bus.png">
+  <link rel="shortcut icon" href="/Bus-Inquiry-System/icon_bus.png">
   <link rel="apple-touch-icon" href="icon_bus.png" />
-  <link rel="shortcut icon" type="image/png" href="icon_bus.png" />
   <link rel="manifest" href="manifest.json" />
   <link id="favicon" rel="icon" type="image/png" href="icon_bus.png" />
 
@@ -126,7 +138,6 @@
     .suggestion-item:last-child { border-bottom: none; }
     .suggestion-item:hover, .suggestion-item.active { background: #2563eb; color: #ffffff; }
 
-    /* 路線搜尋歷史紀錄樣式（模仿台北等公車） */
     .route-hist-header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 14px; font-size: 0.82rem; color: var(--muted);
@@ -920,7 +931,7 @@
   </script>
 
   <script>
-    const APP_VERSION = "v28";
+    const APP_VERSION = "v30";
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
@@ -945,7 +956,6 @@
     let activeReminders = new Map();
     let pendingReminderTarget = null;
 
-    // 偵測是否為最新版本（比對 Firebase /appVersion）
     async function checkAppVersion() {
       if (isPreviewMode || !navigator.onLine) return;
       try {
@@ -1314,7 +1324,6 @@
       });
     }
 
-    // 雙向去重檢查：先確認雲端是否已被 GAS 觸發刪除，若已刪除則前台不再重複跳通知
     async function checkActiveReminders() {
       if (!activeReminders.size || !navigator.onLine) return;
 
@@ -1420,7 +1429,6 @@
       }
     }, 1000);
 
-    // 提醒設定 Modal 事件
     const remTabBoard = document.getElementById("remTabBoard");
     const remTabAlight = document.getElementById("remTabAlight");
     const remBoardArea = document.getElementById("remBoardArea");
@@ -1507,7 +1515,6 @@
     const mode1FooterFeedbackBtn = document.getElementById("mode1FooterFeedbackBtn"), busKeyboard = document.getElementById("busKeyboard"), kbCloseBtn = document.getElementById("kbCloseBtn");
     const kbMoreDrawer = document.getElementById("kbMoreDrawer");
 
-    // 路線規劃起點、終點永久保存與還原（localStorage）
     function savePlanInputs() {
       try {
         localStorage.setItem(PLAN_START_KEY, planStartInput.value);
@@ -1523,7 +1530,6 @@
       } catch {}
     })();
 
-    // 路線規劃：清除與上下對調按鈕
     document.getElementById("planClearStartBtn").addEventListener("click", () => {
       planStartInput.value = "";
       localStorage.removeItem(PLAN_START_KEY);
@@ -1591,8 +1597,18 @@
       }
     }
 
+    function isNoticeVisibleToUser(n) {
+      const targets = Array.isArray(n.targetUsers)
+        ? n.targetUsers
+        : (n.targetUser ? String(n.targetUser).split(/[,，、\s]+/).map((s) => s.trim()).filter(Boolean) : []);
+      if (!targets.length) return true; // 廣發
+      if (!currentUserNickname) return false;
+      return targets.includes(currentUserNickname);
+    }
+
     function renderUserNotices(data) {
-      const listEl = document.getElementById("userNoticeList"), items = sortNoticesList(data);
+      const listEl = document.getElementById("userNoticeList");
+      const items = sortNoticesList(data).filter(isNoticeVisibleToUser);
       if (!items.length) { listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;text-align:center;padding:14px;">目前沒有最新通知</div>`; return; }
       listEl.innerHTML = items.map((n, idx) => `<div class="list-item"><div class="list-item-main">${buildExpandableNoticeHtml(n.content, `user-${idx}`)}<div class="list-meta">${escapeHtml(formatDisplayDateTime(n.timeRaw || n.time) || n.time || "")}</div></div></div>`).join("");
     }
@@ -1607,7 +1623,8 @@
     }
     function updateNoticeDot(data) {
       if (!data) { document.getElementById("noticeDot").classList.remove("show"); return; }
-      const ids = Object.keys(data);
+      const visibleItems = sortNoticesList(data).filter(isNoticeVisibleToUser);
+      const ids = visibleItems.map((n) => n.id);
       if (document.getElementById("noticeModal").classList.contains("show")) { markNoticesAsSeen(ids); return; }
       const seen = getSeenNoticeIds();
       document.getElementById("noticeDot").classList.toggle("show", ids.some((id) => !seen.has(id)));
@@ -1662,9 +1679,14 @@
       currentUserNickname = nick; localStorage.setItem(USER_NICKNAME_KEY, nick); await syncUserFavorites();
       await window.tahaNotify?.ensureToken();
       syncPendingAlertFromCloud();
+      if (navigator.onLine) fbGet("notices").then(updateNoticeDot).catch(() => {});
       closeModal("loginModal");
     });
-    document.getElementById("logoutBtn").addEventListener("click", () => { currentUserNickname = ""; localStorage.removeItem(USER_NICKNAME_KEY); syncUserFavorites(); closeModal("loginModal"); });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      currentUserNickname = ""; localStorage.removeItem(USER_NICKNAME_KEY); syncUserFavorites();
+      if (navigator.onLine) fbGet("notices").then(updateNoticeDot).catch(() => {});
+      closeModal("loginModal");
+    });
     syncUserFavorites();
 
     const isMobileOrTablet = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
@@ -1832,7 +1854,6 @@
     bindStopAutocomplete(planStartInput, planStartSuggestions, null, savePlanInputs);
     bindStopAutocomplete(planEndInput, planEndSuggestions, null, savePlanInputs);
 
-    // 路線搜尋歷史紀錄（模仿台北等公車）
     function getRouteSearchHistory() {
       try {
         const list = JSON.parse(localStorage.getItem(ROUTE_SEARCH_HISTORY_KEY) || "[]");
@@ -1997,8 +2018,14 @@
         return;
       }
       listEl.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;">載入中...</div>`;
-      try { const data = await fbGet("notices"); renderUserNotices(data); if (data) markNoticesAsSeen(Object.keys(data)); }
-      catch { listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`; }
+      try {
+        const data = await fbGet("notices");
+        renderUserNotices(data);
+        if (data) {
+          const visibleIds = sortNoticesList(data).filter(isNoticeVisibleToUser).map((n) => n.id);
+          markNoticesAsSeen(visibleIds);
+        }
+      } catch { listEl.innerHTML = `<div style="color:#f87171;font-size:0.9rem;">讀取通知失敗，請確認網路連線。</div>`; }
     });
 
     const feedbackText = document.getElementById("feedbackText"), feedbackCount = document.getElementById("feedbackCount");
