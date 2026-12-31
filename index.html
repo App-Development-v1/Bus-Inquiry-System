@@ -951,7 +951,7 @@
   </script>
 
   <script>
-    const APP_VERSION = "v31";
+    const APP_VERSION = "v32";
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
@@ -962,6 +962,7 @@
     const PENDING_ALERT_KEY = "tahaPendingAlertV1";
     const PLAN_START_KEY = "tahaPlanStartV1";
     const PLAN_END_KEY = "tahaPlanEndV1";
+    const FESTIVAL_CACHE_KEY = "tahaFestivalAlertCacheV1";
     const urlParams = new URLSearchParams(location.search);
     const isPreviewMode = urlParams.get("mode") === "preview";
     const returnAdminUrl = urlParams.get("return") || "./index.html";
@@ -997,10 +998,11 @@
       }
     });
 
-    // 節慶提醒與背景煙火特效
+    // 節慶提醒與背景煙火特效（立即執行 + localStorage 快取，點開秒跳）
     let fwAnimId = null;
     let fwTimerId = null;
     function startFireworks() {
+      if (fwAnimId) return;
       const canvas = document.getElementById("fireworksCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -1076,26 +1078,45 @@
       }
     }
 
-    document.getElementById("closeFestivalAlertBtn").addEventListener("click", () => {
+    function showFestivalAlert(data) {
+      document.getElementById("festivalAlertTitle").textContent = data.title || "節慶提醒";
+      document.getElementById("festivalAlertContent").textContent = data.content || "";
+      document.getElementById("festivalAlertOverlay").classList.add("show");
+      startFireworks();
+    }
+
+    function hideFestivalAlert() {
       document.getElementById("festivalAlertOverlay").classList.remove("show");
       stopFireworks();
-    });
+    }
+
+    document.getElementById("closeFestivalAlertBtn").addEventListener("click", hideFestivalAlert);
 
     async function checkFestivalAlert() {
+      // 1. 先讀本地快取，有的話 0 秒直接跳出
+      try {
+        const cached = JSON.parse(localStorage.getItem(FESTIVAL_CACHE_KEY) || "null");
+        if (cached && cached.enabled && (cached.title || cached.content)) {
+          showFestivalAlert(cached);
+        }
+      } catch {}
+
+      // 2. 背景再去 Firebase 確認最新狀態
       if (!navigator.onLine) return;
       try {
         const r = await fetch(`${FIREBASE_BASE}/festivalAlert.json?t=${Date.now()}`);
         if (!r.ok) return;
         const data = await r.json();
+        localStorage.setItem(FESTIVAL_CACHE_KEY, JSON.stringify(data || {}));
+
         if (data && data.enabled && (data.title || data.content)) {
-          document.getElementById("festivalAlertTitle").textContent = data.title || "節慶提醒";
-          document.getElementById("festivalAlertContent").textContent = data.content || "";
-          document.getElementById("festivalAlertOverlay").classList.add("show");
-          startFireworks();
+          showFestivalAlert(data);
+        } else {
+          hideFestivalAlert();
         }
       } catch {}
     }
-    window.addEventListener("load", checkFestivalAlert);
+    checkFestivalAlert();
 
     async function checkAppVersion() {
       if (isPreviewMode || !navigator.onLine) return;
