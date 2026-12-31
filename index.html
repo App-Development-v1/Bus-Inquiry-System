@@ -249,9 +249,17 @@
 
     .alert-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); z-index: 1200; display: none; align-items: center; justify-content: center; padding: 20px; }
     .alert-overlay.show { display: flex; }
-    .alert-box { width: 100%; max-width: 400px; background: var(--card); border: 2px solid var(--warning); border-radius: 18px; padding: 24px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); display: flex; flex-direction: column; gap: 14px; }
+    .alert-box { position: relative; z-index: 2; width: 100%; max-width: 400px; background: var(--card); border: 2px solid var(--warning); border-radius: 18px; padding: 24px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); display: flex; flex-direction: column; gap: 14px; }
     .alert-box h3 { font-size: 1.25rem; font-weight: 800; color: #fbbf24; }
     .alert-box p { font-size: 1.02rem; line-height: 1.6; color: #f8fafc; }
+
+    /* 節慶提醒與煙火特效（煙火在訊息框後方，不擋到文字） */
+    .festival-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); z-index: 1150; display: none; align-items: center; justify-content: center; padding: 20px; overflow: hidden; }
+    .festival-overlay.show { display: flex; }
+    #fireworksCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .festival-box { position: relative; z-index: 2; width: 100%; max-width: 400px; background: rgba(30, 41, 59, 0.96); border: 2px solid #f59e0b; border-radius: 18px; padding: 26px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; gap: 14px; }
+    .festival-box h3 { font-size: 1.4rem; font-weight: 800; color: #fde68a; }
+    .festival-box p { font-size: 1rem; line-height: 1.65; color: #f8fafc; white-space: pre-wrap; word-break: break-word; }
 
     .maintenance-overlay { position: fixed; inset: 0; background: #0f172a; z-index: 999; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     .maintenance-overlay.show { display: flex; }
@@ -293,6 +301,17 @@
       <h2 style="font-size: 1.4rem; color: #fbbf24;">系統更新維護中</h2>
       <p style="font-size: 1.05rem; line-height: 1.6;">系統更新維護中，暫時無法使用，造成不便敬請見諒</p>
       <div id="maintenanceTimeText" class="maintenance-time-box"></div>
+    </div>
+  </div>
+
+  <!-- 節慶提醒彈窗（附背景煙火特效） -->
+  <div id="festivalAlertOverlay" class="festival-overlay">
+    <canvas id="fireworksCanvas"></canvas>
+    <div class="festival-box">
+      <div style="font-size: 2.6rem;">🎆</div>
+      <h3 id="festivalAlertTitle">節慶提醒</h3>
+      <p id="festivalAlertContent"></p>
+      <button id="closeFestivalAlertBtn" class="btn-primary" type="button" style="background: #d97706;">關閉</button>
     </div>
   </div>
 
@@ -439,6 +458,7 @@
           🔔 通知
           <span id="noticeDot" class="badge-dot"></span>
         </button>
+        <button id="shareSiteBtn" class="chip-btn" type="button">📤 分享</button>
       </div>
     </header>
 
@@ -931,7 +951,7 @@
   </script>
 
   <script>
-    const APP_VERSION = "v30";
+    const APP_VERSION = "v31";
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
@@ -955,6 +975,127 @@
     let refreshCountdownSec = REFRESH_INTERVAL_SEC;
     let activeReminders = new Map();
     let pendingReminderTarget = null;
+
+    // 分享網頁（呼叫系統原生分享選單）
+    document.getElementById("shareSiteBtn").addEventListener("click", async () => {
+      const shareData = {
+        title: "他哈等公車",
+        text: "快速查雙北公車、找最近站牌與路線規劃！",
+        url: "https://app-development-v1.github.io/Bus-Inquiry-System/"
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+        } catch {}
+      } else {
+        try {
+          await navigator.clipboard.writeText(shareData.url);
+          showInfoToast("已複製網站連結，你可以貼上分享給朋友！");
+        } catch {
+          prompt("請複製下方網址分享：", shareData.url);
+        }
+      }
+    });
+
+    // 節慶提醒與背景煙火特效
+    let fwAnimId = null;
+    let fwTimerId = null;
+    function startFireworks() {
+      const canvas = document.getElementById("fireworksCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      const particles = [];
+      const colors = ["#fde68a", "#fbbf24", "#f87171", "#60a5fa", "#34d399", "#c084fc", "#f472b6"];
+
+      function onResize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", onResize);
+
+      function spawnBurst() {
+        const cx = Math.random() * w * 0.8 + w * 0.1;
+        const cy = Math.random() * h * 0.45 + h * 0.08;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const count = 36;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = Math.random() * 4.5 + 1.8;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.015 + 0.012,
+            color,
+            size: Math.random() * 2.5 + 1.5
+          });
+        }
+      }
+
+      spawnBurst();
+      fwTimerId = setInterval(spawnBurst, 950);
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        fwAnimId = requestAnimationFrame(loop);
+      }
+      loop();
+
+      window._stopFireworksCleanup = () => {
+        window.removeEventListener("resize", onResize);
+        if (fwTimerId) { clearInterval(fwTimerId); fwTimerId = null; }
+        if (fwAnimId) { cancelAnimationFrame(fwAnimId); fwAnimId = null; }
+        ctx.clearRect(0, 0, w, h);
+      };
+    }
+
+    function stopFireworks() {
+      if (window._stopFireworksCleanup) {
+        window._stopFireworksCleanup();
+        window._stopFireworksCleanup = null;
+      }
+    }
+
+    document.getElementById("closeFestivalAlertBtn").addEventListener("click", () => {
+      document.getElementById("festivalAlertOverlay").classList.remove("show");
+      stopFireworks();
+    });
+
+    async function checkFestivalAlert() {
+      if (!navigator.onLine) return;
+      try {
+        const r = await fetch(`${FIREBASE_BASE}/festivalAlert.json?t=${Date.now()}`);
+        if (!r.ok) return;
+        const data = await r.json();
+        if (data && data.enabled && (data.title || data.content)) {
+          document.getElementById("festivalAlertTitle").textContent = data.title || "節慶提醒";
+          document.getElementById("festivalAlertContent").textContent = data.content || "";
+          document.getElementById("festivalAlertOverlay").classList.add("show");
+          startFireworks();
+        }
+      } catch {}
+    }
+    window.addEventListener("load", checkFestivalAlert);
 
     async function checkAppVersion() {
       if (isPreviewMode || !navigator.onLine) return;
