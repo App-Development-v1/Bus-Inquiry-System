@@ -1,4 +1,4 @@
-const CACHE_NAME = "bus-frontend-v30";
+const CACHE_NAME = "bus-frontend-v31";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
