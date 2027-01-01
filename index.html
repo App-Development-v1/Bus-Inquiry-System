@@ -977,11 +977,10 @@
     let activeReminders = new Map();
     let pendingReminderTarget = null;
 
-    // 分享網頁（呼叫系統原生分享選單）
+    // 分享網頁（呼叫系統原生分享選單，只帶入網址避免電腦多出文字）
     document.getElementById("shareSiteBtn").addEventListener("click", async () => {
       const shareData = {
         title: "他哈等公車",
-        text: "快速查雙北公車、找最近站牌與路線規劃！",
         url: "https://app-development-v1.github.io/Bus-Inquiry-System/"
       };
       if (navigator.share) {
@@ -1001,7 +1000,7 @@
     // 節慶提醒與各節日專屬特效對照表（支援文字 Emoji 與自製 PNG 混搭）
     const FESTIVAL_EFFECT_MAP = {
       "跨年": { icon: "🎆", type: "fireworks" },
-      "元旦": { icon: "🎆", type: "fireworks" },
+      "元旦": { icon: "🇹🇼", type: "mixed", items: ["./emojis/Flag.png"] },
       "春節": { icon: "🧧", type: "mixed", items: ["🧧", "🏮", "🧨", "./emojis/couplet.png"] },
       "和平紀念日": { icon: "🕊️", type: "mixed", items: ["./emojis/lily.png", "./emojis/peace_bell.png", "./emojis/ribbon.png"] },
       "兒童節": { icon: "🧸", type: "mixed", items: ["🧸", "🎮", "🎲", "🎈"] },
@@ -1010,7 +1009,7 @@
       "端午節": { icon: "🐉", type: "mixed", items: ["./emojis/zongzi.png", "./emojis/dragon_boat.png", "🥚"] },
       "中秋節": { icon: "🌕", type: "mixed", items: ["./emojis/pomelo.png", "./emojis/bbq_grill.png", "🥮", "🌕"] },
       "教師節": { icon: "📖", type: "mixed", items: ["./emojis/jerky.png", "📖", "📝"] },
-      "國慶日": { icon: "🇹🇼", type: "mixed", items: ["🇹🇼"] },
+      "國慶日": { icon: "🇹🇼", type: "mixed", items: ["🇹🇼", "./emojis/Double_Ten.png"] },
       "光復節": { icon: "🇹🇼", type: "mixed", items: ["🇹🇼", "🪖", "./emojis/shell.png"] },
       "聖誕節": { icon: "🎄", type: "mixed", items: ["🎄", "🎁"] },
       "大型活動": { icon: "📢", type: "none" }
