@@ -951,7 +951,7 @@
   </script>
 
   <script>
-    const APP_VERSION = "v33";
+    const APP_VERSION = "v34";
     const FIREBASE_BASE = "https://bus-stop-search-default-rtdb.asia-southeast1.firebasedatabase.app";
     const GAS_PUSH_URL = "https://script.google.com/macros/s/AKfycbzMX5NWQJO3HCzszcorEm3DLiVL9JN53Km3M3rmMjMM7_XW8CeRKWhglxYRqRHq0ox6/exec";
     const HISTORY_KEY = "tahaBusHistoryV1";
@@ -998,27 +998,37 @@
       }
     });
 
-    // 節慶提醒與各節日專屬特效對照表
+    // 節慶提醒與各節日專屬特效對照表（支援文字 Emoji 與自製 PNG 混搭）
     const FESTIVAL_EFFECT_MAP = {
       "跨年": { icon: "🎆", type: "fireworks" },
       "元旦": { icon: "🎆", type: "fireworks" },
-      "春節": { icon: "🧧", type: "emoji", emojis: ["🧧", "🏮", "🧨"] },
-      "和平紀念日": { icon: "🤍", type: "emoji", emojis: ["🤍", "🔔", "🎗️"] },
-      "兒童節": { icon: "🧸", type: "emoji", emojis: ["🧸", "🎮", "🎲", "🎈"] },
-      "清明節": { icon: "🌿", type: "none" },
-      "勞動節": { icon: "🪖", type: "emoji", emojis: ["🪖", "🔧", "🔨", "🛠️"] },
-      "端午節": { icon: "🍙", type: "emoji", emojis: ["🍙", "🐉", "🥚"] },
-      "中秋節": { icon: "🌕", type: "emoji", emojis: ["🥮", "🍊", "🍢", "🌕"] },
-      "教師節": { icon: "🥩", type: "emoji", emojis: ["🥩"] },
-      "國慶日": { icon: "🇹🇼", type: "emoji", emojis: ["🇹🇼"] },
-      "光復節": { icon: "🇹🇼", type: "emoji", emojis: ["🇹🇼", "💣"] },
-      "聖誕節": { icon: "🎄", type: "emoji", emojis: ["🎄", "🎁"] },
+      "春節": { icon: "🧧", type: "mixed", items: ["🧧", "🏮", "🧨", "./emojis/couplet.png"] },
+      "和平紀念日": { icon: "🕊️", type: "mixed", items: ["./emojis/lily.png", "./emojis/peace_bell.png", "./emojis/ribbon.png"] },
+      "兒童節": { icon: "🧸", type: "mixed", items: ["🧸", "🎮", "🎲", "🎈"] },
+      "清明節": { icon: "🌿", type: "mixed", items: ["./emojis/caozaiguo.png", "./emojis/hongguiguo.png"] },
+      "勞動節": { icon: "💻", type: "mixed", items: ["💻", "📈", "🔧", "🔨", "🛠️"] },
+      "端午節": { icon: "🐉", type: "mixed", items: ["./emojis/zongzi.png", "./emojis/dragon_boat.png", "🥚"] },
+      "中秋節": { icon: "🌕", type: "mixed", items: ["./emojis/pomelo.png", "./emojis/bbq_grill.png", "🥮", "🌕"] },
+      "教師節": { icon: "📖", type: "mixed", items: ["./emojis/jerky.png", "📖", "📝"] },
+      "國慶日": { icon: "🇹🇼", type: "mixed", items: ["🇹🇼"] },
+      "光復節": { icon: "🇹🇼", type: "mixed", items: ["🇹🇼", "🪖", "./emojis/shell.png"] },
+      "聖誕節": { icon: "🎄", type: "mixed", items: ["🎄", "🎁"] },
       "大型活動": { icon: "📢", type: "none" }
     };
+
+    const festivalImgCache = new Map();
+    function getOrLoadImg(src) {
+      if (festivalImgCache.has(src)) return festivalImgCache.get(src);
+      const img = new Image();
+      img.src = src;
+      festivalImgCache.set(src, img);
+      return img;
+    }
 
     let fwAnimId = null;
     let fwTimerId = null;
     let currentEffectKey = "";
+    let isSiteInMaintenance = false;
 
     function stopFestivalEffect() {
       if (window._stopFestivalEffectCleanup) {
@@ -1097,13 +1107,17 @@
       };
     }
 
-    function startEmojiRain(emojis) {
+    function startMixedRain(tokens) {
       const canvas = document.getElementById("fireworksCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       let w = canvas.width = window.innerWidth;
       let h = canvas.height = window.innerHeight;
-      const items = [];
+      const falling = [];
+
+      tokens.forEach((tk) => {
+        if (tk.endsWith(".png")) getOrLoadImg(tk);
+      });
 
       function onResize() {
         w = canvas.width = window.innerWidth;
@@ -1112,45 +1126,57 @@
       window.addEventListener("resize", onResize);
 
       function spawnItem() {
-        const emoji = emojis[Math.floor(Math.random() * emojis.length)];
-        items.push({
-          emoji,
+        const token = tokens[Math.floor(Math.random() * tokens.length)];
+        const isImg = token.endsWith(".png");
+        falling.push({
+          token,
+          isImg,
           x: Math.random() * w,
-          y: -40,
-          vy: Math.random() * 2.2 + 1.4,
+          y: -50,
+          vy: Math.random() * 2.1 + 1.3,
           vx: (Math.random() - 0.5) * 0.9,
-          size: Math.random() * 14 + 24,
-          rot: (Math.random() - 0.5) * 0.6,
-          vrot: (Math.random() - 0.5) * 0.02,
-          alpha: Math.random() * 0.25 + 0.72
+          size: isImg ? Math.random() * 18 + 38 : Math.random() * 14 + 26,
+          rot: (Math.random() - 0.5) * 0.5,
+          vrot: (Math.random() - 0.5) * 0.018,
+          alpha: Math.random() * 0.22 + 0.78
         });
       }
 
       for (let i = 0; i < 12; i++) {
         spawnItem();
-        items[i].y = Math.random() * h * 0.6 - 60;
+        falling[i].y = Math.random() * h * 0.6 - 60;
       }
-      fwTimerId = setInterval(spawnItem, 420);
+      fwTimerId = setInterval(spawnItem, 440);
 
       function loop() {
         ctx.clearRect(0, 0, w, h);
-        for (let i = items.length - 1; i >= 0; i--) {
-          const it = items[i];
+        for (let i = falling.length - 1; i >= 0; i--) {
+          const it = falling[i];
           it.x += it.vx;
           it.y += it.vy;
           it.rot += it.vrot;
-          if (it.y > h + 50) {
-            items.splice(i, 1);
+          if (it.y > h + 60) {
+            falling.splice(i, 1);
             continue;
           }
           ctx.save();
           ctx.globalAlpha = it.alpha;
           ctx.translate(it.x, it.y);
           ctx.rotate(it.rot);
-          ctx.font = `${it.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(it.emoji, 0, 0);
+          if (it.isImg) {
+            const img = getOrLoadImg(it.token);
+            if (img.complete && img.naturalWidth > 0) {
+              const ratio = img.naturalHeight / img.naturalWidth;
+              const drawW = it.size;
+              const drawH = it.size * ratio;
+              ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+            }
+          } else {
+            ctx.font = `${it.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(it.token, 0, 0);
+          }
           ctx.restore();
         }
         fwAnimId = requestAnimationFrame(loop);
@@ -1166,6 +1192,10 @@
     }
 
     function showFestivalAlert(data) {
+      if (isSiteInMaintenance && !isPreviewMode) {
+        hideFestivalAlert();
+        return;
+      }
       const fName = data.festival || "跨年";
       const cfg = FESTIVAL_EFFECT_MAP[fName] || FESTIVAL_EFFECT_MAP["跨年"];
       document.getElementById("festivalAlertIcon").textContent = cfg.icon || "🎉";
@@ -1179,8 +1209,8 @@
         currentEffectKey = nextKey;
         if (cfg.type === "fireworks") {
           startFireworks();
-        } else if (cfg.type === "emoji" && Array.isArray(cfg.emojis) && cfg.emojis.length > 0) {
-          startEmojiRain(cfg.emojis);
+        } else if (cfg.type === "mixed" && Array.isArray(cfg.items) && cfg.items.length > 0) {
+          startMixedRain(cfg.items);
         }
       }
     }
@@ -1193,6 +1223,10 @@
     document.getElementById("closeFestivalAlertBtn").addEventListener("click", hideFestivalAlert);
 
     async function checkFestivalAlert() {
+      if (isSiteInMaintenance && !isPreviewMode) {
+        hideFestivalAlert();
+        return;
+      }
       // 1. 先讀本地快取，有的話 0 秒直接跳出
       try {
         const cached = JSON.parse(localStorage.getItem(FESTIVAL_CACHE_KEY) || "null");
@@ -1209,6 +1243,10 @@
         const data = await r.json();
         localStorage.setItem(FESTIVAL_CACHE_KEY, JSON.stringify(data || {}));
 
+        if (isSiteInMaintenance && !isPreviewMode) {
+          hideFestivalAlert();
+          return;
+        }
         if (data && data.enabled && (data.title || data.content)) {
           showFestivalAlert(data);
         } else {
@@ -1216,7 +1254,6 @@
         }
       } catch {}
     }
-    checkFestivalAlert();
 
     async function checkAppVersion() {
       if (isPreviewMode || !navigator.onLine) return;
@@ -1352,6 +1389,7 @@
     if (isPreviewMode) {
       document.getElementById("previewBanner").classList.add("show");
       document.getElementById("backToAdminBtn").addEventListener("click", () => { location.href = returnAdminUrl; });
+      checkFestivalAlert();
     }
 
     (function setCircleFavicon() {
@@ -1842,9 +1880,14 @@
     document.getElementById("goMode5Btn").addEventListener("click", () => switchView("mode5"));
 
     function applyMaintenanceState(maint) {
-      if (isPreviewMode) return;
+      if (isPreviewMode) {
+        isSiteInMaintenance = false;
+        return;
+      }
       const overlay = document.getElementById("maintenanceOverlay"), timeEl = document.getElementById("maintenanceTimeText");
       if (maint && maint.enabled) {
+        isSiteInMaintenance = true;
+        hideFestivalAlert(); // 網站關閉時，不顯示節慶提醒
         const sText = formatDisplayDateTime(maint.start), eText = formatDisplayDateTime(maint.end);
         let titleLabel = "維護時間：";
         if (maint.changeType === "extended" || (maint.extended && maint.changeType !== "updated")) {
@@ -1855,7 +1898,9 @@
         timeEl.innerHTML = (sText || eText) ? `${titleLabel}<br>${escapeHtml(sText || "即日起")} ～ ${escapeHtml(eText || "另行公告")}` : `${titleLabel}<br>請稍後再試`;
         overlay.classList.add("show");
       } else {
+        isSiteInMaintenance = false;
         overlay.classList.remove("show");
+        checkFestivalAlert(); // 網站開啟時，才檢查並顯示節慶提醒
       }
     }
 
