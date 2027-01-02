@@ -879,6 +879,16 @@
       try { new Notification(title, { body, icon: "./icon_bus.png" }); } catch {}
     }
 
+    async function deleteFcmTokenForKey(rawKey) {
+      if (!navigator.onLine || !rawKey) return;
+      try {
+        const encoded = encodeURIComponent(rawKey);
+        await fetch(`${FIREBASE_BASE}/pushTokens/users/${encoded}.json`, {
+          method: "DELETE"
+        });
+      } catch {}
+    }
+
     async function registerFcmToken() {
       if (!navigator.onLine) return;
       try {
@@ -899,9 +909,16 @@
 
     async function ensurePushTokenExists() {
       if (!navigator.onLine) return;
+      const loggedInNick = localStorage.getItem("tahaBusNicknameV1");
+
+      // 如果目前已登入，順便清除過去可能殘留在 Firebase 的隨機 deviceId Token
+      if (loggedInNick && deviceId) {
+        await deleteFcmTokenForKey(deviceId);
+      }
+
       if (localStorage.getItem(PUSH_ENABLED_KEY) !== "1") return;
       if (!("Notification" in window) || Notification.permission !== "granted") return;
-      const userKey = encodeURIComponent(localStorage.getItem("tahaBusNicknameV1") || deviceId);
+      const userKey = encodeURIComponent(loggedInNick || deviceId);
       try {
         const res = await fetch(`${FIREBASE_BASE}/pushTokens/users/${userKey}.json`);
         const data = res.ok ? await res.json() : null;
@@ -911,7 +928,13 @@
       } catch {}
     }
 
-    window.tahaNotify = { send: showLocalNotification, registerToken: registerFcmToken, ensureToken: ensurePushTokenExists };
+    window.tahaNotify = {
+      send: showLocalNotification,
+      registerToken: registerFcmToken,
+      ensureToken: ensurePushTokenExists,
+      deleteTokenForKey: deleteFcmTokenForKey,
+      getDeviceId: () => deviceId
+    };
 
     const pushToggle = document.getElementById("pushToggle");
     const testPushBtn = document.getElementById("testPushBtn");
@@ -1980,16 +2003,42 @@
       openModal("loginModal");
     }
     loginStatusBtn.addEventListener("click", openLoginModal);
+
     document.getElementById("confirmLoginBtn").addEventListener("click", async () => {
-      const nick = document.getElementById("nicknameInput").value.trim(); if (!nick) { alert("請輸入名字或暱稱"); return; }
-      currentUserNickname = nick; localStorage.setItem(USER_NICKNAME_KEY, nick); await syncUserFavorites();
-      await window.tahaNotify?.ensureToken();
+      const nick = document.getElementById("nicknameInput").value.trim();
+      if (!nick) { alert("請輸入名字或暱稱"); return; }
+
+      // 1. 先刪除原本隨機 deviceId 在 Firebase 的推播 Token
+      const devId = window.tahaNotify?.getDeviceId?.() || localStorage.getItem("tahaDeviceId");
+      if (devId) await window.tahaNotify?.deleteTokenForKey(devId);
+
+      // 2. 寫入帳號暱稱並同步資料
+      currentUserNickname = nick;
+      localStorage.setItem(USER_NICKNAME_KEY, nick);
+      await syncUserFavorites();
+
+      // 3. 立即將推播 Token 重新註冊到帳號名稱底下
+      await window.tahaNotify?.registerToken();
+
       syncPendingAlertFromCloud();
       if (navigator.onLine) fbGet("notices").then(updateNoticeDot).catch(() => {});
       closeModal("loginModal");
     });
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      currentUserNickname = ""; localStorage.removeItem(USER_NICKNAME_KEY); syncUserFavorites();
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      const oldNick = currentUserNickname;
+
+      // 1. 先刪除原本帳號名稱在 Firebase 的推播 Token
+      if (oldNick) await window.tahaNotify?.deleteTokenForKey(oldNick);
+
+      // 2. 清除本機暱稱狀態
+      currentUserNickname = "";
+      localStorage.removeItem(USER_NICKNAME_KEY);
+      syncUserFavorites();
+
+      // 3. 立即恢復將推播 Token 註冊回隨機 deviceId 底下
+      await window.tahaNotify?.registerToken();
+
       if (navigator.onLine) fbGet("notices").then(updateNoticeDot).catch(() => {});
       closeModal("loginModal");
     });
